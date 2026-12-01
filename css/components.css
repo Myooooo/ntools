@@ -1203,7 +1203,8 @@ html[data-lite="true"] .nc-view-enter {
     }
 
     .nc-btn--primary:hover {
-        filter: brightness(1.04);
+        background: var(--nc-accent-hover);
+        border-color: transparent;
     }
 
     .nc-btn--ghost:hover {

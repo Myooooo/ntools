@@ -868,11 +868,18 @@
         waitHead.appendChild(waitSpin);
         waitHead.appendChild(waitText);
         waitHead.appendChild(stopBtn);
+        var waitTrack = document.createElement('div');
+        waitTrack.className = 'todo-report__track';
+        waitTrack.setAttribute('aria-hidden', 'true');
+        var waitBar = document.createElement('span');
+        waitBar.className = 'todo-report__bar';
+        waitTrack.appendChild(waitBar);
         var waitSkel = document.createElement('div');
         waitSkel.className = 'todo-report__skel';
         waitSkel.setAttribute('aria-hidden', 'true');
         waitSkel.innerHTML = '<span></span><span></span><span></span>';
         waitingBox.appendChild(waitHead);
+        waitingBox.appendChild(waitTrack);
         waitingBox.appendChild(waitSkel);
         wrap.appendChild(waitingBox);
 

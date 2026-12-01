@@ -2672,7 +2672,8 @@ html[data-lite="true"] .notes-ac {
     color: var(--nc-text-2);
 }
 
-.todo-ai-btn .nc-icon {
+.todo-ai-btn .nc-icon,
+#todo-report-btn .nc-icon {
     color: var(--nc-accent);
 }
 
@@ -2711,13 +2712,253 @@ html[data-lite="true"] .notes-ac {
     min-width: 200px;
 }
 
+.todo-ai-textarea-wrap {
+    position: relative;
+    border-radius: var(--nc-radius-sm);
+    overflow: hidden;
+}
+
 .todo-ai-textarea {
+    display: block;
+    width: 100%;
     min-height: 188px;
     max-height: 46vh;
     padding: 12px 13px;
     font-size: var(--nc-fs-md);
     line-height: 1.65;
     resize: none;
+    transition: border-color var(--nc-dur) var(--nc-ease), opacity var(--nc-dur) var(--nc-ease);
+}
+
+.todo-ai-textarea-wrap.is-scanning .todo-ai-textarea {
+    border-color: var(--nc-accent);
+    box-shadow: 0 0 0 2px var(--nc-accent-ring);
+    opacity: 0.72;
+}
+
+/* 识别时输入框顶部扫描光带（仅 transform 合成动画，兼容 Chromium 102） */
+.todo-ai-scanbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    background: var(--nc-accent-soft);
+}
+
+.todo-ai-textarea-wrap.is-scanning .todo-ai-scanbar {
+    opacity: 1;
+}
+
+.todo-ai-scanbar::after {
+    content: "";
+    display: block;
+    width: 42%;
+    height: 100%;
+    border-radius: var(--nc-radius-pill);
+    background: linear-gradient(90deg, transparent 0%, var(--nc-accent) 45%, var(--nc-accent-2) 80%, transparent 100%);
+    transform: translateX(-120%);
+}
+
+.todo-ai-textarea-wrap.is-scanning .todo-ai-scanbar::after {
+    animation: todo-ai-sweep 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes todo-ai-sweep {
+    0% { transform: translateX(-120%); }
+    100% { transform: translateX(310%); }
+}
+
+/* 识别等待横幅（深色 / 浅色 / Lite 三态清晰对比） */
+.todo-ai-waiting {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--nc-accent-ring);
+    border-left: 3px solid var(--nc-accent);
+    border-radius: var(--nc-radius-md);
+    background: var(--nc-accent-soft);
+    box-shadow: 0 0 0 1px rgba(110, 168, 254, 0.14), 0 10px 24px -16px rgba(110, 168, 254, 0.5);
+}
+
+.todo-ai-waiting[hidden] {
+    display: none;
+}
+
+.todo-ai-waiting__main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.todo-ai-waiting__icon {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--nc-radius-sm);
+    border: 1px solid var(--nc-accent-ring);
+    background: rgba(110, 168, 254, 0.16);
+}
+
+.todo-ai-waiting__spinner {
+    width: 20px;
+    height: 20px;
+    border-width: 2.5px;
+    border-color: rgba(110, 168, 254, 0.28);
+    border-top-color: var(--nc-accent);
+}
+
+.todo-ai-waiting__body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.todo-ai-waiting__top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.todo-ai-waiting__title {
+    color: var(--nc-text);
+    font-size: var(--nc-fs-md);
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.todo-ai-waiting__pill {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 7px;
+    border-radius: var(--nc-radius-pill);
+    background: var(--nc-accent);
+    color: var(--nc-text-invert);
+    font-size: var(--nc-fs-2xs);
+    font-weight: 600;
+    line-height: 1;
+}
+
+.todo-ai-waiting__timer {
+    margin-left: auto;
+    color: var(--nc-accent);
+    font-family: var(--nc-font-mono);
+    font-size: var(--nc-fs-xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.todo-ai-waiting__desc {
+    color: var(--nc-text-2);
+    font-size: var(--nc-fs-xs);
+    line-height: 1.45;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.todo-ai-waiting__stop {
+    flex: 0 0 auto;
+    pointer-events: auto;
+}
+
+.todo-ai-waiting__track {
+    position: relative;
+    height: 5px;
+    border-radius: var(--nc-radius-pill);
+    background: rgba(110, 168, 254, 0.18);
+    overflow: hidden;
+}
+
+.todo-ai-waiting__bar {
+    display: block;
+    width: 40%;
+    height: 100%;
+    border-radius: var(--nc-radius-pill);
+    background: linear-gradient(90deg, var(--nc-accent) 0%, var(--nc-accent-2) 100%);
+    transform: translateX(-110%);
+    animation: todo-ai-sweep 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* 浅色模式：提高边框、底色、轨道对比度，避免在白底弹窗里偏淡 */
+html[data-theme="light"] .todo-ai-textarea-wrap.is-scanning .todo-ai-textarea {
+    box-shadow: 0 0 0 3px rgba(42, 99, 200, 0.15);
+}
+
+html[data-theme="light"] .todo-ai-waiting {
+    background: rgba(42, 99, 200, 0.08);
+    border-color: rgba(42, 99, 200, 0.34);
+    border-left-color: var(--nc-accent);
+    box-shadow: 0 8px 20px -16px rgba(42, 99, 200, 0.45);
+}
+
+html[data-theme="light"] .todo-ai-waiting__icon {
+    background: rgba(42, 99, 200, 0.13);
+    border-color: rgba(42, 99, 200, 0.28);
+}
+
+html[data-theme="light"] .todo-ai-waiting__spinner {
+    border-color: rgba(42, 99, 200, 0.22);
+    border-top-color: var(--nc-accent);
+}
+
+html[data-theme="light"] .todo-ai-waiting__track {
+    background: rgba(42, 99, 200, 0.16);
+}
+
+/* Lite 性能模式 & 系统减少动效：去掉流光扫描与阴影，保留实色高对比 + 轻量 spinner + 秒表 */
+html[data-lite="true"] .todo-ai-scanbar,
+html[data-lite="true"] .todo-ai-waiting__track {
+    display: none;
+}
+
+html[data-lite="true"] .todo-ai-textarea-wrap.is-scanning .todo-ai-textarea {
+    box-shadow: none;
+    border-style: dashed;
+}
+
+html[data-lite="true"] .todo-ai-waiting {
+    background: var(--nc-surface-2);
+    border-color: var(--nc-accent);
+    box-shadow: none;
+}
+
+html[data-theme="light"][data-lite="true"] .todo-ai-waiting {
+    background: #edf3fc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .todo-ai-scanbar,
+    .todo-ai-waiting__track {
+        display: none;
+    }
+
+    .todo-ai-waiting {
+        box-shadow: none;
+    }
+}
+
+@media (max-width: 560px) {
+    .todo-ai-waiting__main {
+        flex-wrap: wrap;
+    }
+
+    .todo-ai-waiting__stop {
+        margin-left: auto;
+    }
 }
 
 .todo-ai-dialog__meta {
@@ -2748,18 +2989,23 @@ html[data-lite="true"] .notes-ac {
     display: none;
 }
 
-/* 识别按钮 loading（spinner 与文字并排） */
+/* 识别按钮 loading（spinner 与文字并排；主按钮背景为 --nc-accent，用 --nc-text-invert 保证双主题对比） */
 .nc-btn.is-todo-loading {
     pointer-events: none;
 }
 
 .nc-btn.is-todo-loading > .nc-spinner {
-    width: 13px;
-    height: 13px;
+    width: 14px;
+    height: 14px;
     border-width: 2px;
-    border-color: var(--nc-border-strong);
-    border-top-color: var(--nc-accent);
+    border-color: rgba(11, 14, 19, 0.25);
+    border-top-color: var(--nc-text-invert);
     animation: nc-spin 0.7s linear infinite;
+}
+
+html[data-theme="light"] .nc-btn.is-todo-loading > .nc-spinner {
+    border-color: rgba(255, 255, 255, 0.34);
+    border-top-color: var(--nc-text-invert);
 }
 
 /* ==========================================================================
@@ -3550,11 +3796,13 @@ html[data-lite="true"] .todo-scroll {
 
     #todo-add-btn .nc-kbd,
     #todo-add-btn .todo-head-btn__text,
+    #todo-report-btn .todo-head-btn__text,
     #todo-sort-label {
         display: none;
     }
 
     #todo-add-btn,
+    #todo-report-btn,
     #todo-sort-btn,
     .todo-ai-btn {
         width: 32px;
@@ -5259,6 +5507,7 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
     gap: 10px;
     padding: 12px 14px;
     border: 1px solid var(--nc-accent-ring);
+    border-left: 3px solid var(--nc-accent);
     border-radius: var(--nc-radius-md, 10px);
     background: var(--nc-accent-soft);
 }
@@ -5272,8 +5521,27 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
 .todo-report__waittext {
     flex: 1 1 auto;
     font-size: var(--nc-fs-sm);
-    font-weight: 500;
+    font-weight: 550;
     color: var(--nc-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.todo-report__track {
+    position: relative;
+    height: 4px;
+    border-radius: var(--nc-radius-pill);
+    background: rgba(110, 168, 254, 0.18);
+    overflow: hidden;
+}
+
+.todo-report__bar {
+    display: block;
+    width: 40%;
+    height: 100%;
+    border-radius: var(--nc-radius-pill);
+    background: linear-gradient(90deg, var(--nc-accent) 0%, var(--nc-accent-2) 100%);
+    transform: translateX(-110%);
+    animation: todo-ai-sweep 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 .todo-report__skel {
@@ -5286,8 +5554,8 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
     display: block;
     height: 10px;
     border-radius: 6px;
-    background: var(--nc-surface-2);
-    opacity: 0.75;
+    background: var(--nc-surface-3);
+    opacity: 0.78;
     animation: todoReportPulse 1.4s ease-in-out infinite;
 }
 
@@ -5296,13 +5564,51 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
 .todo-report__skel span:nth-child(3) { width: 62%; animation-delay: 0.3s; }
 
 @keyframes todoReportPulse {
-    0%, 100% { opacity: 0.45; }
-    50% { opacity: 0.9; }
+    0%, 100% { opacity: 0.42; }
+    50% { opacity: 0.92; }
+}
+
+html[data-theme="light"] .todo-report__waiting {
+    background: rgba(42, 99, 200, 0.08);
+    border-color: rgba(42, 99, 200, 0.34);
+    border-left-color: var(--nc-accent);
+}
+
+html[data-theme="light"] .todo-report__track {
+    background: rgba(42, 99, 200, 0.16);
+}
+
+html[data-theme="light"] .todo-report__skel span {
+    background: rgba(42, 99, 200, 0.16);
+}
+
+html[data-lite="true"] .todo-report__track {
+    display: none;
+}
+
+html[data-lite="true"] .todo-report__waiting {
+    background: var(--nc-surface-2);
+    border-color: var(--nc-accent);
+}
+
+html[data-theme="light"][data-lite="true"] .todo-report__waiting {
+    background: #edf3fc;
 }
 
 html[data-lite="true"] .todo-report__skel span {
     animation: none;
     opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .todo-report__track {
+        display: none;
+    }
+
+    .todo-report__skel span {
+        animation: none;
+        opacity: 0.7;
+    }
 }
 
 .todo-report__result {

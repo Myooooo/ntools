@@ -113,8 +113,10 @@
             }, 240);
             var index = openStack.indexOf(instance);
             if (index > -1) openStack.splice(index, 1);
-            if (previousFocus && previousFocus.focus) {
-                try { previousFocus.focus(); } catch (err) { /* ignore */ }
+            if (previousFocus && previousFocus.focus && document.documentElement.contains(previousFocus)) {
+                try { previousFocus.focus({ preventScroll: true }); } catch (err) {
+                    try { previousFocus.focus(); } catch (ignore) { /* ignore */ }
+                }
             }
             if (opts.onClose) opts.onClose(result);
         }
@@ -343,6 +345,15 @@
 
         item.addEventListener('mouseenter', function () { clearTimeout(timer); });
         item.addEventListener('mouseleave', startTimer);
+
+        /* 限制同屏 Toast 数量（最多 4 条），避免连续操作时堆积遮挡视口 */
+        var activeToasts = container.querySelectorAll('.nc-toast:not(.is-leaving)');
+        if (activeToasts.length >= 4) {
+            var oldest = activeToasts[0];
+            if (oldest && typeof oldest.__ncDismiss === 'function') oldest.__ncDismiss();
+            else if (oldest && oldest.parentNode) oldest.parentNode.removeChild(oldest);
+        }
+        item.__ncDismiss = dismiss;
 
         container.appendChild(item);
         requestAnimationFrame(function () { item.classList.add('show'); });

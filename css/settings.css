@@ -1829,8 +1829,13 @@ html[data-lite="true"] .settings-sheet.is-closing .settings-sheet__panel {
     margin-top: 8px;
 }
 
+.sp-profile__main:focus-visible {
+    outline-offset: -2px;
+}
+
 .sp-preset-btn.is-active {
     border-color: var(--nc-accent-ring);
     background: var(--nc-accent-soft);
     color: var(--nc-accent);
+    font-weight: 600;
 }

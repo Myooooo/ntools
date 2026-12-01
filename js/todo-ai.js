@@ -519,6 +519,9 @@
         endpoint.appendChild(profileSelect);
         wrap.appendChild(endpoint);
 
+        var textareaWrap = document.createElement('div');
+        textareaWrap.className = 'todo-ai-textarea-wrap';
+
         var textarea = document.createElement('textarea');
         textarea.id = 'todo-ai-text';
         textarea.className = 'nc-textarea todo-ai-textarea';
@@ -527,7 +530,72 @@
         textarea.placeholder = '粘贴工作邮件 / 会议纪要 / 长文本…\n例如：张总，麻烦本周五下班前把三季度安全巡检报告发我，附整改清单。';
         textarea.setAttribute('aria-label', '待识别的长文本');
         if (prefill) textarea.value = String(prefill).slice(0, MAX_TEXT);
-        wrap.appendChild(textarea);
+        textareaWrap.appendChild(textarea);
+
+        var scanBar = document.createElement('div');
+        scanBar.className = 'todo-ai-scanbar';
+        scanBar.setAttribute('aria-hidden', 'true');
+        textareaWrap.appendChild(scanBar);
+        wrap.appendChild(textareaWrap);
+
+        var waiting = document.createElement('div');
+        waiting.className = 'todo-ai-waiting';
+        waiting.hidden = true;
+        waiting.setAttribute('role', 'status');
+        waiting.setAttribute('aria-live', 'polite');
+
+        var waitMain = document.createElement('div');
+        waitMain.className = 'todo-ai-waiting__main';
+
+        var waitIcon = document.createElement('div');
+        waitIcon.className = 'todo-ai-waiting__icon';
+        waitIcon.setAttribute('aria-hidden', 'true');
+        var waitSpinner = document.createElement('span');
+        waitSpinner.className = 'nc-spinner todo-ai-waiting__spinner';
+        waitIcon.appendChild(waitSpinner);
+        waitMain.appendChild(waitIcon);
+
+        var waitBody = document.createElement('div');
+        waitBody.className = 'todo-ai-waiting__body';
+
+        var waitTop = document.createElement('div');
+        waitTop.className = 'todo-ai-waiting__top';
+        var waitTitle = document.createElement('span');
+        waitTitle.className = 'todo-ai-waiting__title';
+        waitTitle.textContent = 'AI 正在识别待办…';
+        waitTop.appendChild(waitTitle);
+        var waitPill = document.createElement('span');
+        waitPill.className = 'todo-ai-waiting__pill';
+        waitPill.textContent = '处理中';
+        waitTop.appendChild(waitPill);
+        var waitTimer = document.createElement('span');
+        waitTimer.className = 'todo-ai-waiting__timer';
+        waitTimer.textContent = '已等待 0s';
+        waitTop.appendChild(waitTimer);
+        waitBody.appendChild(waitTop);
+
+        var waitDesc = document.createElement('div');
+        waitDesc.className = 'todo-ai-waiting__desc';
+        waitDesc.textContent = '正在提取标题、截止时间、优先级、标签与重复周期…';
+        waitBody.appendChild(waitDesc);
+        waitMain.appendChild(waitBody);
+
+        var stopButton = document.createElement('button');
+        stopButton.type = 'button';
+        stopButton.className = 'nc-btn nc-btn--outline nc-btn--sm todo-ai-waiting__stop';
+        stopButton.textContent = '停止';
+        waitMain.appendChild(stopButton);
+        waiting.appendChild(waitMain);
+
+        var waitTrack = document.createElement('div');
+        waitTrack.className = 'todo-ai-waiting__track';
+        waitTrack.setAttribute('aria-hidden', 'true');
+        var waitBar = document.createElement('span');
+        waitBar.className = 'todo-ai-waiting__bar';
+        waitTrack.appendChild(waitBar);
+        waiting.appendChild(waitTrack);
+
+        wrap.appendChild(waiting);
 
         var target = resolveTarget(selectedProfileId || null);
         var info = describeTarget(target);
@@ -562,7 +630,14 @@
 
         var refs = {
             node: wrap,
+            textareaWrap: textareaWrap,
             textarea: textarea,
+            waiting: waiting,
+            waitTimer: waitTimer,
+            waitDesc: waitDesc,
+            stopButton: stopButton,
+            waitInterval: null,
+            userAborted: false,
             error: error,
             target: target,
             badge: badge,
@@ -572,6 +647,15 @@
             loading: false,
             buttons: null
         };
+        stopButton.addEventListener('click', function () {
+            if (!refs.loading) return;
+            refs.userAborted = true;
+            stopButton.disabled = true;
+            stopButton.textContent = '正在停止…';
+            if (refs.abortController) {
+                try { refs.abortController.abort(); } catch (err) { /* ignore */ }
+            }
+        });
         profileSelect.addEventListener('change', function () {
             refs.selectedProfileId = profileSelect.value || null;
             persistTodoAiProfile(refs.selectedProfileId);
@@ -581,13 +665,54 @@
         return refs;
     }
 
+    function stopWaitingTimer(refs) {
+        if (refs && refs.waitInterval) {
+            global.clearInterval(refs.waitInterval);
+            refs.waitInterval = null;
+        }
+    }
+
     function setDialogLoading(instance, refs, loading) {
         refs.loading = !!loading;
         if (refs.textarea) refs.textarea.disabled = !!loading;
+        if (refs.profileSelect) refs.profileSelect.disabled = !!loading;
+        if (refs.textareaWrap) refs.textareaWrap.classList.toggle('is-scanning', !!loading);
+        if (refs.waiting) refs.waiting.hidden = !loading;
+
+        stopWaitingTimer(refs);
+        if (loading) {
+            refs.userAborted = false;
+            var info = describeTarget(resolveTarget(refs.selectedProfileId));
+            var baseDesc = info.configured
+                ? (info.name + ' · ' + info.modelId + ' 正在提取标题、时间、优先级、标签与重复周期')
+                : '正在提取标题、截止时间、优先级、标签与重复周期…';
+            if (refs.waitDesc) refs.waitDesc.textContent = baseDesc;
+            if (refs.waitTimer) refs.waitTimer.textContent = '已等待 0s';
+            if (refs.stopButton) {
+                refs.stopButton.disabled = false;
+                refs.stopButton.textContent = '停止';
+            }
+            var started = Date.now();
+            refs.waitInterval = global.setInterval(function () {
+                if (!refs.loading) {
+                    stopWaitingTimer(refs);
+                    return;
+                }
+                var sec = Math.floor((Date.now() - started) / 1000);
+                if (refs.waitTimer) refs.waitTimer.textContent = '已等待 ' + sec + 's';
+                if (sec >= 15 && refs.waitDesc) {
+                    refs.waitDesc.textContent = '模型响应较慢，可继续等待或点击右侧「停止」取消';
+                }
+            }, 500);
+        } else if (refs.stopButton) {
+            refs.stopButton.disabled = false;
+            refs.stopButton.textContent = '停止';
+        }
+
         var overlay = instance && instance.el;
         if (!overlay) return;
 
-        /* 识别按钮：自定义「识别中」+ spinner（NC.ui 对 text node 的 is-loading 会与文字重叠） */
+        /* 识别按钮：自定义「识别中…」+ spinner（NC.ui 对 text node 的 is-loading 会与文字重叠） */
         var recognizeBtn = refs.recognizeButton;
         if (recognizeBtn) {
             if (loading && !refs.recognizeLoading) {
@@ -599,7 +724,7 @@
                 spinner.className = 'nc-spinner';
                 recognizeBtn.appendChild(spinner);
                 var loadingText = document.createElement('span');
-                loadingText.textContent = '识别中';
+                loadingText.textContent = '识别中…';
                 recognizeBtn.appendChild(loadingText);
             } else if (!loading && refs.recognizeLoading) {
                 refs.recognizeLoading = false;
@@ -683,9 +808,15 @@
         return parseText(text, controller
             ? { signal: controller.signal, profileId: refs.selectedProfileId }
             : { profileId: refs.selectedProfileId }).then(function (result) {
+            var aborted = refs.userAborted || (result && result.error && result.error.type === 'abort');
             setDialogLoading(instance, refs, false);
+            refs.abortController = null;
             if (!result || result.ok !== true) {
-                showError(refs, result && result.error);
+                if (aborted) {
+                    showError(refs, { type: 'config', message: '已取消本次识别' });
+                } else {
+                    showError(refs, result && result.error);
+                }
                 return false;
             }
             if (result.data && result.data.dueAllDay && util.isFiniteNum(result.data.due)) {
@@ -708,7 +839,6 @@
                 showError(refs, { type: 'parse', message: '识别完成但无法填充到表单，请重试或手动创建' });
                 return false;
             }
-            if (refs.abortController) refs.abortController = null;
             var elapsed = Date.now() - startedAt;
             if (NC.debug) NC.log('todoAi.done', elapsed + 'ms');
             if (instance && typeof instance.close === 'function') instance.close();
@@ -770,6 +900,7 @@
             initialFocus: refs.textarea,
             actions: actions,
             onClose: function () {
+                stopWaitingTimer(refs);
                 if (refs.abortController) {
                     try { refs.abortController.abort(); } catch (err) { /* ignore */ }
                     refs.abortController = null;
@@ -784,10 +915,13 @@
         } catch (err) { refs.recognizeButton = null; }
         openInstance = instance;
 
-        /* loading 期间拦截 Esc / 遮罩点击，防止误关闭 */
+        /* loading 期间拦截 Esc / 遮罩点击，防止误关闭（放行停止按钮） */
         if (instance.el) {
             instance.el.addEventListener('click', function (event) {
                 if (!refs.loading) return;
+                if (refs.stopButton && (event.target === refs.stopButton || refs.stopButton.contains(event.target))) {
+                    return;
+                }
                 event.stopPropagation();
                 event.preventDefault();
             }, true);
