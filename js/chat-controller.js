@@ -130,6 +130,7 @@
         stream.startedAt = Date.now();
         stream.firstTokenAt = 0;
         stream.thinkStart = 0;
+        stream.sessionId = (conversation().getState && conversation().getState().sessionId) || null;
         stream.branchParentId = Object.prototype.hasOwnProperty.call(opts, 'parentId') ? opts.parentId : undefined;
         stream.controller = new AbortController();
         stream.flush = util.throttle(renderDraft, 60);
@@ -259,12 +260,21 @@
         var content = draft ? draft.content : '';
         var reasoning = draft ? (draft.reasoning || '') : '';
         var endedAt = Date.now();
+        var originSessionId = stream.sessionId;
+        var activeSessionId = (conversation().getState && conversation().getState().sessionId) || null;
 
         messages().setTyping(false);
         messages().setStreaming(false);
         composer().setBusy(false);
         stream.active = false;
         stream.controller = null;
+        stream.sessionId = null;
+
+        if (originSessionId && activeSessionId && originSessionId !== activeSessionId) {
+            stream.draft = null;
+            stream.added = false;
+            return;
+        }
 
         if (!draft || (!content.trim() && !reasoning.trim())) {
             if (stream.added && draft) messages().remove(draft.id);
@@ -330,11 +340,19 @@
     function onError(error) {
         var draft = stream.draft;
         var partial = draft && draft.content;
+        var originSessionId = stream.sessionId;
+        var activeSessionId = (conversation().getState && conversation().getState().sessionId) || null;
         messages().setTyping(false);
         messages().setStreaming(false);
         composer().setBusy(false);
         stream.active = false;
         stream.controller = null;
+        stream.sessionId = null;
+        if (originSessionId && activeSessionId && originSessionId !== activeSessionId) {
+            stream.draft = null;
+            stream.added = false;
+            return;
+        }
         if (stream.added && partial) {
             var keep = { id: draft.id, role: 'assistant', content: draft.content, createdAt: draft.createdAt };
             if (draft.reasoning) {

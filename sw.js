@@ -4,7 +4,7 @@
  */
 'use strict';
 
-var CACHE_VERSION = 'ntools-v9.3.0';
+var CACHE_VERSION = 'ntools-v9.3.1';
 var CACHE_NAME = CACHE_VERSION;
 var CORE_ASSETS = [
     './css/base.css',
@@ -173,7 +173,7 @@ self.addEventListener('fetch', function (event) {
         event.respondWith(
             fetch(request)
                 .then(function (response) {
-                    if (response && response.ok) {
+                    if (response && response.ok && response.type === 'basic') {
                         var copy = response.clone();
                         caches.open(CACHE_NAME).then(function (cache) { cache.put(request, copy); });
                     }

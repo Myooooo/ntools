@@ -223,7 +223,7 @@ html[data-theme="light"] .chat-msg--user .chat-msg__action:focus-visible {
     position: fixed;
     top: 0;
     left: 0;
-    z-index: var(--nc-z-toast);
+    z-index: var(--nc-z-tooltip);
     max-width: min(320px, calc(100vw - 24px));
     padding: 6px 9px;
     border: 1px solid var(--nc-tip-border);

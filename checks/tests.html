@@ -2071,6 +2071,61 @@
             eq(liteSpace, stdSpace, '栅格间距不得因 Lite 改变');
             eq(liteReadW, stdReadW, '阅读版心宽度不得因 Lite 改变');
         });
+
+        /* ================= 全面审计加固回归测试 ================= */
+        t('security', 'message-view：图片降级链接拦截非 http(s) 协议', function () {
+            var host = document.createElement('div');
+            NC.view.messages.renderInto(host, '![x](javascript:alert(1)) ![y](https://example.com/a.png)');
+            var badLinks = host.querySelectorAll('a[href^="javascript:"]');
+            eq(badLinks.length, 0, '不得生成 javascript: 链接');
+            var goodLinks = host.querySelectorAll('a[href^="https://example.com"]');
+            eq(goodLinks.length, 1, '合法 https 图片应降级为外链');
+            eq(goodLinks[0].getAttribute('rel'), 'noopener noreferrer');
+        }, ['NC.view.messages']);
+        t('security', 'refs：renderMarkdown 禁止 style/iframe 且补齐外链 rel', function () {
+            var host = document.createElement('div');
+            NC.refs.renderMarkdown(host, '<style>body{display:none}</style><iframe src="https://evil.test"></iframe><p style="color:red">[外链](https://example.com)</p>');
+            eq(host.querySelectorAll('style, iframe').length, 0, '应剔除 style 与 iframe');
+            var p = host.querySelector('p');
+            assert(!p || !p.getAttribute('style'), '应剔除内联 style 属性');
+            var a = host.querySelector('a[href^="https://example.com"]');
+            assert(a && a.getAttribute('rel') === 'noopener noreferrer', '外链应带 noopener noreferrer');
+        }, ['NC.refs']);
+        t('security', 'previewHost：mountUrl 拒绝危险协议与路径穿越', function () {
+            var iframe = document.createElement('iframe');
+            iframe.hidden = true;
+            document.body.appendChild(iframe);
+            var h = NC.previewHost.create(iframe);
+            h.mountUrl('javascript:alert(1)', { trusted: true });
+            eq(h.getKind(), 'none', '应拒绝 javascript: URL');
+            h.mountUrl('../secret.html', { trusted: true });
+            eq(h.getKind(), 'none', '应拒绝路径穿越 URL');
+            h.mountUrl('js/workshop/builtin/timer.html', { trusted: true });
+            eq(h.getKind(), 'url', '应允许合法相对路径');
+            h.destroy();
+            iframe.remove();
+        }, ['NC.previewHost']);
+        t('security', 'zip：build 剥离 ../ 与前导斜杠防止路径穿越', function () {
+            var bytes = NC.zip.build([{ name: '../../etc/passwd', data: 'x' }, { name: '/abs\\path.txt', data: 'y' }]);
+            var text = new TextDecoder('latin1').decode(bytes);
+            assert(text.indexOf('../') === -1, 'ZIP 文件名不得含 ../');
+            assert(text.indexOf('etc/passwd') > -1, '应规范化为相对路径 etc/passwd');
+            assert(text.indexOf('abs/path.txt') > -1, '反斜杠与前导斜杠应规范化');
+        }, ['NC.zip']);
+        t('security', 'llm-store：合并导入不含密钥备份时保留本机已有 API Key', function () {
+            var store = NC.store.llm;
+            store.reset();
+            var p = store.getProfiles()[0];
+            store.updateProfile(p.id, { apiKey: 'sk-keep-me', name: '旧名' });
+            var exported = store.exportAll({ includeKeys: false });
+            exported.profiles[0].name = '新名';
+            var res = store.importAll(exported, { merge: true });
+            eq(res.ok, true);
+            eq(store.getProfile(p.id).name, '新名', '名称应更新');
+            eq(store.getProfile(p.id).apiKey, 'sk-keep-me', '已有 API Key 不得被空串覆盖');
+            store.reset();
+            NC.storage.remove(store.KEY);
+        }, ['NC.store.llm']);
     }
 
     /* ------------------------------------------------------------------ *

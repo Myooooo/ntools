@@ -2197,7 +2197,7 @@ html[data-lite="true"] .sp-range__input:active::-webkit-slider-thumb {
 /* ---------- 弹层 ---------- */
 .nc-dt__pop {
     position: fixed;
-    z-index: 1090;
+    z-index: calc(var(--nc-z-popover) + 10);
     width: 296px;
     padding: 10px;
     border: 1px solid var(--nc-border-strong);

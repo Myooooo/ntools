@@ -56,9 +56,19 @@
             frame.hidden = false;
         }
 
+        function isSafeBuiltinUrl(url) {
+            var s = String(url == null ? '' : url).trim();
+            if (!s) return false;
+            if (s === 'about:blank') return true;
+            if (/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(s)) return false;
+            if (s.indexOf('..') > -1) return false;
+            return true;
+        }
+
         function mountUrl(url, flags) {
             if (!frame) return;
             var f = flags || {};
+            if (!isSafeBuiltinUrl(url)) return;
             source = '';
             kind = 'url';
             ready = false;

@@ -1418,10 +1418,10 @@
                     label: '复制源码',
                     kind: 'ghost',
                     onClick: function () {
-                        if (global.navigator && global.navigator.clipboard && global.navigator.clipboard.writeText) {
-                            global.navigator.clipboard.writeText(target.code)
-                                .then(function () { toast('源码已复制', 'success'); })
-                                .catch(function () { toast('复制失败', 'error'); });
+                        if (NC.util && typeof NC.util.copyText === 'function') {
+                            NC.util.copyText(target.code).then(function (ok) {
+                                toast(ok ? '源码已复制' : '复制失败，请手动选择复制', ok ? 'success' : 'error');
+                            });
                         } else {
                             toast('当前环境不支持剪贴板写入，请手动选择复制', 'info');
                         }

@@ -165,19 +165,55 @@
         ensureExtension();
         NC.refs._context = ctx || {};
         var source = String(text == null ? '' : text);
-        var html = source;
+        var html = '';
         try {
-            if (global.marked) {
+            if (global.marked && typeof global.marked.parse === 'function') {
                 if (global.marked.setOptions) global.marked.setOptions({ gfm: true, breaks: true });
                 html = global.marked.parse(source);
+            } else {
+                html = escapeHtml(source);
             }
-            if (global.DOMPurify) html = global.DOMPurify.sanitize(html, { USE_PROFILES: { html: true } });
+            if (global.DOMPurify && typeof global.DOMPurify.sanitize === 'function') {
+                html = global.DOMPurify.sanitize(html, {
+                    USE_PROFILES: { html: true },
+                    ADD_ATTR: ['target', 'rel'],
+                    FORBID_TAGS: ['style', 'form', 'iframe', 'object', 'embed', 'video', 'audio', 'select', 'textarea', 'button'],
+                    FORBID_ATTR: ['style']
+                });
+            } else {
+                html = escapeHtml(source);
+            }
         } catch (err) {
             html = '<p class="nc-field-hint">Markdown 渲染失败：' + escapeHtml(err && err.message ? err.message : err) + '</p>';
         } finally {
             NC.refs._context = null;
         }
         host.innerHTML = html;
+        var links = host.querySelectorAll('a[href]');
+        for (var i = 0; i < links.length; i += 1) {
+            if (/^https?:/i.test(links[i].getAttribute('href') || '')) {
+                links[i].setAttribute('target', '_blank');
+                links[i].setAttribute('rel', 'noopener noreferrer');
+            }
+        }
+        var images = host.querySelectorAll('img[src]');
+        for (var j = 0; j < images.length; j += 1) {
+            var imgSrc = images[j].getAttribute('src') || '';
+            if (!/^data:image\//i.test(imgSrc)) {
+                var replacement;
+                if (/^https?:\/\//i.test(imgSrc)) {
+                    replacement = document.createElement('a');
+                    replacement.href = imgSrc;
+                    replacement.target = '_blank';
+                    replacement.rel = 'noopener noreferrer';
+                    replacement.textContent = '[外链图片] ' + (images[j].getAttribute('alt') || imgSrc);
+                } else {
+                    replacement = document.createElement('span');
+                    replacement.textContent = '[图片]';
+                }
+                if (images[j].parentNode) images[j].parentNode.replaceChild(replacement, images[j]);
+            }
+        }
         if (handlers) bind(host, handlers);
         return html;
     }

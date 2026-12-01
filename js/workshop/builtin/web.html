@@ -414,8 +414,18 @@
     setStatus('已导出 ' + state.saved.length + ' 个请求');
   }
 
+  function isHttpUrl(raw) {
+    try {
+      var parsed = new URL(String(raw || '').trim());
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch (err) {
+      return false;
+    }
+  }
+
   function importRequests(file) {
     if (!file) return;
+    if (file.size > 2 * 1024 * 1024) { setStatus('导入失败：文件超过 2MB 上限', 'bad'); return; }
     var reader = new FileReader();
     reader.onload = function () {
       var data;
@@ -423,25 +433,21 @@
       var list = Array.isArray(data) ? data : (data && Array.isArray(data.requests) ? data.requests : null);
       if (!list) { setStatus('导入失败：缺少 requests 数组', 'bad'); return; }
       var added = 0;
-      list.forEach(function (item) {
-        if (!item || typeof item !== 'object' || !item.url) return;
+      list.slice(0, 50).forEach(function (item) {
+        if (!item || typeof item !== 'object' || !item.url || !isHttpUrl(item.url)) return;
         var name = String(item.name || item.url).slice(0, 60);
         var current = {
-          name: name, method: item.method || 'GET', url: item.url,
-          params: item.params && typeof item.params === 'object' ? item.params : {},
-          headers: item.headers && typeof item.headers === 'object' ? item.headers : {},
+          name: name, method: item.method || 'GET', url: String(item.url).trim(),
+          params: item.params && typeof item.params === 'object' && !Array.isArray(item.params) ? item.params : {},
+          headers: item.headers && typeof item.headers === 'object' && !Array.isArray(item.headers) ? item.headers : {},
           body: typeof item.body === 'string' ? item.body : '',
           withAuth: item.withAuth !== false
         };
-        var replaced = false;
-        state.saved = state.saved.filter(function (req) {
-          if (req.name === name) { replaced = true; return false; }
-          return true;
-        });
+        state.saved = state.saved.filter(function (req) { return req.name !== name; });
         state.saved.unshift(current);
         added += 1;
-        void replaced;
       });
+      state.saved = state.saved.slice(0, 50);
       persistSaved();
       renderSaved();
       setStatus('已导入 ' + added + ' 个请求');
@@ -530,6 +536,7 @@
     if (state.running) { if (state.controller) state.controller.abort(); return; }
     var url = buildUrl();
     if (!url) { els.url.focus(); setStatus('请填写 URL', 'bad'); return; }
+    if (!isHttpUrl(url)) { els.url.focus(); setStatus('仅支持 http:// 或 https:// 地址', 'bad'); return; }
     var method = els.method.value;
     var headers = readRows(els.headers);
     var body = els.body.value;
@@ -559,6 +566,8 @@
     var started = performance.now();
     var controller = window.AbortController ? new AbortController() : null;
     state.controller = controller;
+    var timedOut = false;
+    var timeoutId = controller ? setTimeout(function () { timedOut = true; try { controller.abort(); } catch (e) {} }, 60000) : null;
     var options = { method: method, headers: headers, cache: 'no-store' };
     if (method !== 'GET' && method !== 'HEAD' && body.trim()) options.body = body;
     if (controller) options.signal = controller.signal;
@@ -581,13 +590,16 @@
     }).catch(function (error) {
       var elapsed = Math.round(performance.now() - started);
       var aborted = error && error.name === 'AbortError';
-      setStatus(aborted ? '已取消' : '请求失败', aborted ? 'warn' : 'bad');
+      setStatus(timedOut ? '请求超时（60s）' : (aborted ? '已取消' : '请求失败'), (aborted && !timedOut) ? 'warn' : 'bad');
       els.meta.textContent = elapsed + ' ms';
-      els.respBody.textContent = aborted
-        ? '请求已取消。'
-        : '请求失败：' + (error && error.message ? error.message : error) + '\n\n常见原因：\n1. 目标接口未允许跨域（CORS），file:// 页面会被浏览器拦截；\n2. 地址写错或网关不可达；\n3. 自签名证书不被信任。';
+      els.respBody.textContent = timedOut
+        ? '请求超过 60 秒未响应，已自动中止。'
+        : (aborted
+          ? '请求已取消。'
+          : '请求失败：' + (error && error.message ? error.message : error) + '\n\n常见原因：\n1. 目标接口未允许跨域（CORS），file:// 页面会被浏览器拦截；\n2. 地址写错或网关不可达；\n3. 自签名证书不被信任。');
       els.respHeaders.textContent = '';
     }).then(function () {
+      if (timeoutId) clearTimeout(timeoutId);
       state.running = false;
       state.controller = null;
       els.send.textContent = '发送';

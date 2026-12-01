@@ -594,7 +594,7 @@
           <div class="row ${checked ? 'selected' : ''}" data-id="${escapeHtml(item.id)}">
             <span class="drag-handle" draggable="true" title="按住拖动排序"><i data-icon="grip-vertical" data-w="14" data-h="14"></i></span>
             <input type="checkbox" ${checked ? 'checked' : ''}
-              onchange="toggleEmailSelection('${escapeHtml(item.id)}', this.checked)">
+              onchange="toggleEmailSelection('${jsArg(item.id)}', this.checked)">
             <div class="row-main">
               <div class="row-top">
                 <span class="row-desc click-copy" title="点击复制描述" data-copy="${escapeHtml(item.description)}" onclick="copyFromEl(this)">${escapeHtml(item.description)}</span>
@@ -608,9 +608,9 @@
               </div>
             </div>
             <div class="row-actions">
-              <button class="icon-btn copied" title="复制标准格式" onclick="copySingleFormat('${escapeHtml(item.id)}')"><i data-icon="copy" data-w="14" data-h="14"></i></button>
-              <button class="icon-btn" title="编辑" onclick="openEditModal('${escapeHtml(item.id)}')"><i data-icon="edit-3" data-w="14" data-h="14"></i></button>
-              <button class="icon-btn delete" title="删除" onclick="deleteSingleEmail('${escapeHtml(item.id)}')"><i data-icon="trash-2" data-w="14" data-h="14"></i></button>
+              <button class="icon-btn copied" title="复制标准格式" onclick="copySingleFormat('${jsArg(item.id)}')"><i data-icon="copy" data-w="14" data-h="14"></i></button>
+              <button class="icon-btn" title="编辑" onclick="openEditModal('${jsArg(item.id)}')"><i data-icon="edit-3" data-w="14" data-h="14"></i></button>
+              <button class="icon-btn delete" title="删除" onclick="deleteSingleEmail('${jsArg(item.id)}')"><i data-icon="trash-2" data-w="14" data-h="14"></i></button>
             </div>
           </div>`;
       });
@@ -921,6 +921,7 @@
 
 
       window.addEventListener('message', function (event) {
+        if (window.parent && event.source !== window.parent) return;
         const data = event.data;
         if (!data || typeof data !== 'object' || data.type !== 'ntools-theme') return;
         themeLockedByParent = true;
@@ -1134,7 +1135,7 @@
       }
       let html = '<div class="dropdown-label">目标分组</div>';
       state.groups.forEach(g => {
-        html += `<button class="dropdown-item" onclick="executeBatchMove('${escapeHtml(g.id)}')">${escapeHtml(g.name)}</button>`;
+        html += `<button class="dropdown-item" onclick="executeBatchMove('${jsArg(g.id)}')">${escapeHtml(g.name)}</button>`;
       });
       html += `
         <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--border-subtle);margin-top:4px">

@@ -100,13 +100,20 @@
         Array.prototype.forEach.call(images, function (img) {
             var src = img.getAttribute('src') || '';
             if (!/^data:image\//i.test(src)) {
-                var fallback = document.createElement('a');
-                fallback.href = src;
-                fallback.target = '_blank';
-                fallback.rel = 'noopener noreferrer';
-                fallback.className = 'chat-link';
-                fallback.textContent = '[图片]';
-                img.parentNode.replaceChild(fallback, img);
+                var node;
+                if (/^https?:\/\//i.test(src)) {
+                    node = document.createElement('a');
+                    node.href = src;
+                    node.target = '_blank';
+                    node.rel = 'noopener noreferrer';
+                    node.className = 'chat-link';
+                    node.textContent = '[图片]';
+                } else {
+                    node = document.createElement('span');
+                    node.className = 'chat-link';
+                    node.textContent = '[图片]';
+                }
+                img.parentNode.replaceChild(node, img);
                 return;
             }
             img.classList.add('chat-md__img');

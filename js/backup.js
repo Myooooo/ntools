@@ -221,7 +221,12 @@
      * ZIP
      * ------------------------------------------------------------------ */
     function safeName(name) {
-        return String(name || '未命名').replace(/[\\/:*?"<>|]/g, '_').slice(0, 120);
+        var cleaned = String(name || '未命名')
+            .replace(/[\u0000-\u001f\u007f\\/:*?"<>|]/g, '_')
+            .replace(/^\.+/, '')
+            .trim()
+            .slice(0, 120);
+        return (!cleaned || cleaned === '.' || cleaned === '..') ? '未命名' : cleaned;
     }
 
     function ensureZip() {
@@ -486,12 +491,13 @@
      * 恢复
      * ------------------------------------------------------------------ */
     function applyPrefs(prefs) {
-        if (!prefs || typeof prefs !== 'object') return 0;
+        if (!prefs || typeof prefs !== 'object' || Array.isArray(prefs)) return 0;
         var count = 0;
         Object.keys(prefs).forEach(function (key) {
             if (PREF_ALLOW.indexOf(key) === -1) return;
+            if (typeof prefs[key] !== 'string' || prefs[key].length > 32 * 1024) return;
             try {
-                global.localStorage.setItem(key, String(prefs[key]));
+                global.localStorage.setItem(key, prefs[key]);
                 count += 1;
             } catch (err) { /* ignore */ }
         });
@@ -499,18 +505,20 @@
     }
 
     function applyEmail(email) {
-        if (!email || (!email.groups && !email.emails)) return false;
+        if (!email || typeof email !== 'object' || (!Array.isArray(email.groups) && !Array.isArray(email.emails))) return false;
         try {
             var prev = global.localStorage.getItem('ntools.email.v1');
             if (prev) global.localStorage.setItem('ntools.email.v1.preimport', prev);
             var prevRev = 0;
             try { var parsed = util.parseJSON(prev, null); prevRev = parsed && util.isFiniteNum(parsed.revision) ? parsed.revision : 0; } catch (err) { prevRev = 0; }
+            var safeGroups = Array.isArray(email.groups) ? email.groups.filter(function (g) { return g && typeof g === 'object'; }).slice(0, 200) : [];
+            var safeEmails = Array.isArray(email.emails) ? email.emails.filter(function (e) { return e && typeof e === 'object'; }).slice(0, 5000) : [];
             global.localStorage.setItem('ntools.email.v1', JSON.stringify({
                 schemaVersion: 1,
                 revision: prevRev + 1,
                 updatedAt: nowTs(),
-                groups: Array.isArray(email.groups) ? email.groups : [],
-                emails: Array.isArray(email.emails) ? email.emails : []
+                groups: safeGroups,
+                emails: safeEmails
             }));
             If_emitEmail();
             return true;
@@ -603,14 +611,16 @@
     }
 
     function restoreFiles(files) {
-        if (!NC.notesDb || typeof NC.notesDb.putFile !== 'function') return 0;
+        if (!NC.notesDb || typeof NC.notesDb.putFile !== 'function') return Promise.resolve(0);
         var list = [];
         return Promise.all((files || []).map(function (file) {
             if (!file || !file.blob || !file.name) return null;
             var id = 'img-restore-' + Math.random().toString(36).slice(2, 10);
             var meta = { id: id, name: file.name, type: file.type || '', size: file.blob.size || 0 };
-            list.push(meta);
-            return NC.notesDb.putFile(id, file.blob, meta).catch(function () { return null; });
+            return NC.notesDb.putFile(id, file.blob, meta).then(function () {
+                list.push(meta);
+                return meta;
+            }, function () { return null; });
         })).then(function () {
             if (list.length) {
                 return NC.notesDb.setMeta('files', list).then(function () { return list.length; }, function () { return list.length; });

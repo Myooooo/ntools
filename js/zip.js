@@ -61,6 +61,15 @@
         return { time: time, date: day };
     }
 
+    function sanitizeEntryName(raw) {
+        var parts = String(raw == null ? '' : raw)
+            .replace(/\0/g, '')
+            .replace(/\\/g, '/')
+            .split('/')
+            .filter(function (seg) { return seg && seg !== '.' && seg !== '..'; });
+        return parts.join('/');
+    }
+
     /**
      * @param {Array<{name:string, data:string|Uint8Array}>} files
      * @param {{date?:Date}} [options]
@@ -75,7 +84,9 @@
 
         (Array.isArray(files) ? files : []).forEach(function (file) {
             if (!file || !file.name) return;
-            var nameBytes = utf8(file.name);
+            var safe = sanitizeEntryName(file.name);
+            if (!safe) return;
+            var nameBytes = utf8(safe);
             var dataBytes = toBytes(file.data);
             var crc = crc32(dataBytes);
 

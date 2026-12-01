@@ -1724,9 +1724,9 @@ html[data-lite="true"] .settings-sheet.is-closing .settings-sheet__panel {
     align-items: center;
     gap: 12px;
     padding: 10px 12px;
-    border: 1px solid var(--nc-line);
+    border: 1px solid var(--nc-border);
     border-radius: var(--nc-radius-sm, 8px);
-    background: var(--nc-panel-2);
+    background: var(--nc-surface-2);
 }
 .sp-trash-row__body { min-width: 0; flex: 1; }
 .sp-trash-row__title {

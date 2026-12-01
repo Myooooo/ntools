@@ -610,11 +610,16 @@
             var imported = 0;
             incoming.profiles.forEach(function (profile) {
                 if (byId[profile.id]) {
-                    applyProfilePatch(byId[profile.id], profile);
-                } else {
+                    var patch = Object.assign({}, profile);
+                    /* 备份默认不含 API Key：合并时若导入端为空串，保留本机已有密钥 */
+                    if (!patch.apiKey && byId[profile.id].apiKey) delete patch.apiKey;
+                    applyProfilePatch(byId[profile.id], patch);
+                    imported += 1;
+                } else if (state.profiles.length < 30) {
                     state.profiles.push(profile);
+                    byId[profile.id] = profile;
+                    imported += 1;
                 }
-                imported += 1;
             });
             if (incoming.todoAi) state.todoAi = normalizeTodoAi(incoming.todoAi);
             if (data.workEndTime && validTime(data.workEndTime)) state.workEndTime = data.workEndTime;
