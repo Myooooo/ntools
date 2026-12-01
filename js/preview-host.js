@@ -18,6 +18,7 @@
         var opts = options || {};
         var onError = typeof opts.onError === 'function' ? opts.onError : function () {};
         var onReady = typeof opts.onReady === 'function' ? opts.onReady : function () {};
+        var onHealth = typeof opts.onHealth === 'function' ? opts.onHealth : function () {};
         var objectUrl = null;
         var source = '';
         var kind = 'none';
@@ -127,6 +128,8 @@
                 if (ready) return;
                 ready = true;
                 try { onReady(); } catch (err) { /* ignore */ }
+            } else if (data.type === 'nc-ws-health') {
+                try { onHealth(data); } catch (err) { /* ignore */ }
             }
         }
 

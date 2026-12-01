@@ -52,6 +52,7 @@
             demo: loadDemo,
             help: openHelp,
             openAi: openAiDialog,
+            openReport: openReportDialog,
             setMode: setMode
         });
         view.setActions({
@@ -63,6 +64,7 @@
             demo: loadDemo,
             help: openHelp,
             openAi: openAiDialog,
+            openReport: openReportDialog,
             setMode: setMode
         });
 
@@ -167,6 +169,31 @@
         }
         ui.toast('AI 识别模块未加载（js/todo-ai.js），请刷新页面重试', { type: 'warn' });
         return null;
+    }
+
+    var reportLoading = null;
+    function openReportDialog() {
+        if (NC.todoReport && typeof NC.todoReport.openDialog === 'function') {
+            return NC.todoReport.openDialog();
+        }
+        if (!util || typeof util.loadScript !== 'function') {
+            ui.toast('周报模块加载器不可用，请刷新页面重试', { type: 'warn' });
+            return null;
+        }
+        if (reportLoading) return reportLoading;
+        reportLoading = util.loadScript('js/todo-report.js').then(function () {
+            reportLoading = null;
+            if (NC.todoReport && typeof NC.todoReport.openDialog === 'function') {
+                return NC.todoReport.openDialog();
+            }
+            ui.toast('周报模块未就绪，请刷新页面重试', { type: 'warn' });
+            return null;
+        }, function () {
+            reportLoading = null;
+            ui.toast('周报模块加载失败（js/todo-report.js）', { type: 'error' });
+            return null;
+        });
+        return reportLoading;
     }
 
     /**
@@ -881,6 +908,7 @@
         importFromFile: importJson,
         openHelp: openHelp,
         openAiDialog: openAiDialog,
+        openReportDialog: openReportDialog,
         setMode: setMode,
         fillDraft: fillDraft,
         quickDueOptions: quickDueOptions,

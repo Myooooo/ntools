@@ -67,6 +67,7 @@
 <script defer src="../js/backup.js"></script>
 <script defer src="../js/todo-time.js"></script>
 <script defer src="../js/todo-ai.js"></script>
+<script defer src="../js/todo-report.js"></script>
 <script defer src="../js/workshop-db.js"></script>
 <script defer src="../js/workshop-store.js"></script>
 <script defer src="../js/preview-host.js"></script>
@@ -2123,6 +2124,82 @@
             eq(res.ok, true);
             eq(store.getProfile(p.id).name, '新名', '名称应更新');
             eq(store.getProfile(p.id).apiKey, 'sk-keep-me', '已有 API Key 不得被空串覆盖');
+            store.reset();
+            NC.storage.remove(store.KEY);
+        }, ['NC.store.llm']);
+
+        /* ================= 创意工坊加固与待办周报回归测试 ================= */
+        t('workshop', 'extractHtml：自动合并拆分的 html / css / js 多代码块', function () {
+            var raw = '说明\n```html\n<!DOCTYPE html><html><head><title>T</title></head><body><div id="a">hi</div></body></html>\n```\n```css\n#a{color:red}\n```\n```js\ndocument.getElementById("a").textContent="ok";\n```';
+            var res = NC.schema.workshop.extractHtml(raw);
+            assert(res && res.assembled === true, '应标记为 assembled');
+            assert(res.code.indexOf('#a{color:red}') > -1, 'CSS 应合并进 HTML');
+            assert(res.code.indexOf('textContent="ok"') > -1, 'JS 应合并进 HTML');
+        }, ['NC.schema.workshop']);
+        t('workshop', 'normalizeGeneratedHtml & validateGeneratedHtml：清冲突 CSP、降级无导入 module、拦截断', function () {
+            var html = '<meta http-equiv="Content-Security-Policy" content="default-src *"><base href="/"><script type="module">var x=1;<\/script>';
+            var norm = NC.schema.workshop.normalizeGeneratedHtml(html, { allowNetwork: false });
+            assert(norm.code.indexOf('Content-Security-Policy') === -1, '应剥离模型自带 CSP');
+            assert(norm.code.indexOf('<base') === -1, '应剥离 base 标签');
+            assert(norm.code.indexOf('type="module"') === -1, '无 import 的内联 module 应降级为普通 script');
+            var bad = NC.schema.workshop.validateGeneratedHtml('<html><body><script>var a=1;', { finishReason: 'length' });
+            eq(bad.ok, false, '未闭合 script / 截断应判不通过');
+            eq(bad.truncated, true);
+        }, ['NC.schema.workshop']);
+        t('todoReport', 'getWeekRange：固定周一 00:00 到周日 23:59', function () {
+            var r = NC.todoReport.getWeekRange(new Date(2026, 11, 1, 15, 0, 0).getTime());
+            eq(r.startDate, '2026-11-30', '周一起始日');
+            eq(r.endDate, '2026-12-06', '周日结束日');
+            eq(new Date(r.start).getDay(), 1, 'start 必须为周一');
+            eq(new Date(r.end).getDay(), 0, 'end 必须为周日');
+            var rSun = NC.todoReport.getWeekRange(new Date(2026, 11, 6, 20, 0, 0).getTime());
+            eq(rSun.startDate, '2026-11-30');
+            eq(rSun.endDate, '2026-12-06');
+        }, ['NC.todoReport']);
+        t('todoReport', 'collectWeekTasks & buildUserPrompt：全字段采集与过滤', function () {
+            var range = NC.todoReport.getWeekRange(new Date(2026, 11, 1, 12, 0, 0).getTime());
+            var doc = {
+                lists: [{ id: 'l1', name: '核心项目' }],
+                tasks: [
+                    {
+                        id: 't1', listId: 'l1', title: '完成安全加固', status: 'done', priority: 'high',
+                        completedAt: new Date(2026, 11, 1, 16, 0, 0).getTime(),
+                        createdAt: new Date(2026, 10, 30, 9, 0, 0).getTime(),
+                        due: new Date(2026, 11, 2, 17, 30, 0).getTime(),
+                        tags: ['安全'], subtasks: [{ id: 's1', title: '修 XSS', done: true }],
+                        notes: '已完成全部 P0 修复'
+                    },
+                    {
+                        id: 't2', listId: 'l1', title: '周报联调', status: 'open', priority: 'urgent',
+                        due: new Date(2026, 11, 4, 18, 0, 0).getTime(),
+                        createdAt: new Date(2026, 11, 1, 10, 0, 0).getTime(),
+                        subtasks: [{ id: 's2', title: '写单测', done: false }],
+                        notes: '待联调流式输出'
+                    },
+                    {
+                        id: 't3', listId: 'l1', title: '已删任务', status: 'done',
+                        completedAt: new Date(2026, 11, 1, 12, 0, 0).getTime(),
+                        deletedAt: new Date(2026, 11, 1, 13, 0, 0).getTime()
+                    }
+                ]
+            };
+            var col = NC.todoReport.collectWeekTasks(doc, range);
+            eq(col.completed.length, 1, '已完成 1 项（排除回收站）');
+            eq(col.inProgress.length, 1, '进行中 1 项');
+            var built = NC.todoReport.buildUserPrompt(col, '控制在 300 字内');
+            assert(built.text.indexOf('完成安全加固') > -1 && built.text.indexOf('已完成全部 P0 修复') > -1, '应包含标题与详情备注');
+            assert(built.text.indexOf('修 XSS') > -1 && built.text.indexOf('核心项目') > -1, '应包含子任务与清单名');
+            assert(built.text.indexOf('控制在 300 字内') > -1, '应包含用户自定义要求');
+        }, ['NC.todoReport']);
+        t('llm-store', 'todoReport 预设与自定义参数持久化', function () {
+            var store = NC.store.llm;
+            store.reset();
+            assert(Array.isArray(store.TODO_REPORT_PRESETS) && store.TODO_REPORT_PRESETS.length >= 4, '应提供至少 4 套预设');
+            var saved = store.setTodoReport({ presetId: 'concise', systemPrompt: '自定义周报提示', temperature: 0.7, topP: 0.85 });
+            eq(saved.presetId, 'concise');
+            eq(saved.systemPrompt, '自定义周报提示');
+            eq(saved.temperature, 0.7);
+            eq(saved.topP, 0.85);
             store.reset();
             NC.storage.remove(store.KEY);
         }, ['NC.store.llm']);

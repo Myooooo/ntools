@@ -119,34 +119,85 @@
     /* ------------------------------------------------------------------ *
      * 模型输出 → HTML
      * ------------------------------------------------------------------ */
+    function assembleSplitBlocks(htmlCode, cssBlocks, jsBlocks) {
+        var doc = String(htmlCode || '').trim();
+        var cssText = cssBlocks.filter(Boolean).join('\n\n').trim();
+        var jsText = jsBlocks.filter(Boolean).join('\n\n').trim();
+        if (cssText) {
+            var styleTag = '<style>\n' + cssText.replace(/<\/style>/gi, '<\\/style>') + '\n</style>';
+            if (/<\/head>/i.test(doc)) {
+                doc = doc.replace(/<\/head>/i, styleTag + '\n</head>');
+            } else if (/<head[^>]*>/i.test(doc)) {
+                doc = doc.replace(/<head([^>]*)>/i, '<head$1>\n' + styleTag);
+            } else {
+                doc = styleTag + '\n' + doc;
+            }
+        }
+        if (jsText) {
+            var safeJs = jsText.replace(/<\/script>/gi, '<\\/script>');
+            var scriptTag = '<script>\n' + safeJs + '\n</script>';
+            if (/<\/body>/i.test(doc)) {
+                var idx = doc.toLowerCase().lastIndexOf('</body>');
+                doc = doc.slice(0, idx) + scriptTag + '\n' + doc.slice(idx);
+            } else {
+                doc = doc + '\n' + scriptTag;
+            }
+        }
+        return doc;
+    }
+
     /**
      * 从模型回复里提取单文件 HTML。
-     * 支持 ```html / ``` 围栏、前后有说明文字、直接以 <!DOCTYPE / <html 开头。
-     * @returns {{code:string, fenced:boolean}|null}
+     * 支持 ```html / ``` 围栏、拆分输出的 html+css+js 多围栏自动拼装、前后说明文字、直接以 <!DOCTYPE / <html 开头。
+     * @returns {{code:string, fenced:boolean, assembled?:boolean}|null}
      */
     function extractHtml(text) {
         var source = String(text == null ? '' : text).replace(/^\ufeff/, '');
         if (!source.trim()) return null;
 
-        var fence = /```(?:html|HTML)\s*\n([\s\S]*?)```/.exec(source);
-        if (fence && fence[1] && fence[1].trim()) {
-            return { code: fence[1].trim(), fenced: true };
+        /* 收集全部闭合代码围栏，识别模型将 HTML / CSS / JS 拆块输出的场景 */
+        var blocks = [];
+        var fenceRe = /```([a-zA-Z0-9_-]*)[^\n]*\r?\n([\s\S]*?)```/g;
+        var m;
+        while ((m = fenceRe.exec(source))) {
+            var lang = String(m[1] || '').toLowerCase();
+            var content = String(m[2] || '').trim();
+            if (content) blocks.push({ lang: lang, content: content });
         }
-        var generic = /```\s*\n([\s\S]*?)```/.exec(source);
-        if (generic && generic[1] && /<([a-z!])[^>]*>/i.test(generic[1])) {
-            return { code: generic[1].trim(), fenced: true };
+        if (blocks.length) {
+            var htmlBlocks = [];
+            var cssBlocks = [];
+            var jsBlocks = [];
+            blocks.forEach(function (blk) {
+                if (blk.lang === 'html' || blk.lang === 'htm') htmlBlocks.push(blk.content);
+                else if (blk.lang === 'css') cssBlocks.push(blk.content);
+                else if (blk.lang === 'js' || blk.lang === 'javascript') jsBlocks.push(blk.content);
+                else if (!blk.lang && /<([a-z!])[^>]*>/i.test(blk.content)) htmlBlocks.push(blk.content);
+            });
+            if (htmlBlocks.length) {
+                var primary = htmlBlocks[0];
+                if (cssBlocks.length || jsBlocks.length) {
+                    return {
+                        code: assembleSplitBlocks(primary, cssBlocks, jsBlocks),
+                        fenced: true,
+                        assembled: true
+                    };
+                }
+                return { code: primary, fenced: true, assembled: false };
+            }
         }
+
         /* 未闭合围栏兜底（如输出触发 max_tokens 截断） */
-        var unclosedFence = /```(?:html|HTML)?\s*\n([\s\S]+)$/.exec(source);
+        var unclosedFence = /```(?:html|HTML)?[^\n]*\r?\n([\s\S]+)$/.exec(source);
         if (unclosedFence && unclosedFence[1] && /<(?:!doctype|html|head|body|div|section|main|style|script)\b/i.test(unclosedFence[1])) {
-            return { code: unclosedFence[1].replace(/```\s*$/, '').trim(), fenced: true };
+            return { code: unclosedFence[1].replace(/```\s*$/, '').trim(), fenced: true, assembled: false };
         }
         var start = source.search(/<!doctype\s+html|<html[\s>]/i);
         if (start > -1) {
             var body = source.slice(start);
             var endMatch = /<\/html\s*>/i.exec(body);
             if (endMatch) body = body.slice(0, endMatch.index + endMatch[0].length);
-            return { code: body.trim(), fenced: false };
+            return { code: body.trim(), fenced: false, assembled: false };
         }
         /* 兜底：模型只给了片段（有标签但不是完整文档）也接受，包装时补壳 */
         var tagStart = source.search(/<(?:div|section|main|body|style|script)\b/i);
@@ -154,9 +205,89 @@
             var snippet = source.slice(tagStart);
             var close = snippet.lastIndexOf('</html>');
             if (close > -1) snippet = snippet.slice(0, close + 7);
-            return { code: snippet.trim(), fenced: false };
+            return { code: snippet.trim(), fenced: false, assembled: false };
         }
         return null;
+    }
+
+    /**
+     * 规范化模型生成的 HTML：清除冲突的 CSP/base，降级无导入的内联 type="module"，收集隐患告警。
+     * @returns {{code:string, warnings:Array<string>}}
+     */
+    function normalizeGeneratedHtml(code, options) {
+        var opts = options || {};
+        var allowNetwork = opts.allowNetwork === true;
+        var out = String(code == null ? '' : code);
+        var warnings = [];
+
+        /* 剥离模型自带 CSP 与 base 标签，确保宿主沙箱策略唯一生效 */
+        out = out.replace(/<meta\b[^>]*http-equiv\s*=\s*['"]?content-security-policy['"]?[^>]*>/gi, '');
+        out = out.replace(/<base\b[^>]*>/gi, '');
+
+        /* 内联 <script type="module"> 若未使用 import/export，自动降级为经典 <script> 以兼容 blob 沙箱与 Chrome 102 */
+        out = out.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, function (full, attrs, body) {
+            var attrStr = attrs || '';
+            var hasSrc = /\bsrc\s*=/i.test(attrStr);
+            if (hasSrc) {
+                if (!allowNetwork && /\bsrc\s*=\s*['"]?https?:/i.test(attrStr)) {
+                    warnings.push('检测到外链脚本（<script src>），当前禁网模式下无法加载');
+                }
+                return full;
+            }
+            if (/\btype\s*=\s*['"]?module['"]?/i.test(attrStr)) {
+                if (/\b(?:import|export)\b/.test(body)) {
+                    warnings.push('检测到 ES Module（import/export），沙箱与 Chrome 102 离线环境下可能无法运行');
+                    return full;
+                }
+                var cleanedAttrs = attrStr.replace(/\s*\btype\s*=\s*['"]?module['"]?/i, '');
+                return '<script' + cleanedAttrs + '>' + body + '</script>';
+            }
+            return full;
+        });
+
+        if (!allowNetwork && /<link\b[^>]*rel\s*=\s*['"]?stylesheet['"]?[^>]*href\s*=\s*['"]?https?:/i.test(out)) {
+            warnings.push('检测到外链样式表（<link rel="stylesheet">），当前禁网模式下无法加载');
+        }
+        return { code: out, warnings: warnings };
+    }
+
+    /**
+     * 静态预检（零 eval / 兼容严格 CSP）：检测截断、未闭合脚本/样式与外链风险。
+     * @returns {{ok:boolean, truncated:boolean, warnings:Array<string>, errors:Array<string>}}
+     */
+    function validateGeneratedHtml(code, options) {
+        var opts = options || {};
+        var source = String(code == null ? '' : code);
+        var errors = [];
+        var normalized = normalizeGeneratedHtml(source, opts);
+        var warnings = normalized.warnings.slice();
+        var truncated = opts.finishReason === 'length';
+
+        var openScripts = (source.match(/<script\b[^>]*>/gi) || []).length;
+        var closeScripts = (source.match(/<\/script\s*>/gi) || []).length;
+        if (openScripts > closeScripts) {
+            truncated = true;
+            errors.push('检测到未闭合的 <script> 标签，脚本可能被截断');
+        }
+        var openStyles = (source.match(/<style\b[^>]*>/gi) || []).length;
+        var closeStyles = (source.match(/<\/style\s*>/gi) || []).length;
+        if (openStyles > closeStyles) {
+            truncated = true;
+            errors.push('检测到未闭合的 <style> 标签，样式可能被截断');
+        }
+        if (/<html[\s>]/i.test(source) && !/<\/html\s*>/i.test(source) && opts.finishReason === 'length') {
+            truncated = true;
+            errors.push('模型输出触及长度上限，HTML 文档未完整闭合');
+        }
+        if (truncated && !errors.length) {
+            errors.push('模型输出触及长度上限，页面代码可能不完整');
+        }
+        return {
+            ok: errors.length === 0,
+            truncated: truncated,
+            warnings: warnings,
+            errors: errors
+        };
     }
 
     function escapeAttr(text) {
@@ -231,7 +362,7 @@
             'try{Object.defineProperty(window,"sessionStorage",{configurable:true,get:function(){return window.__ncSessionStore||(window.__ncSessionStore=__mkStore(__mem2));}});}' +
             'catch(e){try{window.sessionStorage=__mkStore(__mem2);}catch(e2){}}' +
             '}catch(e){}' +
-            "window.addEventListener('error',function(e){try{parent.postMessage({type:'nc-ws-error',message:String(e.message||'脚本错误')},'*');}catch(x){}});" +
+            "window.addEventListener('error',function(e){try{var loc=e&&e.lineno?(' (L'+e.lineno+(e.colno?':'+e.colno:'')+')'):'';parent.postMessage({type:'nc-ws-error',message:String((e&&e.message)||'脚本错误')+loc,line:e&&e.lineno||0,col:e&&e.colno||0},'*');}catch(x){}});" +
             "window.addEventListener('unhandledrejection',function(e){var r=e.reason;try{parent.postMessage({type:'nc-ws-error',message:String((r&&r.message)||r||'Promise 错误')},'*');}catch(x){}});" +
             "var PALETTES=" + JSON.stringify(THEME_PALETTES) + ";" +
             "window.addEventListener('message',function(e){" +
@@ -247,14 +378,16 @@
             '})();</script>';
     }
 
-    /** 尾部桥：页面解析完之后执行——高度与 ready 回传 */
+    /** 尾部桥：页面解析完之后执行——高度、ready 与渲染健康度回传 */
     function bridgeScript() {
         return '<script>(function(){' +
             'function h(){var d=document.documentElement,b=document.body;' +
             'var v=Math.max(d?d.scrollHeight:0,b?b.scrollHeight:0);' +
             "try{parent.postMessage({type:'nc-ws-height',h:v},'*');}catch(e){}" +
             '}' +
-            "window.addEventListener('load',function(){h();try{parent.postMessage({type:'nc-ws-ready'},'*');}catch(e){}});" +
+            "window.addEventListener('load',function(){h();try{parent.postMessage({type:'nc-ws-ready'},'*');}catch(e){}" +
+            'setTimeout(function(){try{var b=document.body;var els=b?b.querySelectorAll("*").length:0;var txt=b?String(b.innerText||"").trim().length:0;var canvas=b?b.querySelectorAll("canvas,svg,img,input,button").length:0;' +
+            "parent.postMessage({type:'nc-ws-health',ok:(els>0&&(txt>0||canvas>0)),nodes:els,textLen:txt},'*');}catch(x){}},300);});" +
             '})();</script>';
     }
 
@@ -276,7 +409,8 @@
         var allowNetwork = opts.allowNetwork === true;
         var net = allowNetwork ? ' http: https:' : '';
         var connect = allowNetwork ? 'http: https:' : "'none'";
-        var source = String(code == null ? '' : code).trim();
+        var normalized = normalizeGeneratedHtml(code, { allowNetwork: allowNetwork });
+        var source = normalized.code.trim();
         var themeAttr = opts.theme === 'light' ? 'light' : 'dark';
         var liteAttr = opts.lite ? 'true' : 'false';
 
@@ -317,22 +451,21 @@
         var opts = options || {};
         var allowNetwork = opts.allowNetwork === true;
         return [
-            '你是 nTools 创意工坊的前端生成器。只输出一个完整可运行的单页 HTML 应用。',
-            '硬性要求：',
-            '1. 只输出一个 ```html 代码块，代码块外不要有任何解释文字。',
-            '2. 所有 CSS 与 JavaScript 内联在同一个 HTML 文件里，不使用任何外部依赖、CDN 或外链资源。',
-            '3. 图片只能用 data: URL 内联；字体用系统字体。',
+            '你是 nTools 创意工坊的前端生成器。只输出一个完整可运行的单页 HTML 应用（以 <!DOCTYPE html> 开头，以 </html> 结尾）。',
+            '硬性输出与运行要求（必须全部满足）：',
+            '1. 只输出唯一一个 ```html 代码块，严禁把 HTML/CSS/JS 拆分成多个代码块，代码块外不要输出任何解释文字；多轮修改时必须输出修改后的完整单页 HTML，禁止只给局部代码片段或 diff。',
+            '2. 所有 CSS 写在 <head> 内的 <style> 标签里，所有 JS 写在 </body> 前的单个普通 <script>(function(){ ... })();</script> 内；严禁使用 <script type="module">、import/export、外部 CDN、外链脚本或外链样式表。',
+            '3. 兼容 Chromium 102：禁止使用 Array.prototype.toSorted/toReversed/toSpliced、Object.groupBy、Promise.withResolvers、CSS :has()、color-mix()、@container；图片仅用 data: URL 或内联 SVG，字体用系统字体。',
             allowNetwork
                 ? '4. 可以访问 http/https 接口，但必须处理失败与超时。'
                 : '4. 不得发起任何网络请求（fetch/XHR/WebSocket 一律禁止）。',
-            '5. 不要使用 top.location、parent、window.open、WebSocket；不要写 <script src> 或 <iframe>。',
+            '5. 不要使用 top.location、parent、window.open、WebSocket；不要写 <meta http-equiv="Content-Security-Policy">、<base>、<script src> 或 <iframe>。',
             '6. 页面要自适应宽度 ≥ 720px，跟随深/浅色（可用 CSS 变量 --ws-bg/--ws-panel/--ws-text/--ws-accent），不要自动播放声音。',
-            '7. 数据只放在内存或 sessionStorage；不要写入 localStorage。',
+            '7. 数据只放在内存或 sessionStorage；沙箱内 localStorage/sessionStorage 为内存垫片（刷新重置），不要使用 IndexedDB、caches、serviceWorker。',
             '8. 需求不完整时先给一个可用的最小版本，不要反问。',
-            '9. 所有 const/let/class 必须先声明后使用；不要写顶层立即调用、却引用后面才声明变量的代码（会报 Cannot access before initialization）。',
-            '10. 不要依赖 crypto.randomUUID、crypto.subtle 等可能不可用的 API；需要唯一 ID 时用 Date.now() + Math.random()。',
-            '11. 沙箱内 localStorage/sessionStorage 是内存垫片（刷新即重置），不要依赖持久化；不要使用 IndexedDB、caches、serviceWorker。',
-            '12. <script> 尽量放在 </body> 前，事件绑定放在 DOM 就绪之后。'
+            '9. 所有 const/let/class 必须先声明后使用；不要写顶层立即调用却引用后面才声明变量的代码。',
+            '10. 不要依赖 crypto.randomUUID、crypto.subtle 等 API；需要唯一 ID 时用 Date.now() + Math.random()。',
+            '11. 字符串字面量内如需出现结束脚本标签，请拆写为 "<\/script>"，避免提前截断 <script>。'
         ].join('\n');
     }
 
@@ -434,6 +567,8 @@
         normalizeParams: normalizeParams,
         defaultParams: defaultParams,
         extractHtml: extractHtml,
+        normalizeGeneratedHtml: normalizeGeneratedHtml,
+        validateGeneratedHtml: validateGeneratedHtml,
         wrapHtml: wrapHtml,
         themeCss: themeCss,
         bridgeScript: bridgeScript,

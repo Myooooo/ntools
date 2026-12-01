@@ -43,7 +43,7 @@
         info.appendChild(util.e('h2', { class: 'sp-section-title', text: '待办' }));
         info.appendChild(util.e('p', {
             class: 'sp-section-desc',
-            text: '列表、回收站与快捷键使用默认值；下列配置只影响「从文本识别任务」。'
+            text: '配置默认视图、「AI 识别任务」以及「AI 周报生成」的模型端点、提示词与采样参数。'
         }));
         head.appendChild(info);
         container.appendChild(head);
@@ -69,6 +69,7 @@
         container.appendChild(viewCard);
 
         renderTodoAi(container);
+        renderTodoReport(container);
     }
 
     /** 模块 tab：实时状态 + 默认偏好 + 快捷操作 */
@@ -405,6 +406,130 @@
         container.appendChild(actions);
     }
 
+    function renderTodoReport(container) {
+        var llm = store();
+        var doc = llm.getState();
+        var cfg = llm.getTodoReport ? llm.getTodoReport() : {
+            profileId: null,
+            systemPrompt: llm.DEFAULT_TODO_REPORT_PROMPT || '',
+            customRequirement: '',
+            presetId: 'standard',
+            temperature: 0.4,
+            topP: 0.9
+        };
+        var presets = Array.isArray(llm.TODO_REPORT_PRESETS) ? llm.TODO_REPORT_PRESETS : [];
+        var activePresetId = cfg.presetId || 'standard';
+
+        var head = util.e('div', { class: 'sp-section-head sp-section-head--sub' });
+        var info = util.e('div', {});
+        info.appendChild(util.e('h2', { class: 'sp-section-title', text: 'AI 周报生成' }));
+        info.appendChild(util.e('p', {
+            class: 'sp-section-desc',
+            text: '按指定周（周一至周日）的已完成与进行中待办整理周报；可在此保存常用端点、提示词模板与采样参数。'
+        }));
+        head.appendChild(info);
+        container.appendChild(head);
+
+        var form = util.e('div', { class: 'sp-form-grid' });
+        var profileSelect = util.e('select', { class: 'nc-select' });
+        profileSelect.appendChild(util.e('option', { value: '', text: '跟随当前端点（推荐）' }));
+        doc.profiles.forEach(function (profile) {
+            profileSelect.appendChild(util.e('option', { value: profile.id, text: profile.name }));
+        });
+        profileSelect.value = cfg.profileId || '';
+        form.appendChild(field('使用端点', profileSelect, '留空则使用聊天页当前端点'));
+
+        var prompt = util.e('textarea', { class: 'nc-textarea sp-prompt sp-prompt--tall', rows: '8', spellcheck: 'false' });
+        prompt.value = cfg.systemPrompt || '';
+        var promptWrap = util.e('div', {});
+        promptWrap.appendChild(prompt);
+
+        var presetButtons = [];
+        function syncPresetActive() {
+            presetButtons.forEach(function (item) {
+                var on = item.id === activePresetId;
+                item.el.classList.toggle('is-active', on);
+                item.el.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+        }
+        if (presets.length) {
+            var presetBar = util.e('div', { class: 'sp-preset-bar', role: 'group', 'aria-label': '预设周报模板' });
+            presets.forEach(function (preset) {
+                var btn = util.e('button', {
+                    type: 'button',
+                    class: 'nc-btn nc-btn--sm nc-btn--ghost sp-preset-btn',
+                    title: preset.desc || preset.name,
+                    text: preset.name
+                });
+                btn.addEventListener('click', function () {
+                    activePresetId = preset.id;
+                    prompt.value = preset.prompt;
+                    syncPresetActive();
+                    toast('已切换预设「' + preset.name + '」，点击保存生效', 'info');
+                });
+                presetButtons.push({ id: preset.id, el: btn });
+                presetBar.appendChild(btn);
+            });
+            prompt.addEventListener('input', function () {
+                var matched = presets.filter(function (p) { return p.prompt === prompt.value; })[0];
+                activePresetId = matched ? matched.id : 'custom';
+                syncPresetActive();
+            });
+            syncPresetActive();
+            promptWrap.appendChild(presetBar);
+        }
+
+        var promptField = field('周报系统提示词', promptWrap, '可点下方预设快速切换，也可自由改写并保存为你的专属周报模板');
+        promptField.classList.add('sp-form-full');
+        form.appendChild(promptField);
+
+        var customReq = util.e('textarea', {
+            class: 'nc-textarea sp-prompt',
+            rows: '3',
+            placeholder: '例如：突出核心数据与交付物，语气简洁客观，控制 500 字以内（留空则按提示词默认生成）'
+        });
+        customReq.value = cfg.customRequirement || '';
+        var customReqField = field('默认生成要求（可选）', customReq, '每次打开周报弹窗时默认带入，仍可在弹窗内临时修改');
+        customReqField.classList.add('sp-form-full');
+        form.appendChild(customReqField);
+
+        var temp = cfg.temperature;
+        var topP = cfg.topP;
+        form.appendChild(rangeRow('Temperature', temp, '0.1', function (v) { temp = v; }, { min: 0, max: 2 }));
+        form.appendChild(rangeRow('Top P', topP, '0.05', function (v) { topP = v; }, { min: 0, max: 1 }));
+        container.appendChild(form);
+
+        var actions = util.e('div', { class: 'sp-editor-actions' });
+        actions.appendChild(button('恢复默认提示词', {
+            ghost: true, small: true,
+            onClick: function () {
+                activePresetId = 'standard';
+                prompt.value = llm.DEFAULT_TODO_REPORT_PROMPT || '';
+                customReq.value = '';
+                syncPresetActive();
+                toast('已填入默认周报提示词，保存后生效', 'info');
+            }
+        }));
+        actions.appendChild(button('保存', {
+            primary: true, small: true, icon: 'check',
+            onClick: function () {
+                if (typeof llm.setTodoReport === 'function') {
+                    llm.setTodoReport({
+                        profileId: profileSelect.value || null,
+                        systemPrompt: prompt.value,
+                        customRequirement: customReq.value,
+                        presetId: activePresetId,
+                        temperature: temp,
+                        topP: topP
+                    });
+                }
+                setStatus('已保存 AI 周报配置');
+                toast('AI 周报配置已保存', 'success');
+            }
+        }));
+        container.appendChild(actions);
+    }
+
     /* ------------------------------------------------------------------ *
      * 分区：通用
      * ------------------------------------------------------------------ */
@@ -414,6 +539,7 @@
         else if (kind === 'email') renderEmailModule(container);
         else if (kind === 'nchat') renderChatModule(container);
         else if (kind === 'todo-ai') renderTodoAi(container);
+        else if (kind === 'todo-report') renderTodoReport(container);
     }
 
     NC.settingsModules = { render: render };

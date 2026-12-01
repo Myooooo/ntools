@@ -31,6 +31,62 @@
         '识别“每天/每周/每月/每年/工作日每天”等循环语义时填写 recurrence（工作日每天按 daily，interval 固定为 1）；一次性任务 recurrence 为 null。'
     ].join('');
 
+    var TODO_REPORT_PRESETS = [
+        {
+            id: 'standard',
+            name: '标准汇报',
+            desc: '按已完成、进行中与下周计划三段组织，适合向上级正式汇报',
+            prompt: [
+                '你是工作周报整理助手。请根据用户提供的某一周待办任务明细（包含标题、所属清单、状态、优先级、标签、创建/截止/完成日期、循环规则、子任务进度与详情备注），撰写一份结构清晰、可直接汇报的中文工作周报。',
+                '结构要求：',
+                '1. 「一、本周已完成工作」：按重要程度归纳主要产出，体现关键成果、交付物与完成节点。',
+                '2. 「二、进行中工作与下周计划」：说明当前推进进度、子任务完成情况及计划截止时间。',
+                '3. 「三、风险与需要关注」：若有逾期或高优先级未完成项，简要标注原因与后续推进安排（无则省略本节）。',
+                '写作要求：严格基于事实，不编造数据；适当合并同类任务，避免机械照搬流水账；使用清晰的 Markdown 列表，直接输出周报正文。'
+            ].join('\n')
+        },
+        {
+            id: 'concise',
+            name: '精简要点',
+            desc: '极简条列式，全文精炼，适合群内快速同步',
+            prompt: [
+                '你是精简周报整理助手。请根据提供的本周待办任务明细，输出一份极简条列式中文周报。',
+                '要求：',
+                '1. 只保留「本周完成」和「进行中 / 下周重点」两部分，每项用一句话概括核心进展与结果。',
+                '2. 合并零碎任务，突出高优先级和关键时间节点，全文尽量控制在 300 字以内。',
+                '3. 严格基于事实不编造，直接输出正文，不要额外寒暄。'
+            ].join('\n')
+        },
+        {
+            id: 'by-list',
+            name: '按清单分类',
+            desc: '按待办清单/项目分组汇报，适合多项目并行管理',
+            prompt: [
+                '你是多项目周报整理助手。请根据提供的本周待办任务明细，按任务所属「清单/项目」分组撰写中文工作周报。',
+                '要求：',
+                '1. 每个清单作为一个二级标题，组内分「已完成」与「进行中」列出进展、关键日期与子任务完成度。',
+                '2. 末尾补充简短的「下周重点安排」汇总高优先级与临近截止事项。',
+                '3. 严格依据任务原文与备注提炼，不虚构内容，直接输出 Markdown 正文。'
+            ].join('\n')
+        },
+        {
+            id: 'review',
+            name: '复盘与风险',
+            desc: '侧重成果提炼、逾期/阻塞分析与下周优先级',
+            prompt: [
+                '你是工作复盘与周报助手。请基于本周待办任务明细，生成一份偏重成果复盘与风险追踪的中文周报。',
+                '要求：',
+                '1. 「核心成果」：提炼已完成任务中的高价值产出与关键详情。',
+                '2. 「推进中与进度评估」：结合子任务进度与截止日期评估推进状态。',
+                '3. 「逾期与风险复盘」：明确指出已逾期或高优先级未闭环事项，结合备注梳理阻塞点。',
+                '4. 「下周优先事项」：按紧急/重要程度列出下周行动计划。',
+                '严格基于提供信息撰写，不编造事实，直接输出 Markdown 正文。'
+            ].join('\n')
+        }
+    ];
+
+    var DEFAULT_TODO_REPORT_PROMPT = TODO_REPORT_PRESETS[0].prompt;
+
     function defaults() {
         return {
             version: VERSION,
@@ -44,6 +100,14 @@
                 profileId: null,
                 systemPrompt: DEFAULT_TODO_PROMPT,
                 temperature: 0.2,
+                topP: 0.9
+            },
+            todoReport: {
+                profileId: null,
+                systemPrompt: DEFAULT_TODO_REPORT_PROMPT,
+                customRequirement: '',
+                presetId: 'standard',
+                temperature: 0.4,
                 topP: 0.9
             },
             workEndTime: '17:30',
@@ -177,6 +241,20 @@
         };
     }
 
+    function normalizeTodoReport(raw) {
+        var src = (raw && typeof raw === 'object') ? raw : {};
+        var presetId = typeof src.presetId === 'string' ? src.presetId.trim() : 'standard';
+        var validPreset = TODO_REPORT_PRESETS.some(function (item) { return item.id === presetId; }) || presetId === 'custom';
+        return {
+            profileId: (typeof src.profileId === 'string' && src.profileId) ? src.profileId : null,
+            systemPrompt: trimStr(src.systemPrompt, DEFAULT_TODO_REPORT_PROMPT, 20000) || DEFAULT_TODO_REPORT_PROMPT,
+            customRequirement: trimStr(src.customRequirement, '', 4000),
+            presetId: validPreset ? presetId : 'standard',
+            temperature: clampNum(src.temperature, 0.4, 0, 2),
+            topP: clampNum(src.topP != null ? src.topP : src.top_p, 0.9, 0, 1)
+        };
+    }
+
     function normalizeDoc(raw) {
         var src = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
         var doc = defaults();
@@ -201,6 +279,10 @@
         doc.todoAi = normalizeTodoAi(src.todoAi);
         if (doc.todoAi.profileId && !doc.profiles.some(function (p) { return p.id === doc.todoAi.profileId; })) {
             doc.todoAi.profileId = null;
+        }
+        doc.todoReport = normalizeTodoReport(src.todoReport);
+        if (doc.todoReport.profileId && !doc.profiles.some(function (p) { return p.id === doc.todoReport.profileId; })) {
+            doc.todoReport.profileId = null;
         }
         doc.workEndTime = validTime(src.workEndTime) ? src.workEndTime : '17:30';
         // 旧 nChat 配置一次性合并标记：normalize 必须保留，避免每次启动重复导入，
@@ -515,6 +597,7 @@
         state.profiles.splice(index, 1);
         if (state.currentProfileId === id) state.currentProfileId = state.profiles[0].id;
         if (state.todoAi.profileId === id) state.todoAi.profileId = null;
+        if (state.todoReport && state.todoReport.profileId === id) state.todoReport.profileId = null;
         commit('remove-profile', { profileId: id });
         return true;
     }
@@ -562,6 +645,29 @@
         return getTodoAi();
     }
 
+    function getTodoReport() {
+        ensure();
+        return util.parseJSON(JSON.stringify(state.todoReport), normalizeTodoReport(null));
+    }
+
+    function setTodoReport(patch) {
+        ensure();
+        var cur = state.todoReport || normalizeTodoReport(null);
+        var p = patch || {};
+        var next = normalizeTodoReport({
+            profileId: ('profileId' in p) ? p.profileId : cur.profileId,
+            systemPrompt: ('systemPrompt' in p) ? p.systemPrompt : cur.systemPrompt,
+            customRequirement: ('customRequirement' in p) ? p.customRequirement : cur.customRequirement,
+            presetId: ('presetId' in p) ? p.presetId : cur.presetId,
+            temperature: ('temperature' in p) ? p.temperature : cur.temperature,
+            topP: ('topP' in p) ? p.topP : cur.topP
+        });
+        if (next.profileId && !findProfile(next.profileId)) next.profileId = null;
+        state.todoReport = next;
+        commit('todo-report');
+        return getTodoReport();
+    }
+
     function getWorkEndTime() {
         ensure();
         return state.workEndTime;
@@ -591,6 +697,7 @@
             profiles: profiles,
             currentProfileId: state.currentProfileId,
             todoAi: getTodoAi(),
+            todoReport: getTodoReport(),
             workEndTime: state.workEndTime,
             legacyMerged: state.legacyMerged === true,
             keysIncluded: includeKeys
@@ -622,6 +729,7 @@
                 }
             });
             if (incoming.todoAi) state.todoAi = normalizeTodoAi(incoming.todoAi);
+            if (incoming.todoReport) state.todoReport = normalizeTodoReport(incoming.todoReport);
             if (data.workEndTime && validTime(data.workEndTime)) state.workEndTime = data.workEndTime;
             state.legacyMerged = true;
             state.legacyMergedAt = state.legacyMergedAt || Date.now();
@@ -676,6 +784,8 @@
         LEGACY_KEY: LEGACY_KEY,
         VERSION: VERSION,
         DEFAULT_TODO_PROMPT: DEFAULT_TODO_PROMPT,
+        DEFAULT_TODO_REPORT_PROMPT: DEFAULT_TODO_REPORT_PROMPT,
+        TODO_REPORT_PRESETS: TODO_REPORT_PRESETS,
         init: init,
         getState: getState,
         getProfiles: getProfiles,
@@ -689,6 +799,8 @@
         getChatConfig: getChatConfig,
         getTodoAi: getTodoAi,
         setTodoAi: setTodoAi,
+        getTodoReport: getTodoReport,
+        setTodoReport: setTodoReport,
         getWorkEndTime: getWorkEndTime,
         setWorkEndTime: setWorkEndTime,
         exportAll: exportAll,

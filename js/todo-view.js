@@ -163,6 +163,7 @@
         els.searchClear = document.getElementById('todo-search-clear');
         els.sortBtn = document.getElementById('todo-sort-btn');
         els.sortLabel = document.getElementById('todo-sort-label');
+        els.reportBtn = document.getElementById('todo-report-btn');
         els.addBtn = document.getElementById('todo-add-btn');
         els.menuBtn = document.getElementById('todo-menu-btn');
         els.newTitle = document.getElementById('todo-new-title');
@@ -279,6 +280,9 @@
         }
 
         /* 新建按钮 / 菜单 */
+        if (els.reportBtn) {
+            els.reportBtn.addEventListener('click', function () { if (actions.openReport) actions.openReport(); });
+        }
         if (els.addBtn) {
             els.addBtn.addEventListener('click', function () { focusComposer(); });
         }
@@ -2224,6 +2228,7 @@
         var uiState = store.getUi();
         var items = [
             { label: 'AI 识别长文本', icon: 'sparkles', hint: 'AI', onSelect: function () { actions.openAi && actions.openAi(); } },
+            { label: 'AI 生成周报', icon: 'file-text', hint: '周报', onSelect: function () { actions.openReport && actions.openReport(); } },
             { type: 'divider' },
             { label: '导出 JSON', icon: 'download', onSelect: function () { actions.exportJson && actions.exportJson(); } },
             { label: '导入 JSON', icon: 'upload', onSelect: function () { actions.importJson && actions.importJson(); } },

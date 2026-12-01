@@ -1815,3 +1815,22 @@ html[data-lite="true"] .settings-sheet.is-closing .settings-sheet__panel {
         }
     }
 }
+
+.sp-section-head--sub {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--nc-border);
+}
+
+.sp-preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.sp-preset-btn.is-active {
+    border-color: var(--nc-accent-ring);
+    background: var(--nc-accent-soft);
+    color: var(--nc-accent);
+}

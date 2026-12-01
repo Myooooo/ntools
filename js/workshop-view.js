@@ -1178,7 +1178,7 @@
         toast(text, 'error');
     }
 
-    function finishWithCode(raw, seconds, prompt) {
+    function finishWithCode(raw, seconds, prompt, result) {
         stopTimer();
         setStreaming(false);
         setLoading(false);
@@ -1195,6 +1195,27 @@
             toast('生成内容超过体积上限', 'error');
             return;
         }
+        var params = store.getParams();
+        var validation = typeof schema.validateGeneratedHtml === 'function'
+            ? schema.validateGeneratedHtml(parsed.code, {
+                allowNetwork: params.allowNetwork === true,
+                finishReason: result && result.finishReason
+            })
+            : { ok: true, truncated: false, warnings: [], errors: [] };
+        if (!validation.ok) {
+            var errSummary = validation.errors.join('；');
+            appendChat('error', '生成的代码不完整，未覆盖当前页面：' + errSummary, '耗时 ' + seconds + 's', {
+                label: '继续补全',
+                onClick: function () {
+                    if (els.prompt) {
+                        els.prompt.value = '上次输出被截断或存在未闭合标签（' + errSummary + '），请精简代码并重新输出一个完整可运行的单页 HTML（不要截断）。';
+                        generate();
+                    }
+                }
+            });
+            toast('生成代码不完整，请点「继续补全」', 'error');
+            return;
+        }
         draft.code = parsed.code;
         if (!draft.appId) {
             draft.dirty = true;
@@ -1203,6 +1224,9 @@
             var titleMatch = /<title[^>]*>([^<]{1,40})<\/title>/i.exec(parsed.code);
             if (titleMatch && titleMatch[1].trim()) draft.title = titleMatch[1].trim();
         }
+        var metaParts = ['耗时 ' + seconds + 's'];
+        if (parsed.assembled) metaParts.push('已自动合并 HTML/CSS/JS');
+        var metaText = metaParts.join(' · ');
         if (draft.appId) {
             var updated = store.updateCode(draft.appId, parsed.code, '对话调整');
             if (!updated || !updated.ok) {
@@ -1217,17 +1241,29 @@
             renderDraft();
             renderList();
             syncHeader();
-            appendChat('bot', '已改好，看看预览；不满意继续说。', '耗时 ' + seconds + 's');
+            appendChat('bot', '已改好，看看预览；不满意继续说。', metaText);
             toast('已更新「' + draft.title + '」', 'success');
-            return;
+        } else {
+            draft.turns.push({ role: 'user', content: prompt });
+            draft.turns.push({ role: 'assistant', content: '已生成页面「' + draft.title + '」' });
+            renderList();
+            renderDraft();
+            syncHeader();
+            appendChat('bot', '已生成「' + draft.title + '」，可以直接在左侧使用；想改哪里，继续告诉我。', metaText);
+            toast('已生成「' + draft.title + '」，可继续调整或保存', 'success');
         }
-        draft.turns.push({ role: 'user', content: prompt });
-        draft.turns.push({ role: 'assistant', content: '已生成页面「' + draft.title + '」' });
-        renderList();
-        renderDraft();
-        syncHeader();
-        appendChat('bot', '已生成「' + draft.title + '」，可以直接在左侧使用；想改哪里，继续告诉我。', '耗时 ' + seconds + 's');
-        toast('已生成「' + draft.title + '」，可继续调整或保存', 'success');
+        if (validation.warnings && validation.warnings.length) {
+            var warnText = validation.warnings.join('；');
+            appendChat('error', '运行提示：' + warnText, null, {
+                label: '让 AI 内联重构',
+                onClick: function () {
+                    if (els.prompt) {
+                        els.prompt.value = '请移除外链脚本/样式和 ES Module（' + warnText + '），把全部 CSS 和 JS 内联为兼容 Chrome 102 的单页 HTML。';
+                        generate();
+                    }
+                }
+            });
+        }
     }
 
     function renderDraft() {
@@ -1376,7 +1412,7 @@
                     toast('已停止生成', 'info');
                     return;
                 }
-                finishWithCode(buffer, seconds, prompt);
+                finishWithCode(buffer, seconds, prompt, result);
             },
             onError: function (error) {
                 if (genId !== draft.genId) return;
@@ -1729,6 +1765,21 @@
                 },
                 onReady: function () {
                     state.lastError = '';
+                },
+                onHealth: function (info) {
+                    if (!info || info.ok) return;
+                    var item = currentItem();
+                    if (!isDraftSelected() && !(item && item.kind === 'custom')) return;
+                    if (host && host.getErrors().length) return;
+                    appendChat('error', '检测到页面渲染为空白，可能是脚本初始化失败或样式未生效。', null, {
+                        label: '让 AI 检查修复',
+                        onClick: function () {
+                            if (els.prompt) {
+                                els.prompt.value = '页面加载后呈现空白（DOM 未正确渲染），请检查脚本执行顺序与 CSS 样式，确保打开即可见并输出完整单页 HTML。';
+                                generate();
+                            }
+                        }
+                    });
                 }
             })
             : null;

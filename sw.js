@@ -4,7 +4,7 @@
  */
 'use strict';
 
-var CACHE_VERSION = 'ntools-v9.3.1';
+var CACHE_VERSION = 'ntools-v9.3.2';
 var CACHE_NAME = CACHE_VERSION;
 var CORE_ASSETS = [
     './css/base.css',
@@ -101,6 +101,7 @@ var CORE_ASSETS = [
     './js/theme-boot.js',
     './js/theme.js',
     './js/todo-ai.js',
+    './js/todo-report.js',
     './js/todo-composer.js',
     './js/todo-row.js',
     './js/todo-store.js',
