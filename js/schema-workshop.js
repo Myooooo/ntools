@@ -301,17 +301,19 @@
             bg: '#0b0e13', panel: '#131922', panel2: '#18212c',
             text: '#edf1f7', text2: '#9aa7b8', text3: '#8b98a8',
             line: 'rgba(255,255,255,.075)', lineStrong: 'rgba(255,255,255,.14)',
-            accent: '#6ea8fe', accentSoft: 'rgba(110,168,254,.13)'
+            accent: '#6ea8fe', accentSoft: 'rgba(110,168,254,.13)',
+            ok: '#45d6a0', warn: '#e8b45a', danger: '#ff7a72'
         },
         light: {
             bg: '#f4f5f7', panel: '#ffffff', panel2: '#f7f8fa',
             text: '#15181d', text2: '#56616f', text3: '#5c6a7a',
             line: 'rgba(20,24,32,.09)', lineStrong: 'rgba(20,24,32,.17)',
-            accent: '#2a63c8', accentSoft: 'rgba(47,111,219,.1)'
+            accent: '#2a63c8', accentSoft: 'rgba(47,111,219,.1)',
+            ok: '#18865c', warn: '#b87a14', danger: '#d1433a'
         }
     };
 
-    /** 沙箱文档里统一注入的主题变量（跟随主应用深/浅色） */
+    /** 沙箱文档里统一注入的主题与动效令牌（跟随主应用深/浅色与移动端安全区） */
     function themeCss(theme) {
         var dark = theme !== 'light';
         var vars = dark ? THEME_PALETTES.dark : THEME_PALETTES.light;
@@ -320,9 +322,13 @@
             '--ws-text:' + vars.text + ';--ws-text-2:' + vars.text2 + ';--ws-text-3:' + vars.text3 + ';' +
             '--ws-line:' + vars.line + ';--ws-line-strong:' + vars.lineStrong + ';' +
             '--ws-accent:' + vars.accent + ';--ws-accent-soft:' + vars.accentSoft + ';' +
-            '--ws-radius:12px;--ws-radius-sm:8px;}' +
+            '--ws-ok:' + vars.ok + ';--ws-warn:' + vars.warn + ';--ws-danger:' + vars.danger + ';' +
+            '--ws-radius:12px;--ws-radius-sm:8px;' +
+            '--ws-ease-out:cubic-bezier(0.22,1,0.36,1);--ws-dur-fast:120ms;--ws-dur:160ms;--ws-dur-slow:220ms;--ws-press-scale:0.97;}' +
             'html,body{margin:0;padding:0;background:var(--ws-bg);color:var(--ws-text);' +
-            "font-family:var(--nc-font-sans,-apple-system,'Segoe UI','PingFang SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif);}";
+            "font-family:var(--nc-font-sans,-apple-system,'Segoe UI','PingFang SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif);}" +
+            '@media (max-width:768px){body{padding-bottom:calc(28px + 72px + env(safe-area-inset-bottom,0px))!important;}}' +
+            'html[data-lite="true"] *,html[data-lite="true"] *::before,html[data-lite="true"] *::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important;}';
     }
 
     /** 高度 / 错误回传桥（注入到每个沙箱文档末尾） */
@@ -460,7 +466,7 @@
                 ? '4. 可以访问 http/https 接口，但必须处理失败与超时。'
                 : '4. 不得发起任何网络请求（fetch/XHR/WebSocket 一律禁止）。',
             '5. 不要使用 top.location、parent、window.open、WebSocket；不要写 <meta http-equiv="Content-Security-Policy">、<base>、<script src> 或 <iframe>。',
-            '6. 页面要自适应宽度 ≥ 720px，跟随深/浅色（可用 CSS 变量 --ws-bg/--ws-panel/--ws-text/--ws-accent），不要自动播放声音。',
+            '6. 页面需自适应桌面与移动端，直接复用宿主已注入的样式与动效令牌（无需重复定义主题色板）：色值 --ws-bg / --ws-panel / --ws-panel-2 / --ws-text / --ws-text-2 / --ws-text-3 / --ws-line / --ws-line-strong / --ws-accent / --ws-accent-soft / --ws-ok / --ws-warn / --ws-danger；圆角 --ws-radius / --ws-radius-sm；动效 --ws-ease-out / --ws-dur-fast / --ws-dur / --ws-dur-slow / --ws-press-scale（按钮按压用 scale(var(--ws-press-scale))，避免 transition: all）；不要自动播放声音。',
             '7. 数据只放在内存或 sessionStorage；沙箱内 localStorage/sessionStorage 为内存垫片（刷新重置），不要使用 IndexedDB、caches、serviceWorker。',
             '8. 需求不完整时先给一个可用的最小版本，不要反问。',
             '9. 所有 const/let/class 必须先声明后使用；不要写顶层立即调用却引用后面才声明变量的代码。',

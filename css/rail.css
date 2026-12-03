@@ -227,7 +227,7 @@ html[data-lite="true"] .tools-nav__item {
     }
 }
 
-/* v4.9：收起态导航不再出现横向滚动条；活动刻度收进 40px 图标位内 */
+/* v4.9：收起态导航不再出现横向滚动条；收起态去掉左侧蓝色竖条 */
 .tools-nav {
     overflow-x: hidden;
     overflow-y: auto;
@@ -239,8 +239,17 @@ html[data-lite="true"] .tools-nav__item {
     }
 
     .tools-app.is-rail-collapsed .tools-nav__item.is-active::before {
-        left: 0;
-        top: 10px;
-        bottom: 10px;
+        display: none;
+    }
+}
+
+/* 移动端确保 rail.css 不覆盖 tools.css 的 overflow: visible，防止裁切或干扰悬浮底栏 */
+@media (max-width: 768px) {
+    .tools-app .tools-rail {
+        overflow: visible;
+    }
+
+    .tools-nav {
+        overflow: hidden;
     }
 }

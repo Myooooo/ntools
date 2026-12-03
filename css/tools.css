@@ -22,9 +22,9 @@
     width: 196px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 18px;
     min-height: 0;
-    padding: 18px 12px 14px;
+    padding: 18px 14px 14px;
     background: var(--nc-glass-bg);
     -webkit-backdrop-filter: var(--nc-glass-blur);
     backdrop-filter: var(--nc-glass-blur);
@@ -35,8 +35,9 @@
 .tools-rail__brand {
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 0 8px;
+    gap: 10px;
+    height: 40px;
+    padding: 0 7px;
 }
 
 /* 品牌标记：实色 / 发丝线，不用渐变 */
@@ -78,10 +79,10 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 9px;
-    height: 33px;
-    padding: 0 9px;
-    border-radius: var(--nc-radius-sm);
+    gap: 10px;
+    height: 40px;
+    padding: 0 11px;
+    border-radius: var(--nc-radius-md);
     color: var(--nc-text-2);
     font-size: var(--nc-fs-md);
     font-weight: 500;
@@ -94,13 +95,13 @@
     color: var(--nc-text);
 }
 
-/* 仪器刻度：当前工具的 2px 竖线 */
+/* 展开态仪器刻度：当前工具的 2px 竖线 */
 .tools-nav__item.is-active::before {
     content: "";
     position: absolute;
-    left: -12px;
-    top: 8px;
-    bottom: 8px;
+    left: -14px;
+    top: 10px;
+    bottom: 10px;
     width: 2px;
     border-radius: 1px;
     background: var(--nc-accent);
@@ -110,8 +111,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 17px;
-    height: 17px;
+    width: 18px;
+    height: 18px;
     flex: 0 0 auto;
     color: var(--nc-text-3);
 }
@@ -1989,18 +1990,6 @@ html[data-lite="true"] .notes-ac {
     background: var(--nc-accent-faint);
 }
 
-.todo-item.is-selected::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 10px;
-    bottom: 10px;
-    width: 2px;
-    border-radius: 1px;
-    background: var(--nc-accent);
-    z-index: 2;
-}
-
 .todo-item.is-done {
     opacity: 0.62;
 }
@@ -3787,11 +3776,11 @@ html[data-lite="true"] .todo-scroll {
         grid-column: 1 / -1;
     }
 
-    /* 移动端：时间槽回到元信息行内，行内编辑按钮交给详情 */
+    /* 移动端：时间槽回到元信息行内，勾选框左侧留足呼吸空隙 */
     .todo-item {
         min-height: 54px;
-        padding: 10px 8px 10px 4px;
-        gap: 9px;
+        padding: 10px 10px 10px 12px;
+        gap: 11px;
     }
 
     .todo-item__body {
@@ -4984,15 +4973,19 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
         width: 100%;
         padding: calc(8px + var(--nc-safe-top)) calc(12px + var(--nc-safe-right)) 8px calc(12px + var(--nc-safe-left));
         border-right: 0;
-        border-bottom: 1px solid transparent;
-        background: transparent;
+        border-bottom: 1px solid var(--nc-border-faint);
+        background: var(--nc-surface);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
         box-shadow: none;
-        /* 禁止 isolation: isolate，避免阻断子元素 fixed 底栏 .tools-nav 的毛玻璃采样 */
+        /* 移动端不创建独立堆叠/backdrop 上下文，确保子元素 fixed 底栏 .tools-nav 正确采样页面内容实现毛玻璃 */
         isolation: auto;
         overflow: visible;
-        z-index: var(--nc-z-sticky);
+        z-index: auto;
+    }
+
+    .tools-app .tools-rail::before {
+        display: none;
     }
 
     .tools-app .tools-rail__brand {
@@ -5131,6 +5124,13 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
 
     .tools-page[data-page="todo"] {
         padding: 12px 14px 0;
+    }
+
+    /* 笔记本 / nChat / 创意工坊移动端铺满整块画布，去掉 .tools-page 默认四周留白 */
+    .tools-page--notes,
+    .tools-page--nchat,
+    .tools-page--workshop {
+        padding: 0;
     }
 
     .tools-page--email {
