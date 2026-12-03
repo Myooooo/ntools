@@ -361,14 +361,29 @@
                             <button type="button" class="nc-btn nc-btn--icon nc-btn--sm nc-btn--ghost notes-head__toggle" id="notes-side-open" aria-label="收起笔记列表" title="收起笔记列表" aria-expanded="true">
                                 <span data-icon="panel-left" data-icon-size="16"></span>
                             </button>
+                            <div class="notes-nav-btns" role="group" aria-label="浏览历史">
+                                <button type="button" class="nc-btn nc-btn--icon nc-btn--sm nc-btn--ghost" id="notes-back-btn" aria-label="后退" title="后退（Alt+←）" disabled>
+                                    <span data-icon="arrow-left" data-icon-size="14"></span>
+                                </button>
+                                <button type="button" class="nc-btn nc-btn--icon nc-btn--sm nc-btn--ghost" id="notes-fwd-btn" aria-label="前进" title="前进（Alt+→）" disabled>
+                                    <span data-icon="arrow-right" data-icon-size="14"></span>
+                                </button>
+                            </div>
                             <div class="notes-title-wrap">
                                 <input type="text" id="notes-title" class="notes-title" placeholder="未命名笔记" aria-label="笔记标题" maxlength="200" spellcheck="false">
                             </div>
                             <div class="notes-head__actions">
                                 <div class="nc-seg notes-mode-seg" id="notes-mode-seg" role="group" aria-label="笔记模式">
-                                    <button type="button" class="nc-seg__btn is-active" data-mode="edit" aria-pressed="true" title="编辑（Ctrl+E）">编辑</button>
-                                    <button type="button" class="nc-seg__btn" data-mode="read" aria-pressed="false" title="阅读（Ctrl+E）">阅读</button>
+                                    <button type="button" class="nc-seg__btn is-active" data-mode="edit" aria-pressed="true" title="编辑模式（Ctrl+E）">编辑</button>
+                                    <button type="button" class="nc-seg__btn notes-mode-seg__split" data-mode="split" aria-pressed="false" title="双栏实时分屏预览">分屏</button>
+                                    <button type="button" class="nc-seg__btn" data-mode="read" aria-pressed="false" title="阅读模式（Ctrl+E）">阅读</button>
                                 </div>
+                                <button type="button" class="nc-btn nc-btn--icon nc-btn--sm nc-btn--ghost" id="notes-fmt-btn" aria-label="格式化工具栏" title="展开/收起格式化工具栏" aria-expanded="false">
+                                    <span data-icon="edit" data-icon-size="15"></span>
+                                </button>
+                                <button type="button" class="nc-btn nc-btn--icon nc-btn--sm nc-btn--ghost" id="notes-find-btn" aria-label="查找与替换" title="在笔记中查找（Ctrl+F）" aria-expanded="false">
+                                    <span data-icon="search" data-icon-size="15"></span>
+                                </button>
                                 <button type="button" class="nc-btn nc-btn--icon nc-btn--sm nc-btn--ghost" id="notes-info-btn" aria-label="信息面板" title="信息面板" aria-expanded="false">
                                     <span data-icon="info" data-icon-size="16"></span>
                                 </button>
@@ -377,8 +392,52 @@
                                 </button>
                             </div>
                         </header>
+                        <div class="notes-toolbar" id="notes-toolbar" role="toolbar" aria-label="Markdown 格式工具栏" hidden>
+                            <button type="button" class="notes-tb__btn" data-fmt="undo" title="撤销（Ctrl+Z）" aria-label="撤销">↶</button>
+                            <button type="button" class="notes-tb__btn" data-fmt="redo" title="重做（Ctrl+Shift+Z）" aria-label="重做">↷</button>
+                            <span class="notes-tb__sep" aria-hidden="true"></span>
+                            <button type="button" class="notes-tb__btn" data-fmt="h2" title="二级标题">H2</button>
+                            <button type="button" class="notes-tb__btn" data-fmt="h3" title="三级标题">H3</button>
+                            <span class="notes-tb__sep" aria-hidden="true"></span>
+                            <button type="button" class="notes-tb__btn notes-tb__btn--b" data-fmt="bold" title="粗体（Ctrl+B）">B</button>
+                            <button type="button" class="notes-tb__btn notes-tb__btn--i" data-fmt="italic" title="斜体（Ctrl+I）">I</button>
+                            <button type="button" class="notes-tb__btn notes-tb__btn--s" data-fmt="strike" title="删除线（Ctrl+Shift+X）">S</button>
+                            <button type="button" class="notes-tb__btn notes-tb__btn--mono" data-fmt="code" title="行内代码（Ctrl+`）">`</button>
+                            <button type="button" class="notes-tb__btn notes-tb__btn--mono" data-fmt="codeblock" title="代码块">{ }</button>
+                            <span class="notes-tb__sep" aria-hidden="true"></span>
+                            <button type="button" class="notes-tb__btn" data-fmt="ul" title="无序列表">• 列表</button>
+                            <button type="button" class="notes-tb__btn" data-fmt="ol" title="有序列表">1. 序号</button>
+                            <button type="button" class="notes-tb__btn" data-fmt="task" title="任务清单">☐ 任务</button>
+                            <button type="button" class="notes-tb__btn" data-fmt="quote" title="引用">❝</button>
+                            <button type="button" class="notes-tb__btn" data-fmt="callout" title="提示卡片 Callout">提示卡</button>
+                            <button type="button" class="notes-tb__btn" data-fmt="link" title="插入链接（Ctrl+K）">链接</button>
+                        </div>
                         <div class="notes-body" id="notes-body">
-                            <textarea id="notes-editor" class="notes-editor" spellcheck="false" placeholder="开始写…  支持 Markdown 与 [[双向链接]]" aria-label="笔记正文"></textarea>
+                            <div class="notes-findbar" id="notes-findbar" role="search" aria-label="笔记内查找与替换" hidden>
+                                <div class="notes-findbar__row">
+                                    <button type="button" class="notes-findbar__toggle" id="notes-find-rep-toggle" title="展开/收起替换" aria-label="展开或收起替换" aria-expanded="false">
+                                        <span data-icon="chevron-right" data-icon-size="13"></span>
+                                    </button>
+                                    <input type="text" id="notes-find-input" class="notes-findbar__input" placeholder="查找…" aria-label="查找内容" autocomplete="off" spellcheck="false">
+                                    <span class="notes-findbar__count" id="notes-find-count">0 / 0</span>
+                                    <button type="button" class="notes-findbar__btn" id="notes-find-case" title="区分大小写" aria-pressed="false">Aa</button>
+                                    <button type="button" class="notes-findbar__btn" id="notes-find-prev" title="上一个（Shift+Enter）" aria-label="上一个匹配">
+                                        <span data-icon="chevron-up" data-icon-size="14"></span>
+                                    </button>
+                                    <button type="button" class="notes-findbar__btn" id="notes-find-next" title="下一个（Enter）" aria-label="下一个匹配">
+                                        <span data-icon="chevron-down" data-icon-size="14"></span>
+                                    </button>
+                                    <button type="button" class="notes-findbar__btn" id="notes-find-close" title="关闭（Esc）" aria-label="关闭查找">
+                                        <span data-icon="x" data-icon-size="14"></span>
+                                    </button>
+                                </div>
+                                <div class="notes-findbar__row notes-findbar__replace" id="notes-find-replace-row" hidden>
+                                    <input type="text" id="notes-replace-input" class="notes-findbar__input" placeholder="替换为…" aria-label="替换内容" autocomplete="off" spellcheck="false">
+                                    <button type="button" class="nc-btn nc-btn--sm notes-findbar__act" id="notes-replace-one">替换</button>
+                                    <button type="button" class="nc-btn nc-btn--sm notes-findbar__act" id="notes-replace-all">全部</button>
+                                </div>
+                            </div>
+                            <textarea id="notes-editor" class="notes-editor" spellcheck="false" placeholder="开始写…  支持 Markdown、[[双向链接]] 与 > [!note] 提示卡片" aria-label="笔记正文"></textarea>
                             <div id="notes-preview" class="notes-preview md-preview nc-scroll" role="article" aria-label="预览" hidden></div>
                             <div class="notes-empty" id="notes-empty" hidden>
                                 <span class="notes-empty__icon" data-icon="notebook-text" data-icon-size="24" aria-hidden="true"></span>
@@ -398,7 +457,8 @@
                             <span class="notes-status__save" id="notes-save" role="status" aria-live="polite"></span>
                             <span class="notes-status__hints" aria-hidden="true">
                                 <span><kbd class="nc-kbd">Ctrl+O</kbd> 切换</span>
-                                <span><kbd class="nc-kbd">Ctrl+E</kbd> 阅读</span>
+                                <span><kbd class="nc-kbd">Ctrl+F</kbd> 查找</span>
+                                <span><kbd class="nc-kbd">Ctrl+E</kbd> 视图</span>
                                 <span><kbd class="nc-kbd">[[</kbd> 链接</span>
                             </span>
                         </footer>
@@ -422,6 +482,12 @@
                                aria-controls="notes-palette-list" aria-autocomplete="list" autocomplete="off" spellcheck="false">
                         <div class="notes-palette__list" id="notes-palette-list" role="listbox"></div>
                     </div>
+                </div>
+                <div class="notes-lightbox" id="notes-lightbox" role="dialog" aria-modal="true" aria-label="图片预览" hidden>
+                    <button type="button" class="notes-lightbox__close" id="notes-lightbox-close" aria-label="关闭预览" title="关闭预览">
+                        <span data-icon="x" data-icon-size="20"></span>
+                    </button>
+                    <img id="notes-lightbox-img" class="notes-lightbox__img" alt="图片预览">
                 </div>
                 <input type="file" id="notes-import-file" accept=".json,application/json" hidden>
                 <input type="file" id="notes-open-file" accept=".md,.markdown,.txt,text/plain,text/markdown" hidden>

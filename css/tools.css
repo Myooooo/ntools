@@ -5694,3 +5694,435 @@ html[data-lite="true"] .todo-report__skel span {
         width: 100%;
     }
 }
+
+/* ==========================================================================
+ * 20. v9.3.7：笔记本重构（三模式分屏 / 历史导航 / 格式工具栏 / 查找替换 / Callout / 灯箱）
+ * ========================================================================== */
+
+/* ---- 20.1 顶栏历史导航按钮 & 工具激活态 ---- */
+.notes-nav-btns {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex: 0 0 auto;
+}
+
+.notes-nav-btns .nc-btn[disabled] {
+    opacity: 0.35;
+    pointer-events: none;
+}
+
+#notes-fmt-btn.is-active,
+#notes-find-btn.is-active {
+    color: var(--nc-accent);
+    background: var(--nc-accent-faint);
+}
+
+/* ---- 20.2 可折叠轻量级格式化工具栏 ---- */
+.notes-toolbar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 3px;
+    min-height: 36px;
+    padding: 4px 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--nc-border-faint);
+    background: var(--nc-surface-2);
+    animation: nc-fade-in 140ms var(--nc-ease-out) both;
+}
+
+.notes-toolbar::-webkit-scrollbar {
+    display: none;
+}
+
+.notes-toolbar[hidden] {
+    display: none;
+}
+
+.notes-tb__btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    min-width: 26px;
+    padding: 0 7px;
+    border: 0;
+    border-radius: var(--nc-radius-xs);
+    background: transparent;
+    color: var(--nc-text-2);
+    font-size: var(--nc-fs-xs);
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color var(--nc-dur-fast) var(--nc-ease), color var(--nc-dur-fast) var(--nc-ease);
+}
+
+.notes-tb__btn[disabled] {
+    opacity: 0.36;
+    cursor: not-allowed;
+}
+
+.notes-tb__btn--b { font-weight: 700; }
+.notes-tb__btn--i { font-style: italic; font-family: Georgia, serif; }
+.notes-tb__btn--s { text-decoration: line-through; }
+.notes-tb__btn--mono { font-family: var(--nc-font-mono); }
+
+.notes-tb__sep {
+    flex: 0 0 auto;
+    width: 1px;
+    height: 15px;
+    margin: 0 4px;
+    background: var(--nc-border);
+}
+
+/* ---- 20.3 三模式分屏布局 ---- */
+.notes-body.is-split {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+}
+
+.notes-body.is-split .notes-editor {
+    flex: 1 1 50%;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    padding: 20px 24px 48px;
+    border-right: 1px solid var(--nc-border-faint);
+}
+
+.notes-body.is-split .notes-preview {
+    flex: 1 1 50%;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    padding: 20px 26px 48px;
+}
+
+@media (max-width: 900px) {
+    .notes-mode-seg__split {
+        display: none;
+    }
+
+    .notes-nav-btns {
+        display: none;
+    }
+}
+
+/* ---- 20.4 笔记内查找与替换浮条 ---- */
+.notes-findbar {
+    position: absolute;
+    top: 10px;
+    right: 16px;
+    z-index: 9;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: min(370px, calc(100% - 32px));
+    padding: 8px 10px;
+    border: 1px solid var(--nc-border-strong);
+    border-radius: var(--nc-radius-md);
+    background: var(--nc-elevated);
+    box-shadow: var(--nc-shadow-3);
+    animation: nc-pop-in 130ms var(--nc-ease-out) both;
+}
+
+.notes-findbar[hidden] {
+    display: none;
+}
+
+.notes-findbar__row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.notes-findbar__replace {
+    padding-left: 24px;
+}
+
+.notes-findbar__replace[hidden] {
+    display: none;
+}
+
+.notes-findbar__toggle {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--nc-radius-xs);
+    background: transparent;
+    color: var(--nc-text-3);
+    cursor: pointer;
+    transition: transform var(--nc-dur-fast) var(--nc-ease), color var(--nc-dur-fast) var(--nc-ease);
+}
+
+.notes-findbar__toggle.is-open {
+    transform: rotate(90deg);
+    color: var(--nc-text);
+}
+
+.notes-findbar__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 27px;
+    padding: 0 8px;
+    border: 1px solid var(--nc-border);
+    border-radius: var(--nc-radius-xs);
+    background: var(--nc-input-bg);
+    color: var(--nc-text);
+    font-size: var(--nc-fs-xs);
+    outline: none;
+}
+
+.notes-findbar__input:focus {
+    border-color: var(--nc-accent-ring);
+}
+
+.notes-findbar__count {
+    flex: 0 0 auto;
+    min-width: 42px;
+    text-align: center;
+    color: var(--nc-text-3);
+    font-size: var(--nc-fs-2xs);
+    font-variant-numeric: tabular-nums;
+}
+
+.notes-findbar__count.is-empty {
+    color: var(--nc-danger);
+}
+
+.notes-findbar__btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--nc-radius-xs);
+    background: transparent;
+    color: var(--nc-text-2);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.notes-findbar__btn.is-active {
+    background: var(--nc-accent-soft);
+    color: var(--nc-accent);
+}
+
+.notes-findbar__act {
+    flex: 0 0 auto;
+    height: 27px;
+    padding: 0 9px;
+    font-size: var(--nc-fs-xs);
+}
+
+/* ---- 20.5 Obsidian 风格 Callout 提示卡片 ---- */
+.note-callout {
+    margin: 0 0 1em;
+    padding: 10px 14px;
+    border: 1px solid var(--nc-border);
+    border-left: 3px solid var(--nc-accent);
+    border-radius: var(--nc-radius-md);
+    background: var(--nc-accent-faint);
+}
+
+.note-callout--success {
+    border-left-color: var(--nc-success);
+    background: var(--nc-success-soft);
+}
+
+.note-callout--warning {
+    border-left-color: var(--nc-warning);
+    background: var(--nc-warning-soft);
+}
+
+.note-callout--danger {
+    border-left-color: var(--nc-danger);
+    background: var(--nc-danger-soft);
+}
+
+.note-callout--neutral {
+    border-left-color: var(--nc-border-strong);
+    background: var(--nc-surface-2);
+}
+
+.note-callout__head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--nc-text);
+    font-size: var(--nc-fs-sm);
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+details.note-callout > summary.note-callout__head {
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+
+details.note-callout > summary.note-callout__head::-webkit-details-marker {
+    display: none;
+}
+
+details.note-callout > summary.note-callout__head::after {
+    content: "▸";
+    margin-left: auto;
+    color: var(--nc-text-3);
+    font-size: 11px;
+    transition: transform var(--nc-dur-fast) var(--nc-ease);
+}
+
+details.note-callout[open] > summary.note-callout__head::after {
+    transform: rotate(90deg);
+}
+
+.note-callout__glyph {
+    flex: 0 0 auto;
+    color: var(--nc-accent);
+    font-size: 13px;
+}
+
+.note-callout--success .note-callout__glyph { color: var(--nc-success); }
+.note-callout--warning .note-callout__glyph { color: var(--nc-warning); }
+.note-callout--danger .note-callout__glyph { color: var(--nc-danger); }
+.note-callout--neutral .note-callout__glyph { color: var(--nc-text-3); }
+
+.note-callout__body {
+    margin-top: 6px;
+    color: var(--nc-text-2);
+    font-size: var(--nc-fs-sm);
+    line-height: 1.65;
+}
+
+.note-callout__body > *:last-child {
+    margin-bottom: 0;
+}
+
+/* ---- 20.6 可点击任务列表复选框 ---- */
+.md-preview li.note-task-item {
+    list-style: none;
+    margin-left: -1.35em;
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+}
+
+.md-preview input.note-task-check {
+    width: 15px;
+    height: 15px;
+    margin: 4px 0 0;
+    flex: 0 0 auto;
+    accent-color: var(--nc-accent);
+    cursor: pointer;
+}
+
+.md-preview li.note-task-item.is-done {
+    color: var(--nc-text-3);
+    text-decoration: line-through;
+}
+
+/* ---- 20.7 图片灯箱 ---- */
+.note-img {
+    cursor: zoom-in;
+}
+
+.notes-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: var(--nc-z-modal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(8, 11, 16, 0.84);
+    animation: nc-fade-in 140ms var(--nc-ease-out) both;
+}
+
+.notes-lightbox[hidden] {
+    display: none;
+}
+
+.notes-lightbox__img {
+    max-width: 92vw;
+    max-height: 88vh;
+    border-radius: var(--nc-radius-md);
+    box-shadow: var(--nc-shadow-3);
+    object-fit: contain;
+}
+
+.notes-lightbox__close {
+    position: fixed;
+    top: 16px;
+    right: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 50%;
+    background: rgba(18, 24, 33, 0.72);
+    color: #fff;
+    cursor: pointer;
+}
+
+/* ---- 20.8 精确指针悬停态 & Lite/减少动效降级 ---- */
+@media (hover: hover) and (pointer: fine) {
+    .notes-tb__btn:not([disabled]):hover,
+    .notes-findbar__btn:hover,
+    .notes-findbar__toggle:hover {
+        background: var(--nc-surface-hover);
+        color: var(--nc-text);
+    }
+
+    .notes-row--danger:hover {
+        background: var(--nc-danger-soft);
+        color: var(--nc-danger);
+    }
+
+    .notes-lightbox__close:hover {
+        background: rgba(34, 44, 58, 0.92);
+    }
+}
+
+html[data-lite="true"] .notes-toolbar,
+html[data-lite="true"] .notes-findbar,
+html[data-lite="true"] .notes-lightbox {
+    animation: none;
+}
+
+html[data-lite="true"] .notes-findbar {
+    box-shadow: none;
+}
+
+html[data-lite="true"] details.note-callout > summary.note-callout__head::after {
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notes-toolbar,
+    .notes-findbar,
+    .notes-lightbox {
+        animation: none;
+    }
+
+    details.note-callout > summary.note-callout__head::after {
+        transition: none;
+    }
+}
+

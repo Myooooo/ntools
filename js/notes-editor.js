@@ -481,6 +481,42 @@
         return idx;
     }
 
+    /** 笔记内查找：返回所有匹配的 [{ start, end }] 数组 */
+    function findMatches(text, query, caseSensitive) {
+        var src = String(text == null ? '' : text);
+        var q = String(query == null ? '' : query);
+        if (!q) return [];
+        var hay = caseSensitive ? src : src.toLowerCase();
+        var needle = caseSensitive ? q : q.toLowerCase();
+        var results = [];
+        var from = 0;
+        while (from <= hay.length - needle.length) {
+            var hit = hay.indexOf(needle, from);
+            if (hit < 0) break;
+            results.push({ start: hit, end: hit + needle.length });
+            from = hit + Math.max(1, needle.length);
+            if (results.length >= 2000) break;
+        }
+        return results;
+    }
+
+    /** 笔记内全部替换：返回 { text, count } */
+    function replaceAllMatches(text, query, replacement, caseSensitive) {
+        var src = String(text == null ? '' : text);
+        var rep = String(replacement == null ? '' : replacement);
+        var matches = findMatches(src, query, caseSensitive);
+        if (!matches.length) return { text: src, count: 0 };
+        var parts = [];
+        var last = 0;
+        for (var i = 0; i < matches.length; i += 1) {
+            parts.push(src.slice(last, matches[i].start));
+            parts.push(rep);
+            last = matches[i].end;
+        }
+        parts.push(src.slice(last));
+        return { text: parts.join(''), count: matches.length };
+    }
+
     /* ------------------------------------------------------------------ *
      * 3. DOM 控制器
      * ------------------------------------------------------------------ */
@@ -841,7 +877,9 @@
             computeWrap: computeWrap,
             computeLinePrefix: computeLinePrefix,
             renumberOrderedLines: renumberOrderedLines,
-            lineToOffset: lineToOffset
+            lineToOffset: lineToOffset,
+            findMatches: findMatches,
+            replaceAllMatches: replaceAllMatches
         }
     };
 })(window);
