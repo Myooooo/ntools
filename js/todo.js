@@ -167,7 +167,7 @@
         if (NC.todoAi && typeof NC.todoAi.openDialog === 'function') {
             return NC.todoAi.openDialog(prefill || '');
         }
-        ui.toast('AI 识别模块未加载（js/todo-ai.js），请刷新页面重试', { type: 'warn' });
+        ui.toast('AI 识别模块未就绪，请刷新页面重试', { type: 'warn' });
         return null;
     }
 
@@ -190,7 +190,7 @@
             return null;
         }, function () {
             reportLoading = null;
-            ui.toast('周报模块加载失败（js/todo-report.js）', { type: 'error' });
+            ui.toast('周报模块加载失败，请刷新页面重试', { type: 'error' });
             return null;
         });
         return reportLoading;
@@ -575,7 +575,7 @@
 
         var note = document.createElement('p');
         note.className = 'import-preview__note';
-        note.textContent = '导入前会自动备份当前数据（ntools.todo.v2_backup），合并导入按任务 ID 去重、较新的更新时间优先；替换导入会覆盖当前任务与清单。';
+        note.textContent = '导入前会自动备份当前数据。合并导入按任务去重并保留较新版本；替换导入会覆盖当前全部任务与清单。';
         content.appendChild(note);
 
         ui.openModal({

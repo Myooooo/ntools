@@ -470,8 +470,8 @@
         }
         if (refs.hint) {
             refs.hint.textContent = info.configured
-                ? '文本只发送给所选端点；Todo 只使用自己的系统提示词，不会拼接聊天提示词。'
-                : (info.reason || '请先在设置中配置模型端点。');
+                ? '仅使用待办识别规则，不影响聊天设置'
+                : (info.reason || '请先在设置中配置模型端点');
         }
     }
 
@@ -592,8 +592,8 @@
         var hint = document.createElement('span');
         hint.className = 'todo-ai-dialog__hint';
         hint.textContent = info.configured
-            ? '文本只发送给所选端点；Todo 只使用自己的系统提示词，不会拼接聊天提示词。'
-            : (info.reason || '请先在设置中配置模型端点。');
+            ? '仅使用待办识别规则，不影响聊天设置'
+            : (info.reason || '请先在设置中配置模型端点');
         meta.appendChild(hint);
         wrap.appendChild(meta);
 

@@ -381,7 +381,7 @@
             if (!profile && llm && typeof llm.getCurrentProfile === 'function') profile = llm.getCurrentProfile();
         } catch (err) { /* ignore */ }
         var reason = '';
-        if (!llm) reason = '大模型配置尚未加载（js/llm-store.js）';
+        if (!llm) reason = '模型配置未就绪，请刷新重试';
         else if (!profile) reason = '还没有可用的模型端点，请先在「设置 → 模型端点」中配置';
         else if (!profile.baseUrl) reason = '所选端点缺少 Base URL，请在设置中补全';
         else if (!profile.modelId) reason = '所选端点缺少 Model ID，请在设置中补全';
@@ -520,7 +520,7 @@
         function doSave() {
             var notes = NC.store && NC.store.notes;
             if (!notes || typeof notes.createNote !== 'function' || !notes.isReady || !notes.isReady()) {
-                if (NC.ui && NC.ui.toast) NC.ui.toast('笔记本模块未就绪，请先打开一次「笔记本」后重试', { type: 'error', duration: 4800 });
+                if (NC.ui && NC.ui.toast) NC.ui.toast('笔记本尚未就绪，请先打开一次笔记本后重试', { type: 'error', duration: 4800 });
                 return false;
             }
             if (notes.isReadOnly && notes.isReadOnly()) {
@@ -529,7 +529,7 @@
             }
             var note = notes.createNote({ title: title });
             if (!note) {
-                if (NC.ui && NC.ui.toast) NC.ui.toast('新建笔记失败（可能已达数量上限）', { type: 'error' });
+                if (NC.ui && NC.ui.toast) NC.ui.toast('新建笔记失败，请检查笔记数量上限', { type: 'error' });
                 return false;
             }
             notes.updateNote(note.id, { content: content });
@@ -660,7 +660,7 @@
         var weekLabel = document.createElement('label');
         weekLabel.className = 'todo-report__label';
         weekLabel.setAttribute('for', 'todo-report-week');
-        weekLabel.textContent = '统计周期（周一至周日）';
+        weekLabel.textContent = '统计周期';
         weekField.appendChild(weekLabel);
 
         var weekNav = document.createElement('div');
@@ -768,7 +768,7 @@
         var promptLabel = document.createElement('label');
         promptLabel.className = 'todo-report__label';
         promptLabel.setAttribute('for', 'todo-report-prompt');
-        promptLabel.textContent = '周报模板（点击下方风格切换，也可直接修改）';
+        promptLabel.textContent = '周报模板';
         promptSection.appendChild(promptLabel);
 
         var promptInput = document.createElement('textarea');
@@ -829,7 +829,7 @@
         var extraLabel = document.createElement('label');
         extraLabel.className = 'todo-report__label todo-report__label--sub';
         extraLabel.setAttribute('for', 'todo-report-extra');
-        extraLabel.textContent = '本次额外要求（可选）';
+        extraLabel.textContent = '补充要求';
         promptSection.appendChild(extraLabel);
         var extraInput = document.createElement('input');
         extraInput.type = 'text';
@@ -837,7 +837,7 @@
         extraInput.className = 'nc-input';
         extraInput.maxLength = 1000;
         extraInput.value = state.customRequirement;
-        extraInput.placeholder = '例如：重点突出安全加固进度、英文输出、控制在 400 字以内…';
+        extraInput.placeholder = '选填：如突出重点进度、英文输出或字数要求…';
         promptSection.appendChild(extraInput);
         wrap.appendChild(promptSection);
 
@@ -1099,12 +1099,12 @@
             clearError();
             var c = state.collected;
             if (!c || (!c.completed.length && !c.inProgress.length && !c.nextWeek.length)) {
-                showError('所选周（' + (c ? c.range.label : '') + '）没有可整理的待办任务，请切换其他周或勾选「包含全部未完成任务」。');
+                showError('所选周期暂无可整理的待办，可切换其他周或勾选「包含全部未完成任务」');
                 return;
             }
             var target = resolveTarget(state.profileId);
             if (!target.configured) {
-                showError(target.reason + '（可点右上角「高级设置」配置）');
+                showError(target.reason + '，可点击右上角「高级设置」配置');
                 return;
             }
 
@@ -1153,7 +1153,7 @@
                 if (res.aborted) {
                     if (NC.ui && NC.ui.toast) NC.ui.toast('已停止生成，已保留当前内容', { type: 'info' });
                 } else if (res.finishReason === 'length') {
-                    if (NC.ui && NC.ui.toast) NC.ui.toast('周报已生成（可能触及模型长度上限，请检查末尾）', { type: 'warn', duration: 4200 });
+                    if (NC.ui && NC.ui.toast) NC.ui.toast('周报已生成，末尾可能因长度上限被截断', { type: 'warn', duration: 4200 });
                 } else if (NC.ui && NC.ui.toast) {
                     NC.ui.toast('周报已生成，可直接编辑或一键复制', { type: 'success' });
                 }
