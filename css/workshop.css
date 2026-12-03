@@ -66,15 +66,18 @@
 
 .ws-side__search {
     position: relative;
+    display: flex;
+    align-items: center;
     flex: 0 0 auto;
-    padding: 0 10px 8px;
+    padding: 8px 10px;
 }
 
 .ws-side__search-icon {
     position: absolute;
     left: 20px;
     top: 50%;
-    transform: translateY(-60%);
+    transform: translateY(-50%);
+    display: inline-flex;
     color: var(--nc-text-3);
     pointer-events: none;
 }
@@ -85,8 +88,9 @@
 
 .ws-search__clear {
     position: absolute;
-    top: 6px;
+    top: 50%;
     right: 16px;
+    transform: translateY(-50%);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -876,20 +880,6 @@ html[data-lite="true"] .ws-loading {
     flex: 0 0 auto;
     width: 28px;
     height: 28px;
-}
-
-@media (max-width: 900px) {
-    .ws-main {
-        padding-bottom: var(--nc-mobile-tabbar-inset);
-    }
-
-    .ws-list {
-        padding-bottom: var(--nc-mobile-tabbar-inset);
-    }
-
-    .ws-chat__compose {
-        padding-bottom: calc(12px + var(--nc-mobile-tabbar-inset));
-    }
 }
 
 @media (max-width: 768px) {

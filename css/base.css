@@ -37,7 +37,7 @@ body {
 /* 标准模式的一次性工作台 reveal；Lite/reduced-motion 下自动关闭 */
 @keyframes nc-shell-in {
     from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: translateY(0); }
+    to { opacity: 1; transform: none; }
 }
 
 /* ---------- 排版 ---------- */

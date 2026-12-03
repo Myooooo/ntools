@@ -77,7 +77,7 @@
 
 
 .nc-btn--ghost:hover {
-    background: var(--nc-surface-2);
+    background: var(--nc-surface-3);
     color: var(--nc-text);
     border-color: transparent;
 }
@@ -1268,7 +1268,7 @@ html[data-lite="true"] .nc-topbar {
     }
 
     .nc-btn--ghost:hover {
-        background: var(--nc-surface-2);
+        background: var(--nc-surface-3);
         border-color: transparent;
         color: var(--nc-text);
     }
@@ -1573,7 +1573,8 @@ html[data-theme="light"] .nc-select {
 
 .nc-menu__item:hover,
 .nc-menu__item.is-active {
-    background: var(--nc-surface-2);
+    background: var(--nc-surface-3);
+    color: var(--nc-text);
 }
 }
 
@@ -2553,6 +2554,13 @@ html[data-lite="true"] .nc-dt__pop.is-open {
     background: transparent;
 }
 
+@media (hover: hover) and (pointer: fine) {
+    .nc-seg__btn:not(.is-active):hover {
+        background: var(--nc-surface-3);
+        color: var(--nc-text);
+    }
+}
+
 html[data-lite="true"] .nc-seg__indicator {
     /* 无阴影时用 1px 边保证选中态可辨，而不是仅靠 1.03:1 的底色 */
     box-shadow: inset 0 0 0 1px var(--nc-border-strong);
@@ -2600,8 +2608,15 @@ html[data-lite="true"] .nc-modal-overlay {
 }
 
 
-/* v8.1：遮罩已承担模糊，确认框本身不再叠加 backdrop-filter，避免玻璃叠玻璃与双 Pass 回读 */
+/* 弹窗使用干净的普通毛玻璃（无渐变光效）；Lite 模式回退实色 */
 .nc-modal {
+    background-color: var(--nc-material-sheet-bg);
+    -webkit-backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
+    backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
+}
+
+html[data-lite="true"] .nc-modal {
+    background-color: var(--nc-elevated);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }

@@ -1646,10 +1646,8 @@ html[data-theme="light"] .chat-msg--user .chat-versions {
     padding: 7px var(--nc-space-4);
     border-bottom: 1px solid var(--nc-border);
     background-color: var(--nc-glass-bg);
-    background-image: var(--nc-material-sheen);
     -webkit-backdrop-filter: var(--nc-glass-blur);
     backdrop-filter: var(--nc-glass-blur);
-    box-shadow: inset 0 1px 0 var(--nc-glass-highlight);
     color: var(--nc-text-2);
     font-size: var(--nc-fs-sm);
     line-height: 1.5;

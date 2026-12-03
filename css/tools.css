@@ -513,15 +513,18 @@
 
 .notes-side__search {
     position: relative;
+    display: flex;
+    align-items: center;
     flex: 0 0 auto;
-    padding: 0 10px 8px;
+    padding: 8px 10px;
 }
 
 .notes-side__search-icon {
     position: absolute;
     left: 20px;
     top: 50%;
-    transform: translateY(-60%);
+    display: inline-flex;
+    transform: translateY(-50%);
     color: var(--nc-text-3);
     pointer-events: none;
 }
@@ -1988,6 +1991,20 @@ html[data-lite="true"] .notes-ac {
 
 .todo-item.is-selected {
     background: var(--nc-accent-faint);
+}
+
+/* 已选中待办事项左侧蓝色竖条 */
+.todo-item.is-selected::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--nc-accent);
+    z-index: 2;
+    pointer-events: none;
 }
 
 .todo-item.is-done {
@@ -4191,18 +4208,11 @@ html[data-theme="light"] .todo-item {
     --heat-overdue-color: #9e2b2b;
 }
 
-/* 热区：左侧 3px 语义轨道 + 极淡的行底洗色（不再整行大色块） */
+/* 热区：仅保留渐变洗色，去掉左侧竖条 */
 .todo-item.heat-1 { --heat-color: var(--heat-1-color); }
 .todo-item.heat-2 { --heat-color: var(--heat-2-color); }
 .todo-item.heat-3 { --heat-color: var(--heat-3-color); }
 .todo-item.heat-overdue { --heat-color: var(--heat-overdue-color); }
-
-.todo-item.heat-1,
-.todo-item.heat-2,
-.todo-item.heat-3,
-.todo-item.heat-overdue {
-    box-shadow: inset 3px 0 0 var(--heat-color);
-}
 
 .todo-item.heat-1::before,
 .todo-item.heat-2::before,
@@ -4692,7 +4702,7 @@ html[data-lite="true"] .todo-detail.is-detail-closing .todo-detail__inner {
 
 /* ---- 19.1 侧栏搜索 ---- */
 .notes-side__search-icon {
-    top: 16px;
+    top: 50%;
     transform: translateY(-50%);
 }
 
@@ -4708,8 +4718,9 @@ html[data-lite="true"] .todo-detail.is-detail-closing .todo-detail__inner {
 
 .notes-search__clear {
     position: absolute;
-    top: 6px;
+    top: 50%;
     right: 18px;
+    transform: translateY(-50%);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -4725,8 +4736,9 @@ html[data-lite="true"] .todo-detail.is-detail-closing .todo-detail__inner {
 
 .notes-side__kbd {
     position: absolute;
-    top: 6px;
+    top: 50%;
     right: 20px;
+    transform: translateY(-50%);
     height: 20px;
     min-width: 20px;
     padding: 0 6px;
@@ -5033,13 +5045,13 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
         height: auto;
         min-height: 58px;
         padding: 5px;
-        transform: translateX(-50%);
+        transform: translateX(-50%) translateZ(0);
         border: 1px solid var(--nc-material-edge);
         border-top-color: rgba(255, 255, 255, 0.16);
         border-radius: 28px;
         background: var(--nc-material-float-bg);
-        -webkit-backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
-        backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        backdrop-filter: blur(22px) saturate(180%);
         box-shadow:
             0 18px 40px -22px rgba(0, 0, 0, 0.82),
             0 2px 8px -4px rgba(0, 0, 0, 0.42),
@@ -5153,6 +5165,11 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
         mask-image: none !important;
     }
 
+    /* 移动端禁用 content-visibility: auto，避免固定毛玻璃底栏下方任务行延迟绘制导致无法透出 */
+    .todo-item {
+        content-visibility: visible;
+    }
+
     .notes-head {
         position: absolute;
         top: 0;
@@ -5190,13 +5207,13 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
 
     /* 深色 / 浅色毛玻璃描边与阴影分层 */
     html[data-theme="dark"] .tools-nav {
-        background: rgba(18, 24, 33, 0.72);
+        background: rgba(18, 24, 33, 0.56);
         border-color: rgba(255, 255, 255, 0.11);
         border-top-color: rgba(255, 255, 255, 0.16);
     }
 
     html[data-theme="light"] .tools-nav {
-        background: rgba(255, 255, 255, 0.72);
+        background: rgba(255, 255, 255, 0.60);
         border-color: rgba(20, 24, 32, 0.11);
         border-top-color: rgba(255, 255, 255, 0.72);
         box-shadow:
@@ -5587,10 +5604,28 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
     gap: 6px;
 }
 
+.todo-report__preset {
+    border-color: var(--nc-border);
+}
+
 .todo-report__preset.is-active {
     border-color: var(--nc-accent-ring);
     background: var(--nc-accent-soft);
     color: var(--nc-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .todo-report__preset:hover {
+        background: var(--nc-surface-3);
+        border-color: var(--nc-border-strong);
+        color: var(--nc-text);
+    }
+
+    .todo-report__preset.is-active:hover {
+        background: var(--nc-accent-soft);
+        border-color: var(--nc-accent);
+        color: var(--nc-accent);
+    }
 }
 
 /* 周报等待状态已与 AI 识别统一复用 .todo-ai-status */
