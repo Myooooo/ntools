@@ -716,6 +716,21 @@
     color: var(--nc-text-3);
 }
 
+.notes-row--back {
+    color: var(--nc-accent);
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.notes-row--danger {
+    color: var(--nc-danger);
+    font-size: var(--nc-fs-xs);
+}
+
+.notes-row--trashed .notes-row__label {
+    color: var(--nc-text-3);
+}
+
 .notes-tree__empty {
     padding: 18px 10px;
     color: var(--nc-text-3);
@@ -803,13 +818,17 @@
 .notes-editor {
     flex: 1;
     width: 100%;
-    padding: 20px 24px 40px;
+    max-width: calc(var(--nc-reading-width, 896px) + 64px);
+    margin: 0 auto;
+    padding: 20px 32px 48px;
+    box-sizing: border-box;
     border: 0;
     background: transparent;
     color: var(--nc-text);
     font-family: var(--nc-font-mono);
     font-size: var(--nc-fs-md);
     line-height: 1.75;
+    tab-size: 2;
     resize: none;
     outline: none;
 }

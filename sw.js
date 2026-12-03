@@ -4,7 +4,7 @@
  */
 'use strict';
 
-var CACHE_VERSION = 'ntools-v9.3.5';
+var CACHE_VERSION = 'ntools-v9.3.6';
 var CACHE_NAME = CACHE_VERSION;
 var CORE_ASSETS = [
     './css/base.css',
@@ -73,8 +73,12 @@ var CORE_ASSETS = [
     './js/message-view.js',
     './js/modules.js',
     './js/notes-db.js',
+    './js/notes-editor.js',
     './js/notes-index.js',
+    './js/notes-panels.js',
+    './js/notes-render.js',
     './js/notes-store.js',
+    './js/notes-tree.js',
     './js/notes-view.js',
     './js/ntools-app.js',
     './js/polyfills.js',
