@@ -519,20 +519,13 @@
                             <div class="chat-title-wrap">
                                 <div class="chat-session-title" id="chat-session-title" title="">新对话</div>
                                 <button id="chat-session-rename-btn" class="nc-btn nc-btn--icon nc-btn--sm chat-title-rename" type="button" title="重命名会话" aria-label="重命名会话">
-                                    <span data-icon="edit" data-icon-size="16"></span>
+                                    <span data-icon="edit" data-icon-size="15"></span>
                                 </button>
                             </div>
-                            <span class="chat-toolbar__divider" aria-hidden="true"></span>
-                            <span class="chat-profile-dot" id="chat-profile-dot" aria-hidden="true"></span>
-                            <select id="chat-profile-select" class="nc-select chat-profile-select" aria-label="模型端点"></select>
-                            <span class="chat-profile-meta" id="chat-profile-meta"></span>
                         </div>
                         <div class="chat-toolbar__actions">
-                            <button id="chat-system-prompt-btn" class="nc-btn nc-btn--sm" type="button" title="设置当前端点的聊天系统提示词">
-                                <span data-icon="edit" data-icon-size="15"></span>
-                                <span>系统提示词</span>
-                            </button>
-                            <button id="chat-menu-btn" class="nc-btn nc-btn--icon nc-btn--sm" type="button" title="聊天菜单" aria-label="聊天菜单" aria-haspopup="menu" aria-controls="chat-menu" aria-expanded="false">
+                            <span class="chat-profile-meta" id="chat-profile-meta"></span>
+                            <button id="chat-menu-btn" class="nc-btn nc-btn--icon nc-btn--sm" type="button" title="更多操作" aria-label="更多操作" aria-haspopup="menu" aria-controls="chat-menu" aria-expanded="false">
                                 <span data-icon="more" data-icon-size="16"></span>
                             </button>
                         </div>
@@ -563,22 +556,40 @@
                     </button>
 
                     <footer id="input-area-container" class="chat-composer">
-                        <div id="image-preview-container" class="chat-previews" aria-label="待发送图片" hidden></div>
-                        <div id="file-preview-container" class="chat-file-previews" aria-label="待发送附件" hidden></div>
-                        <div class="chat-composer__row">
-                            <input type="file" id="image-input" accept="image/*" multiple hidden>
-                            <button id="upload-btn" class="chat-icon-btn chat-icon-btn--soft" type="button" title="上传图片" aria-label="上传图片">
-                                <span data-icon="image" data-icon-size="20"></span>
-                            </button>
-                            <textarea id="user-input" class="chat-input" rows="1" spellcheck="false" placeholder="输入消息，Enter 发送，Shift + Enter 换行" aria-label="输入消息"></textarea>
-                            <button id="send-btn" class="chat-send" type="button" title="发送" aria-label="发送">
-                                <span class="chat-send__icon chat-send__icon--send">
-                                    <span data-icon="send" data-icon-size="20"></span>
-                                </span>
-                                <span class="chat-send__icon chat-send__icon--stop">
-                                    <span data-icon="stop" data-icon-size="20"></span>
-                                </span>
-                            </button>
+                        <div class="chat-composer__card" id="chat-composer-card">
+                            <div id="image-preview-container" class="chat-previews" aria-label="待发送图片" hidden></div>
+                            <div id="file-preview-container" class="chat-file-previews" aria-label="待发送附件" hidden></div>
+                            <div class="chat-composer__input-wrap">
+                                <textarea id="user-input" class="chat-input" rows="1" spellcheck="false" placeholder="输入消息，Enter 发送，Shift + Enter 换行" aria-label="输入消息"></textarea>
+                            </div>
+                            <div class="chat-composer__bar">
+                                <div class="chat-composer__bar-left">
+                                    <input type="file" id="image-input" accept="image/*" multiple hidden>
+                                    <button id="upload-btn" class="chat-composer__tool" type="button" title="上传图片" aria-label="上传图片">
+                                        <span data-icon="image" data-icon-size="17"></span>
+                                    </button>
+                                    <button id="chat-system-prompt-btn" class="chat-composer__tool chat-composer__prompt" type="button" title="设置当前端点的系统提示词">
+                                        <span data-icon="edit" data-icon-size="15"></span>
+                                        <span class="chat-composer__prompt-label">系统提示词</span>
+                                        <span class="chat-prompt-dot" id="chat-prompt-dot" aria-hidden="true" hidden></span>
+                                    </button>
+                                </div>
+                                <div class="chat-composer__bar-right">
+                                    <div class="chat-composer__model" id="chat-composer-model">
+                                        <span class="chat-profile-dot" id="chat-profile-dot" aria-hidden="true"></span>
+                                        <select id="chat-profile-select" class="nc-select chat-profile-select" aria-label="模型端点"></select>
+                                    </div>
+                                    <button id="send-btn" class="chat-send" type="button" title="发送" aria-label="发送">
+                                        <span class="chat-send__icon chat-send__icon--send">
+                                            <span data-icon="send" data-icon-size="17"></span>
+                                        </span>
+                                        <span class="chat-send__icon chat-send__icon--stop">
+                                            <span data-icon="stop" data-icon-size="16"></span>
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="chat-composer__drop-hint" aria-hidden="true">释放以添加图片或文本附件</div>
                         </div>
                     </footer>
                     </div>

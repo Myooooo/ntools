@@ -114,6 +114,7 @@
             el.previews.appendChild(item);
         });
         el.previews.hidden = state.images.length === 0;
+        syncSendState();
     }
 
     function renderFilePreviews() {
@@ -137,6 +138,17 @@
             el.files.appendChild(chip);
         });
         el.files.hidden = state.files.length === 0;
+        syncSendState();
+    }
+
+    function syncSendState() {
+        if (!el.send) return;
+        var text = el.textarea ? el.textarea.value.trim() : '';
+        var hasContent = !!(text || state.images.length || state.files.length);
+        var empty = !state.busy && !hasContent;
+        el.send.disabled = empty;
+        el.send.classList.toggle('is-empty', empty);
+        if (el.card) el.card.classList.toggle('has-content', hasContent);
     }
 
     function removeFile(id) {
@@ -316,17 +328,32 @@
     }
 
     function bindDropAndPaste() {
-        if (el.inputArea) {
-            ['dragenter', 'dragover'].forEach(function (name) {
-                el.inputArea.addEventListener(name, function (event) {
-                    if (!event.dataTransfer) return;
-                    var types = Array.prototype.slice.call(event.dataTransfer.types || []);
-                    if (types.indexOf('Files') === -1) return;
-                    event.preventDefault();
-                    if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
-                });
+        var dropZone = el.card || el.inputArea;
+        if (dropZone) {
+            var dragDepth = 0;
+            var hasFiles = function (event) {
+                if (!event.dataTransfer) return false;
+                var types = Array.prototype.slice.call(event.dataTransfer.types || []);
+                return types.indexOf('Files') !== -1;
+            };
+            dropZone.addEventListener('dragenter', function (event) {
+                if (!hasFiles(event)) return;
+                event.preventDefault();
+                dragDepth += 1;
+                if (el.card) el.card.classList.add('is-dragging');
             });
-            el.inputArea.addEventListener('drop', function (event) {
+            dropZone.addEventListener('dragover', function (event) {
+                if (!hasFiles(event)) return;
+                event.preventDefault();
+                event.dataTransfer.dropEffect = 'copy';
+            });
+            dropZone.addEventListener('dragleave', function () {
+                dragDepth = Math.max(0, dragDepth - 1);
+                if (dragDepth === 0 && el.card) el.card.classList.remove('is-dragging');
+            });
+            dropZone.addEventListener('drop', function (event) {
+                dragDepth = 0;
+                if (el.card) el.card.classList.remove('is-dragging');
                 if (!event.dataTransfer || !event.dataTransfer.files || !event.dataTransfer.files.length) return;
                 event.preventDefault();
                 addFiles(event.dataTransfer.files);
@@ -387,15 +414,17 @@
         if (el.send) {
             el.send.classList.toggle('is-stop', state.busy);
             el.send.setAttribute('aria-label', state.busy ? '停止生成' : '发送');
-            el.send.setAttribute('title', state.busy ? '停止生成' : '发送');
+            el.send.setAttribute('title', state.busy ? '停止生成（Esc）' : '发送（Enter）');
         }
         if (el.inputArea) el.inputArea.classList.toggle('is-busy', state.busy);
-        /* 生成期间禁用输入：只能点「停止」打断（readOnly 保留焦点与选区，不会闪一下灰） */
+        if (el.card) el.card.classList.toggle('is-busy', state.busy);
+        /* 生成期间禁用输入：只能点「停止」或按 Esc 打断（readOnly 保留焦点与选区） */
         if (el.textarea) {
             el.textarea.readOnly = state.busy;
             el.textarea.setAttribute('aria-readonly', state.busy ? 'true' : 'false');
             el.textarea.classList.toggle('is-readonly', state.busy);
         }
+        syncSendState();
     }
 
     function handleSendOrStop() {
@@ -418,8 +447,13 @@
 
     function onKeyDown(event) {
         if (event.isComposing || state.composing || event.keyCode === 229) return;
-        /* 生成中不接受回车：发送/停止只走按钮，避免误触把回复打断 */
-        if (state.busy) return;
+        if (state.busy) {
+            if (event.key === 'Escape' && typeof options.onStop === 'function') {
+                event.preventDefault();
+                options.onStop();
+            }
+            return;
+        }
         if (event.key !== 'Enter' || event.shiftKey) return;
         event.preventDefault();
         if (!state.busy) handleSendOrStop();
@@ -432,6 +466,7 @@
         renderPreviews();
         renderFilePreviews();
         autoGrow();
+        syncSendState();
         focus();
     }
 
@@ -445,6 +480,7 @@
         if (!el.textarea) return;
         el.textarea.value = value == null ? '' : String(value);
         autoGrow();
+        syncSendState();
         focus();
     }
 
@@ -462,6 +498,7 @@
     function init(opts) {
         options = opts || {};
         el.inputArea = document.getElementById('input-area-container');
+        el.card = document.getElementById('chat-composer-card') || el.inputArea;
         el.textarea = document.getElementById('user-input');
         el.send = document.getElementById('send-btn');
         el.upload = document.getElementById('upload-btn');
@@ -477,7 +514,10 @@
         }
         el.textarea.setAttribute('enterkeyhint', 'send');
         el.textarea.addEventListener('keydown', onKeyDown);
-        el.textarea.addEventListener('input', autoGrow);
+        el.textarea.addEventListener('input', function () {
+            autoGrow();
+            syncSendState();
+        });
         el.textarea.addEventListener('compositionstart', function () { state.composing = true; });
         el.textarea.addEventListener('compositionend', function () { state.composing = false; });
         if (el.previews) {
@@ -490,6 +530,7 @@
         renderPreviews();
         renderFilePreviews();
         autoGrow();
+        syncSendState();
         updatePlaceholder();
         if (el.inputArea && global.ResizeObserver) {
             try {

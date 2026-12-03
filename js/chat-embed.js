@@ -175,7 +175,9 @@
         el.profileSelect = document.getElementById('chat-profile-select');
         el.profileMeta = document.getElementById('chat-profile-meta');
         el.profileDot = document.getElementById('chat-profile-dot');
+        el.modelWrap = document.getElementById('chat-composer-model');
         el.systemPromptBtn = document.getElementById('chat-system-prompt-btn');
+        el.promptDot = document.getElementById('chat-prompt-dot');
         el.menuBtn = document.getElementById('chat-menu-btn');
         el.menu = document.getElementById('chat-menu');
         el.jump = document.getElementById('jump-bottom-btn');
@@ -289,9 +291,20 @@
         }
         if (el.profileSelect) {
             el.profileSelect.title = profile
-                ? '当前端点：' + (profile.name || '未命名') + '（点击切换）'
+                ? '当前模型端点：' + (profile.name || '未命名') + '（点击切换，仅影响后续回复）'
                 : '还没有可用端点';
         }
+        updateSystemPromptIndicator();
+    }
+
+    function updateSystemPromptIndicator() {
+        var profile = currentProfile();
+        var active = !!(profile && typeof profile.chatSystemPrompt === 'string' && profile.chatSystemPrompt.trim());
+        if (el.systemPromptBtn) {
+            el.systemPromptBtn.classList.toggle('is-active', active);
+            el.systemPromptBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        }
+        if (el.promptDot) el.promptDot.hidden = !active;
     }
 
     function announce(text) {
@@ -303,12 +316,13 @@
     }
 
     function flashSwitching() {
-        if (!el.toolbar) return;
         if (switchingTimer) clearTimeout(switchingTimer);
-        el.toolbar.classList.add('is-switching');
+        if (el.toolbar) el.toolbar.classList.add('is-switching');
+        if (el.modelWrap) el.modelWrap.classList.add('is-switching');
         switchingTimer = setTimeout(function () {
             switchingTimer = null;
             if (el.toolbar) el.toolbar.classList.remove('is-switching');
+            if (el.modelWrap) el.modelWrap.classList.remove('is-switching');
         }, 240);
     }
 
@@ -453,19 +467,16 @@
         if (!profileId) return;
         currentProfileId = profileId;
         flashSwitching();
-        clearStagedImages();
         conversation.switchConfig(currentProfileId);
-        if (NC.chatSessions && typeof NC.chatSessions.refresh === 'function') NC.chatSessions.refresh();
         applyCapabilities();
-        controller.renderConversation(WELCOME);
         renderProfiles();
         updateGuide();
         var profile = store.getProfile(currentProfileId);
         if (profile) {
-            announce('已切换到端点：' + profile.name);
+            announce('已切换模型：' + profile.name);
             // 聊天页自己切换时给 toast；设置面板切换已有自己的 toast，避免双提示
             if (wantToast) {
-                ui.toast('已切换端点：' + profile.name, { type: 'info', duration: 1600 });
+                ui.toast('已切换模型：' + profile.name + '（下一条消息生效）', { type: 'info', duration: 1800 });
             }
         }
         if (composer && typeof composer.focus === 'function') composer.focus();

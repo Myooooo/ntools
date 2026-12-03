@@ -336,7 +336,7 @@
         ready = true;
         ensureActiveMap();
         currentConfigId = currentConfigId || 'default';
-        var session = ensureSessionForEndpoint(currentConfigId);
+        var session = ensureAnySession(currentConfigId);
         currentSessionId = session ? session.id : null;
         if (currentSessionId) state.activeByEndpoint[currentConfigId] = currentSessionId;
         lastSig = '';
@@ -569,13 +569,13 @@
 
     function getSessions() {
         return state.sessions
-            .filter(function (session) { return session.endpointId === currentConfigId; })
+            .slice()
             .sort(function (a, b) { return b.updatedAt - a.updatedAt; })
             .map(summaryOf);
     }
 
     function getAllSessions() {
-        return state.sessions.slice().sort(function (a, b) { return b.updatedAt - a.updatedAt; }).map(summaryOf);
+        return getSessions();
     }
 
     function createSession(options) {
@@ -604,8 +604,7 @@
         state.sessions.forEach(function (session) { if (session.id === id) target = session; });
         if (!target) return false;
         currentSessionId = target.id;
-        currentConfigId = target.endpointId;
-        state.activeByEndpoint[currentConfigId] = target.id;
+        if (currentConfigId) state.activeByEndpoint[currentConfigId] = target.id;
         persist();
         notify('session:select');
         return true;
@@ -615,16 +614,16 @@
         var index = -1;
         state.sessions.forEach(function (session, i) { if (session.id === id) index = i; });
         if (index === -1) return false;
-        var removed = state.sessions[index];
         state.sessions.splice(index, 1);
-        var remaining = state.sessions.filter(function (session) { return session.endpointId === removed.endpointId; })
+        var remaining = state.sessions
+            .slice()
             .sort(function (a, b) { return b.updatedAt - a.updatedAt; });
         if (currentSessionId === id) {
             if (remaining.length) {
                 currentSessionId = remaining[0].id;
-                state.activeByEndpoint[removed.endpointId] = currentSessionId;
+                if (currentConfigId) state.activeByEndpoint[currentConfigId] = currentSessionId;
             } else {
-                var created = createSession({ endpointId: removed.endpointId });
+                var created = createSession({ endpointId: currentConfigId || 'default' });
                 currentSessionId = created.id;
             }
         }
@@ -646,15 +645,17 @@
         return true;
     }
 
-    function ensureSessionForEndpoint(endpointId) {
-        var sessions = state.sessions.filter(function (session) { return session.endpointId === endpointId; });
-        if (sessions.length) {
-            var activeId = state.activeByEndpoint[endpointId];
-            var active = sessions.filter(function (session) { return session.id === activeId; })[0];
-            if (active) return active;
-            return sessions.sort(function (a, b) { return b.updatedAt - a.updatedAt; })[0];
+    function ensureAnySession(endpointId) {
+        var ep = endpointId || currentConfigId || 'default';
+        if (state.sessions.length) {
+            var activeId = state.activeByEndpoint[ep];
+            if (activeId) {
+                var active = state.sessions.filter(function (session) { return session.id === activeId; })[0];
+                if (active) return active;
+            }
+            return state.sessions.slice().sort(function (a, b) { return b.updatedAt - a.updatedAt; })[0];
         }
-        var created = createSession({ endpointId: endpointId });
+        createSession({ endpointId: ep });
         return currentSession();
     }
 
@@ -872,9 +873,11 @@
 
     function switchConfig(configId) {
         currentConfigId = configId || currentConfigId || 'default';
-        var session = ensureSessionForEndpoint(currentConfigId);
-        currentSessionId = session ? session.id : null;
-        state.activeByEndpoint[currentConfigId] = currentSessionId;
+        if (!currentSession()) {
+            var session = ensureAnySession(currentConfigId);
+            currentSessionId = session ? session.id : null;
+        }
+        if (currentSessionId) state.activeByEndpoint[currentConfigId] = currentSessionId;
         persist();
         notify('config:switch');
         return messages();
@@ -899,6 +902,7 @@
     function reload() {
         if (!ready) return messages();
         var endpoint = currentConfigId;
+        var prevSessionId = currentSessionId;
         if (!db) {
             loadLocalFallback();
             finishBoot();
@@ -909,8 +913,13 @@
             return db.getMeta('activeByEndpoint').then(function (activeMap) {
                 applyLoadedSessions(sessions, activeMap, 'external');
                 currentConfigId = endpoint || currentConfigId || 'default';
-                var session = ensureSessionForEndpoint(currentConfigId);
-                currentSessionId = session ? session.id : null;
+                var stillExists = prevSessionId && state.sessions.some(function (s) { return s.id === prevSessionId; });
+                if (stillExists) {
+                    currentSessionId = prevSessionId;
+                } else {
+                    var session = ensureAnySession(currentConfigId);
+                    currentSessionId = session ? session.id : null;
+                }
                 notify('external');
                 return messages();
             });
