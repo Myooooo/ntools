@@ -340,13 +340,24 @@
         return footer;
     }
 
+    function formatReasoningDuration(seconds) {
+        var sec = Math.max(0.1, Number(seconds));
+        if (sec >= 60) {
+            var m = Math.floor(sec / 60);
+            var r = Math.round(sec % 60);
+            return m + ' 分 ' + r + ' 秒';
+        }
+        if (sec >= 10) return Math.round(sec) + ' 秒';
+        return sec.toFixed(1) + ' 秒';
+    }
+
     function reasoningLabel(message) {
         var time = message.reasoningTime;
-        if (message.reasoningStreaming) return '思考中…';
+        if (message.reasoningStreaming) return '思考中';
         if (time != null && isFinite(Number(time))) {
-            return '思考过程 ' + Number(time).toFixed(1) + 's';
+            return '已思考 ' + formatReasoningDuration(time);
         }
-        return '思考过程';
+        return '已思考';
     }
 
     /** 当前是否应跳过位移动画（Lite / reduced-motion）。 */
@@ -360,65 +371,95 @@
     }
 
     /**
-     * 思考过程展开/收起：details 原生切换太快且无法过渡关闭，
-     * 这里接管 click，用 max-height/opacity 做双向过渡（transitionend + 兜底清理）。
+     * 思考过程展开/收起：接管 details 切换，用 max-height / opacity / padding / margin
+     * 做双向细腻过渡；支持动画中途反向打断，箭头随 .is-expanded 立即同步旋转。
      */
     function setReasoningOpen(details, open) {
         var body = details.querySelector('.chat-reasoning__body');
-        if (!body) {
-            details.open = open;
+        var wantOpen = !!open;
+        if (typeof details.__ncCancelAnim === 'function') {
+            details.__ncCancelAnim();
+        }
+        if (!body || prefersReducedMotionNow()) {
+            details.open = wantOpen;
+            details.classList.toggle('is-expanded', wantOpen);
             return;
         }
-        if (details.__ncAnimBusy) return;
-        if (prefersReducedMotionNow()) {
-            details.open = open;
+        if (wantOpen && details.open && details.classList.contains('is-expanded')) return;
+        if (!wantOpen && !details.open) {
+            details.classList.remove('is-expanded');
             return;
         }
-        details.__ncAnimBusy = true;
         var finished = false;
         var fallbackTimer = null;
-        var cleanup = function () {
-            if (finished) return;
-            finished = true;
-            if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
-            body.removeEventListener('transitionend', onEnd);
-            details.__ncAnimBusy = false;
-            if (!open) details.open = false;
+        var clearInline = function () {
             body.style.transition = '';
             body.style.maxHeight = '';
             body.style.overflow = '';
             body.style.opacity = '';
             body.style.transform = '';
+            body.style.marginTop = '';
+            body.style.paddingTop = '';
+            body.style.paddingBottom = '';
+        };
+        var cleanup = function () {
+            if (finished) return;
+            finished = true;
+            if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+            body.removeEventListener('transitionend', onEnd);
+            details.__ncCancelAnim = null;
+            if (!wantOpen) details.open = false;
+            clearInline();
+        };
+        details.__ncCancelAnim = function () {
+            if (finished) return;
+            finished = true;
+            if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+            body.removeEventListener('transitionend', onEnd);
+            details.__ncCancelAnim = null;
+            clearInline();
         };
         var onEnd = function (event) {
             if (event && event.target === body && event.propertyName === 'max-height') cleanup();
         };
-        if (open) {
+        var trans = 'max-height 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1), margin-top 240ms cubic-bezier(0.22, 1, 0.36, 1), padding-top 240ms cubic-bezier(0.22, 1, 0.36, 1), padding-bottom 240ms cubic-bezier(0.22, 1, 0.36, 1)';
+        details.classList.toggle('is-expanded', wantOpen);
+        if (wantOpen) {
             details.open = true;
-            var target = Math.max(1, Math.min(body.scrollHeight || 0, 260));
+            var target = Math.max(24, Math.min(body.scrollHeight || 0, 260));
             body.style.overflow = 'hidden';
             body.style.maxHeight = '0px';
             body.style.opacity = '0';
-            body.style.transform = 'translateY(-2px)';
+            body.style.transform = 'translateY(-4px)';
+            body.style.marginTop = '0px';
+            body.style.paddingTop = '0px';
+            body.style.paddingBottom = '0px';
             void body.offsetHeight;
             body.addEventListener('transitionend', onEnd);
-            body.style.transition = 'max-height var(--nc-dur) var(--nc-ease-out), opacity var(--nc-dur-fast) var(--nc-ease-out), transform var(--nc-dur-fast) var(--nc-ease-out)';
+            body.style.transition = trans;
             body.style.maxHeight = target + 'px';
             body.style.opacity = '1';
-            body.style.transform = 'none';
+            body.style.transform = 'translateY(0)';
+            body.style.marginTop = '';
+            body.style.paddingTop = '';
+            body.style.paddingBottom = '';
         } else {
-            var height = Math.min(body.scrollHeight || 0, 260);
+            var height = Math.min(body.scrollHeight || body.offsetHeight || 0, 260);
             body.style.overflow = 'hidden';
             body.style.maxHeight = height + 'px';
             body.style.opacity = '1';
+            body.style.transform = 'translateY(0)';
             void body.offsetHeight;
             body.addEventListener('transitionend', onEnd);
-            body.style.transition = 'max-height var(--nc-dur) var(--nc-ease-out), opacity var(--nc-dur-fast) var(--nc-ease-out), transform var(--nc-dur-fast) var(--nc-ease-out)';
+            body.style.transition = trans;
             body.style.maxHeight = '0px';
             body.style.opacity = '0';
-            body.style.transform = 'translateY(-2px)';
+            body.style.transform = 'translateY(-4px)';
+            body.style.marginTop = '0px';
+            body.style.paddingTop = '0px';
+            body.style.paddingBottom = '0px';
         }
-        fallbackTimer = setTimeout(cleanup, 260);
+        fallbackTimer = setTimeout(cleanup, 300);
     }
 
     function bindReasoningToggle(details) {
@@ -427,7 +468,9 @@
         summary.__ncReasoningBound = true;
         summary.addEventListener('click', function (event) {
             event.preventDefault();
-            setReasoningOpen(details, !details.open);
+            details.__ncUserToggled = true;
+            var currentlyOpen = details.classList.contains('is-expanded');
+            setReasoningOpen(details, !currentlyOpen);
         });
     }
 
@@ -448,7 +491,7 @@
             var timeEl = details.querySelector('.chat-reasoning__time');
             if (!timeEl) return;
             var seconds = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
-            timeEl.textContent = seconds > 0 ? seconds + 's' : '';
+            timeEl.textContent = seconds > 0 ? seconds + ' 秒' : '';
         };
         tick();
         /* 流式时每个 delta 都会走到这里：已在计时就不要重建定时器，
@@ -457,7 +500,7 @@
         details.__ncThinkTimer = global.setInterval(tick, 1000);
     }
 
-    /** 把思考状态写回 summary（旋转图标 + 思考中 + 计时 / 结束文案） */
+    /** 把思考状态写回 summary（旋转图标 + 思考中 + 计时 / 已思考 X 秒） */
     function applyReasoningSummary(details, message) {
         if (!details || !message) return;
         var label = details.querySelector('.chat-reasoning__label');
@@ -477,7 +520,7 @@
     function ensureReasoning(article) {
         var existing = article.querySelector('.chat-reasoning');
         if (existing) return existing;
-        var details = util.e('details', { class: 'chat-reasoning' });
+        var details = util.e('details', { class: 'chat-reasoning is-entering' });
         var summary = util.e('summary', { class: 'chat-reasoning__summary' });
         summary.appendChild(util.e('span', { class: 'chat-reasoning__spinner', 'aria-hidden': 'true' }));
         summary.appendChild(util.e('span', { class: 'chat-reasoning__label', text: '思考中' }));
@@ -610,7 +653,9 @@
             if (message.reasoningStreaming === true) renderMarkdownStreaming(body, message.reasoning);
             else renderMarkdownInto(body, message.reasoning);
             applyReasoningSummary(details, message);
-            details.open = false;
+            var shouldOpen = message.reasoningStreaming === true;
+            details.open = shouldOpen;
+            details.classList.toggle('is-expanded', shouldOpen);
         }
         bubble.appendChild(buildFooter(message));
         if (message.streaming) {
@@ -1039,7 +1084,9 @@
             if (message.reasoningStreaming === true) renderMarkdownStreaming(body, message.reasoning);
             else renderMarkdownInto(body, message.reasoning);
             applyReasoningSummary(details, message);
-            details.open = message.reasoningStreaming === true;
+            var shouldOpen = message.reasoningStreaming === true;
+            details.open = shouldOpen;
+            details.classList.toggle('is-expanded', shouldOpen);
         } else {
             var existing = article.querySelector('.chat-reasoning');
             if (existing) existing.parentNode.removeChild(existing);
@@ -1089,7 +1136,9 @@
         }
         if (patch && (patch.reasoning !== undefined || patch.reasoningStreaming !== undefined || patch.reasoningTime !== undefined)) {
             if (typeof message.reasoning === 'string' && message.reasoning) {
+                var existed = !!article.querySelector('.chat-reasoning');
                 var details = ensureReasoning(article);
+                var wasThinking = details.classList.contains('is-thinking');
                 var body = details.querySelector('.chat-reasoning__body');
                 if (patch.reasoning !== undefined || patch.reasoningStreaming !== undefined) {
                     var nearBodyBottom = body ? (body.scrollHeight - body.scrollTop - body.clientHeight < 60) : true;
@@ -1100,8 +1149,25 @@
                     }
                 }
                 applyReasoningSummary(details, message);
-                if (message.reasoningStreaming) details.open = true;
-                else if (message.streaming !== true) details.open = false;
+                if (message.reasoningStreaming === true) {
+                    if (!details.__ncUserToggled && !details.classList.contains('is-expanded')) {
+                        if (!existed) setReasoningOpen(details, true);
+                        else {
+                            details.open = true;
+                            details.classList.add('is-expanded');
+                        }
+                    }
+                } else if (wasThinking) {
+                    /* 思考刚结束（即使正文仍在流式输出）：立即平滑折叠，并重置手动标记 */
+                    details.__ncUserToggled = false;
+                    if (details.open || details.classList.contains('is-expanded')) {
+                        setReasoningOpen(details, false);
+                    }
+                } else if (message.streaming !== true && !details.__ncUserToggled) {
+                    if (details.open || details.classList.contains('is-expanded')) {
+                        setReasoningOpen(details, false);
+                    }
+                }
             } else {
                 var staleReasoning = article.querySelector('.chat-reasoning');
                 if (staleReasoning) {

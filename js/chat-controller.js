@@ -235,13 +235,16 @@
     function onDelta(text) {
         if (!text) return;
         ensureDraft();
+        var thinkingJustEnded = false;
         if (stream.draft.reasoning && stream.draft.reasoningTime == null && stream.thinkStart) {
-            stream.draft.reasoningTime = (Date.now() - stream.thinkStart) / 1000;
+            stream.draft.reasoningTime = Math.max(0.1, (Date.now() - stream.thinkStart) / 1000);
+            thinkingJustEnded = true;
         }
         stream.draft.content += text;
         if (!stream.firstTokenAt) stream.firstTokenAt = Date.now();
         pushDraft();
-        stream.flush();
+        if (thinkingJustEnded) renderDraft();
+        else stream.flush();
     }
 
     function onReasoning(text) {
@@ -334,7 +337,7 @@
         }
         var reasoningTime = draft.reasoningTime;
         if (reasoningTime == null && reasoning && stream.thinkStart) {
-            reasoningTime = (endedAt - stream.thinkStart) / 1000;
+            reasoningTime = Math.max(0.1, (endedAt - stream.thinkStart) / 1000);
         }
         var truncated = !aborted && !!(result && result.finishReason === 'length');
         var finalMessage = {
@@ -405,6 +408,9 @@
             var keep = { id: draft.id, role: 'assistant', content: draft.content, createdAt: draft.createdAt };
             if (draft.reasoning) {
                 keep.reasoning = draft.reasoning;
+                if (draft.reasoningTime == null && stream.thinkStart) {
+                    draft.reasoningTime = Math.max(0.1, (Date.now() - stream.thinkStart) / 1000);
+                }
                 keep.reasoningTime = draft.reasoningTime;
             }
             if (wasContinue) conversation().update(draft.id, keep);

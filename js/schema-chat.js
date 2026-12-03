@@ -326,7 +326,12 @@
         } else {
             message.content = text(raw.content, LIMITS.text);
             var reasoning = text(raw.reasoning, LIMITS.text);
-            if (reasoning) message.reasoning = reasoning;
+            if (reasoning) {
+                message.reasoning = reasoning;
+                if (util.isFiniteNum(raw.reasoningTime) && raw.reasoningTime >= 0) {
+                    message.reasoningTime = Math.round(num(raw.reasoningTime, 0, 0, LIMITS.stats) * 10) / 10;
+                }
+            }
             var stats = normalizeStats(raw.stats);
             if (stats) message.stats = stats;
         }
