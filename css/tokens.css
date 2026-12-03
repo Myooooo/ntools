@@ -70,9 +70,14 @@
     /* 阅读版心：笔记正文与聊天消息共用的**内容**宽度（左右留白由各自容器控制） */
     --nc-reading-width: 896px;
 
-    /* ---------- 动效（强曲线，来自设计 skill） ---------- */
+    /* 工作区统一顶栏与侧栏尺寸（笔记本 / nChat / 创意工坊 / 设置共用） */
+    --nc-topbar-h: 52px;
+    --nc-topbar-h-mobile: 48px;
+    --nc-sidebar-w: 260px;
+
+    /* ---------- 动效（iOS / Emil Kowalski 减速曲线规范） ---------- */
     --nc-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-    --nc-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --nc-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     --nc-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     --nc-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
     --nc-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);

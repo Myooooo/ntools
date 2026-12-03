@@ -1139,9 +1139,69 @@ html[data-lite="true"] .nc-view-enter {
     color: var(--nc-text-2);
 }
 
+/* 静态中性、悬停/聚焦显露危险红：用于详情底栏删除等次要破坏性操作 */
+.nc-btn--danger-ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--nc-text-3);
+}
+
+.nc-btn--danger-ghost:focus-visible {
+    color: var(--nc-danger);
+    background: var(--nc-danger-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .nc-btn--danger-ghost:hover:not(:disabled) {
+        background: var(--nc-danger-soft);
+        border-color: transparent;
+        color: var(--nc-danger);
+    }
+}
+
 .nc-btn--outline {
     background: transparent;
     border-color: var(--nc-border-strong);
+}
+
+/* ---------- 工作区统一顶栏与侧栏头（复用高度、对齐与毛玻璃基线） ---------- */
+.nc-topbar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nc-space-2);
+    height: var(--nc-topbar-h);
+    padding: 0 var(--nc-space-4);
+    border-bottom: 1px solid var(--nc-border-faint);
+    background-color: var(--nc-glass-bg);
+    -webkit-backdrop-filter: var(--nc-glass-blur);
+    backdrop-filter: var(--nc-glass-blur);
+    box-shadow: inset 0 1px 0 var(--nc-glass-highlight);
+}
+
+.nc-side-head {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+    height: var(--nc-topbar-h);
+    padding: 0 10px;
+    border-bottom: 1px solid var(--nc-border-faint);
+}
+
+html[data-lite="true"] .nc-topbar {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: var(--nc-surface);
+    box-shadow: none;
+}
+
+@media (max-width: 768px) {
+    .nc-topbar,
+    .nc-side-head {
+        height: var(--nc-topbar-h-mobile);
+    }
 }
 
 .nc-btn--sm {

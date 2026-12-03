@@ -31,6 +31,15 @@
         inset 0 -1px 0 var(--nc-material-bottom-shade);
 }
 
+/* ---------- 工作区统一毛玻璃顶栏（笔记本 / nChat / 创意工坊共用） ---------- */
+.nc-material-topbar {
+    background-color: var(--nc-glass-bg);
+    -webkit-backdrop-filter: var(--nc-glass-blur);
+    backdrop-filter: var(--nc-glass-blur);
+    border-bottom: 1px solid var(--nc-border-faint);
+    box-shadow: inset 0 1px 0 var(--nc-glass-highlight);
+}
+
 /* ---------- 模态 / 设置面板：厚材质（不叠模糊，保留镜面高光环） ---------- */
 .nc-material-sheet {
     background-color: var(--nc-material-sheet-bg);
@@ -99,11 +108,16 @@
 /* ---------- 不支持 backdrop-filter：转实色 ---------- */
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     .nc-material-float,
+    .nc-material-topbar,
     .nc-material-scrim {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
         background-color: var(--nc-elevated);
         background-image: none;
+    }
+
+    .nc-material-topbar {
+        background-color: var(--nc-surface);
     }
 
     .nc-material-scrim {
@@ -129,7 +143,8 @@ html[data-lite="true"] .nc-material-scrim {
     background: var(--nc-overlay);
 }
 
-html[data-lite="true"] .nc-material-chrome {
+html[data-lite="true"] .nc-material-chrome,
+html[data-lite="true"] .nc-material-topbar {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     background: var(--nc-surface);
@@ -150,7 +165,8 @@ html[data-lite="true"] .nc-liquid::before {
 @media (prefers-contrast: more) {
     .nc-material-float,
     .nc-material-sheet,
-    .nc-material-chrome {
+    .nc-material-chrome,
+    .nc-material-topbar {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
         background-color: var(--nc-elevated);
@@ -163,11 +179,11 @@ html[data-lite="true"] .nc-liquid::before {
     }
 }
 
-
 /* 系统要求降低透明度时，玻璃转为实色，文字优先 */
 @media (prefers-reduced-transparency: reduce) {
     .nc-material-float,
     .nc-material-sheet,
+    .nc-material-topbar,
     .nc-modal {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
