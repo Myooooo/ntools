@@ -6098,6 +6098,37 @@ details.note-callout[open] > summary.note-callout__head::after {
     .notes-lightbox__close:hover {
         background: rgba(34, 44, 58, 0.92);
     }
+
+    .notes-group__sort:hover {
+        color: var(--nc-text);
+        background: var(--nc-surface-2);
+    }
+}
+
+/* ---- 20.9 目录树排序按钮与拖拽归类视觉提示 ---- */
+.notes-group__sort {
+    margin-left: auto;
+    padding: 1px 6px;
+    border: 0;
+    border-radius: var(--nc-radius-xs);
+    background: transparent;
+    color: var(--nc-text-3);
+    font-size: var(--nc-fs-2xs);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--nc-dur-fast) var(--nc-ease), color var(--nc-dur-fast) var(--nc-ease);
+}
+
+.notes-row.is-dragging {
+    opacity: 0.45;
+}
+
+.notes-row.is-drop-target,
+.notes-group.is-drop-target {
+    background: var(--nc-accent-soft);
+    color: var(--nc-accent);
+    box-shadow: inset 0 0 0 1px var(--nc-accent-ring);
+    border-radius: var(--nc-radius-sm);
 }
 
 html[data-lite="true"] .notes-toolbar,

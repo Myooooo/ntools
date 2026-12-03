@@ -57,6 +57,8 @@
 <script defer src="../js/workshop-builtin.js"></script>
 <script defer src="../js/schema-notes.js"></script>
 <script defer src="../js/notes-index.js"></script>
+<script defer src="../js/notes-editor.js"></script>
+<script defer src="../js/notes-render.js"></script>
 <script defer src="../js/markdown-enhance.js"></script>
 <script defer src="../js/message-view.js"></script>
 <script defer src="../js/sse.js"></script>
@@ -681,6 +683,54 @@
             eq(NC.notesIndex.backlinks(idx, 'no-such').length, 0);
             eq(typeof NC.notesIndex.brokenLinks(idx), 'object');
         });
+
+        /* ---------------- notes-editor & notes-render（笔记本重构回归） ---------------- */
+        t('notes-editor', '有序列表回车续行、不空行且后续序号自动重排', function () {
+            var ops = NC.notesEditor.ops;
+            var r1 = ops.computeEnter('1. 第一项\n2. 第三项', 6, 6);
+            eq(r1.text, '1. 第一项\n2. \n3. 第三项', '插入新项后后续应自动重排');
+            eq(r1.selStart, 10);
+            var r2 = ops.computeEnter('1. 第一项\n2. ', 10, 10);
+            eq(r2.text, '1. 第一项\n', '空列表项回车应清除前缀不多空一行');
+            var r3 = ops.computeEnter('- [x] 已完成', 10, 10);
+            eq(r3.text, '- [x] 已完成\n- [ ] ', '任务列表续行应生成未完成项');
+        }, ['NC.notesEditor']);
+        t('notes-editor', '独立 Undo/Redo 历史栈：合并窗口、重做与多笔记隔离', function () {
+            var h = NC.notesEditor.ops.createHistory(100, 600);
+            h.init('n1', 'a', 1, 1);
+            h.record('n1', 'ab', 2, 2, { now: 1000 });
+            h.record('n1', 'abc', 3, 3, { now: 1200 });
+            h.record('n1', 'abc\ndef', 7, 7, { now: 2000, force: true });
+            eq(h.undo('n1').text, 'abc');
+            eq(h.undo('n1').text, 'a');
+            eq(h.undo('n1'), null);
+            eq(h.redo('n1').text, 'abc');
+            h.init('n2', 'other', 5, 5);
+            eq(h.canUndo('n2'), false, '不同笔记历史栈应隔离');
+        }, ['NC.notesEditor']);
+        t('notes-editor', '多行 Tab/Shift+Tab、Alt 行移动、成对补全与查找替换', function () {
+            var ops = NC.notesEditor.ops;
+            var t1 = ops.computeTab('a\nb\nc', 0, 5, false);
+            eq(t1.text, '  a\n  b\n  c');
+            eq(ops.computeTab(t1.text, t1.selStart, t1.selEnd, true).text, 'a\nb\nc');
+            eq(ops.computeMoveLine('l1\nl2\nl3', 4, 4, -1).text, 'l2\nl1\nl3');
+            eq(ops.computeAutoPair('hi ', 3, 3, '(').text, 'hi ()');
+            eq(ops.computePairBackspace('hi ()', 4, 4).text, 'hi ');
+            eq(ops.computeWrap('**abc**', 2, 5, '**', '**').text, 'abc');
+            eq(ops.findMatches('Aa aa AA', 'aa', false).length, 3);
+            eq(ops.findMatches('Aa aa AA', 'aa', true).length, 1);
+            var rep = ops.replaceAllMatches('foo bar foo', 'foo', 'baz', false);
+            eq(rep.text, 'baz bar baz');
+            eq(rep.count, 2);
+        }, ['NC.notesEditor']);
+        t('notes-render', 'Callout 语法解析与任务复选框写回（跳过代码块）', function () {
+            var nr = NC.notesRender;
+            var c1 = nr.parseCalloutHeader('[!tip]+ 提示标题');
+            eq(c1.type, 'tip'); eq(c1.tone, 'success'); eq(c1.fold, '+'); eq(c1.title, '提示标题');
+            eq(nr.parseCalloutHeader('普通文本'), null);
+            var md = '- [ ] A\n```\n- [ ] code\n```\n- [ ] B';
+            eq(nr.toggleTaskInMarkdown(md, 1, true), '- [ ] A\n```\n- [ ] code\n```\n- [x] B');
+        }, ['NC.notesRender']);
 
         /* ---------------- schema.workshop（创意工坊契约） ---------------- */
         t('workshop', 'parseCount：k / m / 小数 / 逗号 / 非法', function () {

@@ -74,7 +74,7 @@
                 row.setAttribute('role', 'option');
                 row.setAttribute('aria-selected', index === palette.index ? 'true' : 'false');
                 var label = document.createElement('span');
-                if (item.kind === 'create') {
+                if (item.kind === 'create' || item.kind === 'tag-pick') {
                     label.textContent = item.label;
                 } else {
                     var title = item.title || '';
@@ -92,7 +92,9 @@
                 row.appendChild(label);
                 var hint = document.createElement('span');
                 hint.className = 'notes-palette__hint';
-                hint.textContent = item.kind === 'create' ? '新建' : ctx.fmtTime(item.updatedAt);
+                hint.textContent = item.kind === 'create'
+                    ? '新建'
+                    : (item.kind === 'tag-pick' ? (item.count + ' 篇') : ctx.fmtTime(item.updatedAt));
                 row.appendChild(hint);
                 row.addEventListener('mousedown', function (event) {
                     event.preventDefault();
@@ -108,6 +110,31 @@
 
         function paletteUpdate(query) {
             palette.query = String(query || '').trim();
+            /* 支持输入 #标签名 按标签快速过滤 */
+            if (palette.query.charAt(0) === '#') {
+                var tagQuery = palette.query.slice(1).trim().toLowerCase();
+                var tags = ctx.store.tags();
+                var exactTag = tags.find(function (t) {
+                    return t.tag.toLowerCase() === tagQuery || t.key.toLowerCase() === tagQuery;
+                });
+                if (exactTag) {
+                    var ids = ctx.store.notesWithTag(exactTag.key) || [];
+                    palette.items = ids.slice(0, 14).map(function (id) {
+                        var n = ctx.store.getNote(id);
+                        return n ? { kind: 'note', id: n.id, title: n.title, updatedAt: n.updatedAt } : null;
+                    }).filter(Boolean);
+                } else {
+                    palette.items = tags.filter(function (t) {
+                        return !tagQuery || t.tag.toLowerCase().indexOf(tagQuery) > -1;
+                    }).slice(0, 12).map(function (t) {
+                        return { kind: 'tag-pick', tag: t.tag, label: '#' + t.tag, count: t.count };
+                    });
+                }
+                palette.index = 0;
+                paletteRender();
+                return;
+            }
+
             var list = ctx.store.quickSwitch(palette.query).slice(0, 14).map(function (item) {
                 return { kind: 'note', id: item.id, title: item.title, updatedAt: item.updatedAt };
             });
@@ -122,6 +149,14 @@
         function paletteAccept(index) {
             var item = palette.items[typeof index === 'number' ? index : palette.index];
             if (!item) return;
+            if (item.kind === 'tag-pick') {
+                if (ctx.els.paletteInput) {
+                    ctx.els.paletteInput.value = '#' + item.tag;
+                    ctx.els.paletteInput.focus();
+                }
+                paletteUpdate('#' + item.tag);
+                return;
+            }
             if (item.kind === 'create') {
                 var note = ctx.store.createNote({ title: item.title });
                 paletteClose();
@@ -582,56 +617,81 @@
                 };
             });
 
-            gCtx.clearRect(0, 0, w, h);
-            gCtx.lineWidth = 2;
-            gCtx.strokeStyle = border;
-            points.forEach(function (point) {
-                gCtx.beginPath();
-                gCtx.moveTo(cx, cy);
-                gCtx.lineTo(point.x, point.y);
-                gCtx.stroke();
-            });
+            var hoveredIdx = -1;
 
-            gCtx.font = '20px system-ui, sans-serif';
-            gCtx.textAlign = 'center';
-            gCtx.textBaseline = 'middle';
+            function drawGraph() {
+                gCtx.clearRect(0, 0, w, h);
+                points.forEach(function (point, idx) {
+                    var active = idx === hoveredIdx;
+                    gCtx.lineWidth = active ? 3 : 2;
+                    gCtx.strokeStyle = active ? accent : border;
+                    gCtx.beginPath();
+                    gCtx.moveTo(cx, cy);
+                    gCtx.lineTo(point.x, point.y);
+                    gCtx.stroke();
+                });
 
-            points.forEach(function (point) {
+                gCtx.textAlign = 'center';
+                gCtx.textBaseline = 'middle';
+
+                points.forEach(function (point, idx) {
+                    var active = idx === hoveredIdx;
+                    gCtx.beginPath();
+                    gCtx.arc(point.x, point.y, active ? 18 : 15, 0, Math.PI * 2);
+                    gCtx.fillStyle = active ? accent : surface;
+                    gCtx.fill();
+                    gCtx.lineWidth = 2;
+                    gCtx.strokeStyle = accent;
+                    gCtx.stroke();
+                    gCtx.font = (active ? '600 ' : '') + '20px system-ui, sans-serif';
+                    gCtx.fillStyle = active ? accent : text3;
+                    var label = point.title.length > 8 ? point.title.slice(0, 7) + '…' : point.title;
+                    gCtx.fillText(label, point.x, point.y + 27);
+                });
+
                 gCtx.beginPath();
-                gCtx.arc(point.x, point.y, 15, 0, Math.PI * 2);
-                gCtx.fillStyle = surface;
+                gCtx.arc(cx, cy, 20, 0, Math.PI * 2);
+                gCtx.fillStyle = accent;
                 gCtx.fill();
-                gCtx.strokeStyle = accent;
-                gCtx.stroke();
-                gCtx.fillStyle = text3;
-                var label = point.title.length > 8 ? point.title.slice(0, 7) + '…' : point.title;
-                gCtx.fillText(label, point.x, point.y + 26);
-            });
+                gCtx.fillStyle = '#fff';
+                gCtx.font = '600 20px system-ui, sans-serif';
+                var own = note.title.length > 6 ? note.title.slice(0, 5) + '…' : note.title;
+                gCtx.fillText(own, cx, cy + 28);
+            }
 
-            gCtx.beginPath();
-            gCtx.arc(cx, cy, 20, 0, Math.PI * 2);
-            gCtx.fillStyle = accent;
-            gCtx.fill();
-            gCtx.fillStyle = '#fff';
-            gCtx.font = '600 20px system-ui, sans-serif';
-            var own = note.title.length > 6 ? note.title.slice(0, 5) + '…' : note.title;
-            gCtx.fillText(own, cx, cy + 28);
-
-            canvas.addEventListener('click', function (event) {
+            function hitPoint(event) {
                 var rect = canvas.getBoundingClientRect();
-                if (!rect.width || !rect.height) return;
-                var scaleX = LOGICAL_W / rect.width;
-                var scaleY = LOGICAL_H / rect.height;
-                var x = (event.clientX - rect.left) * scaleX;
-                var y = (event.clientY - rect.top) * scaleY;
+                if (!rect.width || !rect.height) return -1;
+                var x = (event.clientX - rect.left) * (LOGICAL_W / rect.width);
+                var y = (event.clientY - rect.top) * (LOGICAL_H / rect.height);
                 for (var i = 0; i < points.length; i += 1) {
                     var dx = x - points[i].x;
                     var dy = y - points[i].y;
-                    if (dx * dx + dy * dy <= 24 * 24) {
-                        ctx.selectNote(points[i].id);
-                        return;
-                    }
+                    if (dx * dx + dy * dy <= 24 * 24) return i;
                 }
+                return -1;
+            }
+
+            drawGraph();
+
+            canvas.addEventListener('mousemove', function (event) {
+                var idx = hitPoint(event);
+                if (idx !== hoveredIdx) {
+                    hoveredIdx = idx;
+                    canvas.style.cursor = idx > -1 ? 'pointer' : 'default';
+                    drawGraph();
+                }
+            });
+            canvas.addEventListener('mouseleave', function () {
+                if (hoveredIdx !== -1) {
+                    hoveredIdx = -1;
+                    canvas.style.cursor = 'default';
+                    drawGraph();
+                }
+            });
+            canvas.addEventListener('click', function (event) {
+                var idx = hitPoint(event);
+                if (idx > -1) ctx.selectNote(points[idx].id);
             });
             return box;
         }

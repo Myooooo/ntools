@@ -2,24 +2,67 @@
  * notes-tree.js — 笔记本左侧目录树（文件夹 / 笔记 / 标签 / 搜索 / 回收站）
  * 经典脚本，挂载：NC.notesTree
  *
- * 阶段 1 修复：
- *  - 渲染时保留 scrollTop，不再跳回顶部
- *  - 回收站视图提供「返回全部笔记」与「清空回收站」按钮，以及单篇恢复/彻底删除菜单
+ * 特性：
+ *  - 渲染时保留 scrollTop
+ *  - 回收站视图含「返回全部笔记」「清空回收站」与单篇恢复/彻底删除菜单
+ *  - 排序方式切换（最近更新 / 创建时间 / 标题），持久化到 NC.prefs
+ *  - 拖拽笔记到文件夹或「全部笔记」分组标题实现快速归类/移出
  */
 (function (global) {
     'use strict';
 
     var NC = global.NC = global.NC || {};
     var TREE_LIMIT = 300;
+    var SORT_KEY = 'ntools.notes.sort';
+    var SORT_LABELS = {
+        updated: '最近更新',
+        created: '创建时间',
+        title: '标题排序'
+    };
 
     function create(ctx) {
         var util = NC.util;
         var inlineInput = null;
+        var draggingNoteId = null;
         var searchCache = { query: '', at: 0, results: [] };
+        var sortMode = 'updated';
+        try {
+            var savedSort = NC.prefs && NC.prefs.get(SORT_KEY, 'updated');
+            if (savedSort === 'updated' || savedSort === 'created' || savedSort === 'title') {
+                sortMode = savedSort;
+            }
+        } catch (err) { /* ignore */ }
 
         function icon(name, size) {
             if (NC.icons && NC.icons.el) return NC.icons.el(name, size || 15);
             return document.createElement('span');
+        }
+
+        function sortNotes(list) {
+            return list.slice().sort(function (a, b) {
+                if (sortMode === 'created') {
+                    return (b.createdAt || 0) - (a.createdAt || 0);
+                }
+                if (sortMode === 'title') {
+                    return String(a.title || '').localeCompare(String(b.title || ''), 'zh-CN');
+                }
+                return (b.updatedAt || 0) - (a.updatedAt || 0);
+            });
+        }
+
+        function openSortMenu(anchor) {
+            var options = ['updated', 'created', 'title'].map(function (key) {
+                return {
+                    label: SORT_LABELS[key],
+                    icon: sortMode === key ? 'check' : 'arrow-up-down',
+                    onSelect: function () {
+                        sortMode = key;
+                        try { NC.prefs.set(SORT_KEY, key); } catch (err) { /* ignore */ }
+                        render();
+                    }
+                };
+            });
+            NC.ui.openMenu(anchor, options);
         }
 
         function storageSearch(query) {
@@ -34,14 +77,43 @@
             searchCache = { query: '', at: 0, results: [] };
         }
 
-        function groupTitle(text, count) {
+        function groupTitle(text, count, extraEl) {
             var head = document.createElement('div');
             head.className = 'notes-group';
             head.appendChild(util.e('span', { class: 'notes-group__label', text: text }));
+            if (extraEl) head.appendChild(extraEl);
             if (count != null) {
                 head.appendChild(util.e('span', { class: 'notes-group__count', text: String(count) }));
             }
             return head;
+        }
+
+        function bindDropTarget(el, targetFolderId, targetLabel) {
+            el.addEventListener('dragover', function (event) {
+                if (!draggingNoteId || ctx.store.isReadOnly()) return;
+                event.preventDefault();
+                if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+                el.classList.add('is-drop-target');
+            });
+            el.addEventListener('dragleave', function () {
+                el.classList.remove('is-drop-target');
+            });
+            el.addEventListener('drop', function (event) {
+                el.classList.remove('is-drop-target');
+                if (!draggingNoteId || ctx.store.isReadOnly()) return;
+                event.preventDefault();
+                var noteId = draggingNoteId;
+                draggingNoteId = null;
+                var note = ctx.store.getNote(noteId);
+                if (!note || note.deletedAt) return;
+                var currentFolder = note.folderId || null;
+                var nextFolder = targetFolderId || null;
+                if (currentFolder === nextFolder) return;
+                ctx.store.moveNote(noteId, nextFolder);
+                if (nextFolder) ctx.state.collapsed[nextFolder] = false;
+                ctx.toast(nextFolder ? ('已移入「' + targetLabel + '」') : '已移出文件夹', 'success');
+                render();
+            });
         }
 
         function closeInlineInput() {
@@ -190,6 +262,25 @@
                 row.classList.add('is-active');
                 row.setAttribute('aria-selected', 'true');
             }
+
+            if (!note.deletedAt && !ctx.store.isReadOnly()) {
+                row.draggable = true;
+                row.addEventListener('dragstart', function (event) {
+                    draggingNoteId = note.id;
+                    row.classList.add('is-dragging');
+                    if (event.dataTransfer) {
+                        event.dataTransfer.effectAllowed = 'move';
+                        try { event.dataTransfer.setData('text/plain', note.id); } catch (err) { /* ignore */ }
+                    }
+                });
+                row.addEventListener('dragend', function () {
+                    draggingNoteId = null;
+                    row.classList.remove('is-dragging');
+                    var drops = ctx.els.tree ? ctx.els.tree.querySelectorAll('.is-drop-target') : [];
+                    for (var i = 0; i < drops.length; i += 1) drops[i].classList.remove('is-drop-target');
+                });
+            }
+
             if (note.starred && !note.deletedAt) {
                 var star = document.createElement('span');
                 star.className = 'notes-row__star';
@@ -202,7 +293,9 @@
             row.appendChild(label);
             var meta = document.createElement('span');
             meta.className = 'notes-row__meta';
-            meta.textContent = note.deletedAt ? ctx.fmtTime(note.deletedAt) : ctx.fmtTime(note.updatedAt);
+            meta.textContent = note.deletedAt
+                ? ctx.fmtTime(note.deletedAt)
+                : ctx.fmtTime(sortMode === 'created' ? note.createdAt : note.updatedAt);
             row.appendChild(meta);
 
             var more = document.createElement('button');
@@ -335,6 +428,8 @@
                 openFolderMenu(folder, more);
             });
             row.appendChild(more);
+
+            bindDropTarget(row, folder.id, folder.name);
             return row;
         }
 
@@ -344,7 +439,6 @@
             var prevScrollTop = tree.scrollTop;
             tree.textContent = '';
 
-            /* 有搜索词时只显示搜索结果 */
             if (ctx.state.filter) {
                 var results = storageSearch(ctx.state.filter);
                 tree.appendChild(groupTitle('搜索结果', results.length));
@@ -447,6 +541,8 @@
                 tree.appendChild(chip);
             }
 
+            live = sortNotes(live);
+
             var starred = [];
             var loose = [];
             var byFolder = Object.create(null);
@@ -461,7 +557,20 @@
                 starred.slice(0, 50).forEach(function (note) { tree.appendChild(noteRow(note)); });
             }
 
-            tree.appendChild(groupTitle('全部笔记', live.length));
+            var sortBtn = document.createElement('button');
+            sortBtn.type = 'button';
+            sortBtn.className = 'notes-group__sort';
+            sortBtn.title = '排序方式：' + (SORT_LABELS[sortMode] || '最近更新');
+            sortBtn.setAttribute('aria-label', '切换笔记排序方式');
+            sortBtn.textContent = SORT_LABELS[sortMode] || '最近更新';
+            sortBtn.addEventListener('click', function (event) {
+                event.stopPropagation();
+                openSortMenu(sortBtn);
+            });
+            var allGroup = groupTitle('全部笔记', live.length, sortBtn);
+            bindDropTarget(allGroup, null, '未分组');
+            tree.appendChild(allGroup);
+
             loose.slice(0, TREE_LIMIT).forEach(function (note) { tree.appendChild(noteRow(note)); });
             if (live.length > TREE_LIMIT) {
                 var moreHint = document.createElement('div');
