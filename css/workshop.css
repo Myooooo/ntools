@@ -754,6 +754,29 @@ html[data-lite="true"] .ws-loading {
     .ws-side__head {
         height: var(--nc-topbar-h-mobile);
     }
+
+    /* 移动端防底栏遮挡：预览舞台与空态让出悬浮 Tab Bar 空间 */
+    .ws-stage {
+        padding-bottom: calc(var(--nc-mobile-tabbar-inset) + 4px);
+    }
+
+    .ws-list {
+        padding-bottom: calc(var(--nc-mobile-tabbar-inset) + 12px);
+    }
+
+    /* 移动端侧栏与 AI 生成抽屉打开时盖在底栏之上，避免输入区被遮挡 */
+    .ws-side,
+    .ws-chat {
+        z-index: calc(var(--nc-z-sticky) + 6);
+    }
+
+    .ws-scrim {
+        z-index: calc(var(--nc-z-sticky) + 5);
+    }
+
+    .ws-chat__compose {
+        padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    }
 }
 
 @media (max-width: 560px) {

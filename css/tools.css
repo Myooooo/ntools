@@ -4984,13 +4984,13 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
         width: 100%;
         padding: calc(8px + var(--nc-safe-top)) calc(12px + var(--nc-safe-right)) 8px calc(12px + var(--nc-safe-left));
         border-right: 0;
-        border-bottom: 1px solid var(--nc-border);
+        border-bottom: 1px solid transparent;
         background: transparent;
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
-        border-bottom-color: transparent;
         box-shadow: none;
-        isolation: isolate;
+        /* 禁止 isolation: isolate，避免阻断子元素 fixed 底栏 .tools-nav 的毛玻璃采样 */
+        isolation: auto;
         overflow: visible;
         z-index: var(--nc-z-sticky);
     }
@@ -5025,12 +5025,12 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
         display: none;
     }
 
-    /* 底部 Tab Bar：悬浮、圆角、毛玻璃 + 顶部镜面高光 */
+    /* 底部 Tab Bar：iOS 悬浮液态玻璃胶囊（内容可从下方完整透出） */
     .tools-nav {
         position: fixed;
         left: 50%;
         bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-        z-index: var(--nc-z-sticky);
+        z-index: calc(var(--nc-z-sticky) + 4);
         display: flex;
         flex: none;
         flex-direction: row;
@@ -5038,20 +5038,20 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
         gap: 2px;
         width: min(520px, calc(100vw - 20px - var(--nc-safe-left) - var(--nc-safe-right)));
         height: auto;
-        min-height: 60px;
-        padding: 6px;
+        min-height: 58px;
+        padding: 5px;
         transform: translateX(-50%);
         border: 1px solid var(--nc-material-edge);
-        border-top-color: rgba(255, 255, 255, 0.14);
-        border-radius: 26px;
+        border-top-color: rgba(255, 255, 255, 0.16);
+        border-radius: 28px;
         background: var(--nc-material-float-bg);
         -webkit-backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
         backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
         box-shadow:
             0 18px 40px -22px rgba(0, 0, 0, 0.82),
             0 2px 8px -4px rgba(0, 0, 0, 0.42),
-            inset 0 1px 0 rgba(255, 255, 255, 0.12),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.26);
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.24);
         overflow: hidden;
     }
 
@@ -5066,11 +5066,16 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
         justify-content: center;
         gap: 2px;
         padding: 4px 2px;
-        border-radius: 18px;
+        border-radius: 22px;
         color: var(--nc-text-3);
         transition:
-            background-color var(--nc-dur-fast) var(--nc-ease),
-            color var(--nc-dur-fast) var(--nc-ease);
+            background-color var(--nc-dur-fast) var(--nc-ease-out),
+            color var(--nc-dur-fast) var(--nc-ease-out),
+            transform var(--nc-dur-press) var(--nc-ease-out);
+    }
+
+    .tools-nav__item:active {
+        transform: scale(0.94);
     }
 
     .tools-nav__item.is-active {
@@ -5084,11 +5089,13 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
 
     .tools-nav__item.is-active .tools-nav__icon {
         color: var(--nc-accent);
+        transform: translateY(-0.5px);
     }
 
     .tools-nav__icon {
         width: 20px;
         height: 20px;
+        transition: transform var(--nc-dur-fast) var(--nc-ease-out), color var(--nc-dur-fast) var(--nc-ease-out);
     }
 
     .tools-nav__label {
@@ -5117,23 +5124,33 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
         border-radius: 8px;
     }
 
-    /* 内容为悬浮 Tab Bar 让出空间（内容仍可从玻璃下方滚过） */
+    /* 内容通底铺满，为悬浮 Tab Bar 留出可滚动内边距（内容从玻璃下方流畅穿过） */
     .tools-main {
         padding-bottom: 0;
+    }
+
+    .tools-page[data-page="todo"] {
+        padding: 12px 14px 0;
+    }
+
+    .tools-page--email {
+        padding-bottom: calc(var(--nc-mobile-tabbar-inset) + 8px);
     }
 
     .tools-page:not([data-page="todo"]):not(.tools-page--nchat):not(.tools-page--notes):not(.tools-page--workshop):not(.tools-page--email) {
         padding-bottom: calc(var(--nc-mobile-tabbar-inset) + 12px);
     }
 
-    /* 触屏底栏是悬浮层：隐藏桌面键盘提示/状态条，内容可滚到玻璃下方 */
+    /* 触屏底栏是悬浮层：隐藏桌面键盘提示/状态条，内容完整滚到毛玻璃下方 */
     .todo-foot,
     .notes-status {
         display: none;
     }
 
     .todo-scroll {
-        padding-bottom: calc(var(--nc-mobile-tabbar-inset) + 8px);
+        padding-bottom: calc(var(--nc-mobile-tabbar-inset) + 16px);
+        -webkit-mask-image: none !important;
+        mask-image: none !important;
     }
 
     .notes-head {
@@ -5150,47 +5167,58 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
 
     .notes-editor,
     .notes-preview {
-        padding-top: 72px;
+        padding-top: calc(var(--nc-topbar-h-mobile) + 16px);
         padding-bottom: calc(var(--nc-mobile-tabbar-inset) + 24px);
+    }
+
+    .notes-list {
+        padding-bottom: calc(var(--nc-mobile-tabbar-inset) + 16px);
     }
 
     .notes-empty {
         padding-top: var(--nc-mobile-tabbar-inset);
     }
 
-    /* nChat 有固定 composer：先保证 composer 在玻璃上方，消息区仍可滚动 */
+    /* nChat 移动端通底布局：消息滚过悬浮输入框与悬浮 Tab Bar 下方（不再加死板底垫） */
     .chat-app--embed {
-        padding-bottom: var(--nc-mobile-tabbar-inset);
+        padding-bottom: 0;
     }
 
     .nc-toasts {
-        bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(var(--nc-mobile-tabbar-inset) + 16px);
     }
 
-    /* 浅色：白色玻璃需要更实的描边，避免与纸面混在一起 */
+    /* 深色 / 浅色毛玻璃描边与阴影分层 */
     html[data-theme="dark"] .tools-nav {
-        background: rgba(18, 24, 33, 0.80);
-        border-color: rgba(255, 255, 255, 0.10);
-        border-top-color: rgba(255, 255, 255, 0.13);
+        background: rgba(18, 24, 33, 0.72);
+        border-color: rgba(255, 255, 255, 0.11);
+        border-top-color: rgba(255, 255, 255, 0.16);
     }
 
     html[data-theme="light"] .tools-nav {
-        border-color: rgba(20, 24, 32, 0.12);
-        border-top-color: rgba(255, 255, 255, 0.55);
+        background: rgba(255, 255, 255, 0.72);
+        border-color: rgba(20, 24, 32, 0.11);
+        border-top-color: rgba(255, 255, 255, 0.72);
         box-shadow:
             0 18px 40px -22px rgba(16, 20, 28, 0.28),
             0 2px 10px -6px rgba(16, 20, 28, 0.16),
-            inset 0 1px 0 rgba(255, 255, 255, 0.65),
+            inset 0 1px 0 rgba(255, 255, 255, 0.72),
             inset 0 -1px 0 rgba(20, 24, 32, 0.06);
     }
 
-    /* Lite：实色 + 1px 边，无模糊/高光/阴影 */
+    /* Lite：保持几何外观完全不变，仅关闭高开销模糊、阴影与按压缩放 */
     html[data-lite="true"] .tools-nav {
         background: var(--nc-elevated);
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
         border-color: var(--nc-border-strong);
         box-shadow: none;
+    }
+
+    html[data-lite="true"] .tools-nav__item,
+    html[data-lite="true"] .tools-nav__icon {
+        transition: none !important;
+        transform: none !important;
     }
 
     html[data-lite="true"] .tools-nav__item.is-active {
