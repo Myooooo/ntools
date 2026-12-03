@@ -368,8 +368,9 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
     box-shadow:
         var(--nc-shadow-float),
         inset 0 1px 0 var(--nc-material-edge);
+    transform-origin: top center;
     opacity: 0;
-    transform: translateY(-4px);
+    transform: scale(0.97) translateY(-4px);
     transition:
         opacity var(--nc-dur-fast) var(--nc-ease-out),
         transform var(--nc-dur-fast) var(--nc-ease-out);
@@ -479,6 +480,11 @@ html[data-lite="true"] input[type="range"]::-webkit-slider-thumb {
 
 @media (max-width: 768px) {
     body {
-        padding-bottom: calc(28px + var(--nc-mobile-tabbar-inset));
+        padding: 16px 14px calc(24px + var(--nc-mobile-tabbar-inset));
+    }
+
+    .head {
+        margin-bottom: 12px;
+        gap: 10px;
     }
 }

@@ -87,10 +87,93 @@
         var parsed = NC.util.parseJSON(NC.prefs.get(COLLAPSED_KEY, ''), null);
         return parsed && typeof parsed === 'object' ? parsed : {};
     }
+    function prefersReducedMotionNow() {
+        if (isLite()) return true;
+        try {
+            return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        } catch (err) { return false; }
+    }
+
+    function animateGroupBody(bodyEl, expand) {
+        if (!bodyEl) return;
+        if (typeof bodyEl.__wsCancelAnim === 'function') bodyEl.__wsCancelAnim();
+        if (prefersReducedMotionNow()) {
+            bodyEl.classList.toggle('is-collapsed', !expand);
+            bodyEl.hidden = !expand;
+            return;
+        }
+        var finished = false;
+        var fallbackTimer = null;
+        var clearInline = function () {
+            bodyEl.style.transition = '';
+            bodyEl.style.maxHeight = '';
+            bodyEl.style.opacity = '';
+            bodyEl.style.transform = '';
+            bodyEl.style.overflow = '';
+        };
+        var cleanup = function () {
+            if (finished) return;
+            finished = true;
+            if (fallbackTimer) { global.clearTimeout(fallbackTimer); fallbackTimer = null; }
+            bodyEl.removeEventListener('transitionend', onEnd);
+            bodyEl.__wsCancelAnim = null;
+            if (!expand) bodyEl.hidden = true;
+            clearInline();
+        };
+        bodyEl.__wsCancelAnim = function () {
+            if (finished) return;
+            finished = true;
+            if (fallbackTimer) { global.clearTimeout(fallbackTimer); fallbackTimer = null; }
+            bodyEl.removeEventListener('transitionend', onEnd);
+            bodyEl.__wsCancelAnim = null;
+            clearInline();
+        };
+        var onEnd = function (event) {
+            if (event && event.target === bodyEl && event.propertyName === 'max-height') cleanup();
+        };
+        var trans = 'max-height 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+        bodyEl.classList.toggle('is-collapsed', !expand);
+        if (expand) {
+            bodyEl.hidden = false;
+            var target = Math.max(1, bodyEl.scrollHeight || 0);
+            bodyEl.style.overflow = 'hidden';
+            bodyEl.style.maxHeight = '0px';
+            bodyEl.style.opacity = '0';
+            bodyEl.style.transform = 'translateY(-4px)';
+            void bodyEl.offsetHeight;
+            bodyEl.addEventListener('transitionend', onEnd);
+            bodyEl.style.transition = trans;
+            bodyEl.style.maxHeight = target + 'px';
+            bodyEl.style.opacity = '1';
+            bodyEl.style.transform = 'translateY(0)';
+        } else {
+            var height = bodyEl.scrollHeight || bodyEl.offsetHeight || 0;
+            bodyEl.style.overflow = 'hidden';
+            bodyEl.style.maxHeight = height + 'px';
+            bodyEl.style.opacity = '1';
+            bodyEl.style.transform = 'translateY(0)';
+            void bodyEl.offsetHeight;
+            bodyEl.addEventListener('transitionend', onEnd);
+            bodyEl.style.transition = trans;
+            bodyEl.style.maxHeight = '0px';
+            bodyEl.style.opacity = '0';
+            bodyEl.style.transform = 'translateY(-4px)';
+        }
+        fallbackTimer = global.setTimeout(cleanup, 300);
+    }
+
     function toggleGroup(key) {
         if (!key) return;
-        state.collapsedGroups[key] = !state.collapsedGroups[key];
+        var nextCollapsed = !state.collapsedGroups[key];
+        state.collapsedGroups[key] = nextCollapsed;
         NC.prefs.set(COLLAPSED_KEY, JSON.stringify(state.collapsedGroups));
+        var toggleBtn = els.list ? els.list.querySelector('[data-ws-group="' + key + '"]') : null;
+        var bodyEl = els.list ? els.list.querySelector('[data-ws-group-body="' + key + '"]') : null;
+        if (toggleBtn && bodyEl) {
+            toggleBtn.setAttribute('aria-expanded', nextCollapsed ? 'false' : 'true');
+            animateGroupBody(bodyEl, !nextCollapsed);
+            return;
+        }
         renderList();
     }
 
@@ -298,6 +381,7 @@
             var count = group.list.filter(function (x) { return !x.isDraft; }).length;
             var collapsible = group.key === 'builtin' || group.key === 'custom';
             var collapsed = collapsible && !state.filter && !!state.collapsedGroups[group.key];
+            var targetContainer = els.list;
             if (collapsible) {
                 var toggle = document.createElement('button');
                 toggle.type = 'button';
@@ -314,7 +398,12 @@
                 toggle.appendChild(label);
                 toggle.addEventListener('click', function () { toggleGroup(group.key); });
                 els.list.appendChild(toggle);
-                if (collapsed) return;
+                var bodyEl = document.createElement('div');
+                bodyEl.className = 'ws-group-body' + (collapsed ? ' is-collapsed' : '');
+                bodyEl.setAttribute('data-ws-group-body', group.key);
+                if (collapsed) bodyEl.hidden = true;
+                els.list.appendChild(bodyEl);
+                targetContainer = bodyEl;
             } else {
                 var head = document.createElement('div');
                 head.className = 'ws-group';
@@ -325,13 +414,13 @@
             if (group.key === 'custom' && !group.list.length && !state.filter) {
                 var empty = document.createElement('div');
                 empty.className = 'ws-empty-list';
-                empty.textContent = '还没有自定义应用。点「新建」生成，或从菜单导入 HTML。';
-                els.list.appendChild(empty);
+                empty.textContent = '还没有自定义应用，点「新建」生成或导入 HTML';
+                targetContainer.appendChild(empty);
                 return;
             }
             group.list.forEach(function (item) {
-                els.list.appendChild(itemRow(item));
-                rendered += 1;
+                targetContainer.appendChild(itemRow(item));
+                if (!collapsed) rendered += 1;
             });
         });
 

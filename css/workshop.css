@@ -159,11 +159,21 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: transform var(--nc-dur-fast) var(--nc-ease-out);
+    transition: transform 220ms var(--nc-ease-out);
 }
 
 .ws-group--toggle[aria-expanded="false"] .ws-group__chevron {
     transform: rotate(-90deg);
+}
+
+.ws-group-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ws-group-body[hidden] {
+    display: none;
 }
 
 html[data-lite="true"] .ws-group__chevron {
@@ -755,9 +765,13 @@ html[data-lite="true"] .ws-loading {
         height: var(--nc-topbar-h-mobile);
     }
 
-    /* 移动端防底栏遮挡：预览舞台与空态让出悬浮 Tab Bar 空间 */
+    /* 移动端舞台通底铺满：内置工具 iframe 内部自带底部留白，内容从悬浮毛玻璃 Tab Bar 下方流畅穿过 */
     .ws-stage {
-        padding-bottom: calc(var(--nc-mobile-tabbar-inset) + 4px);
+        padding-bottom: 0;
+    }
+
+    .ws-empty {
+        padding-bottom: calc(24px + var(--nc-mobile-tabbar-inset));
     }
 
     .ws-list {

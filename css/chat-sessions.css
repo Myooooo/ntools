@@ -28,26 +28,25 @@
     border-right-color: transparent;
 }
 
+/* 与笔记本「新建笔记」和创意工坊「新建页面」统一主按钮样式与 52px 顶区对齐 */
 .chat-new-session {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
     flex: 0 0 auto;
-    height: 34px;
-    margin: 9px 10px;
+    height: 30px;
+    margin: 11px 10px 10px;
     padding: 0 12px;
-    border: 1px solid var(--nc-border);
-    border-radius: var(--nc-radius-md);
-    background: var(--nc-surface-2);
-    color: var(--nc-text);
-    font-size: var(--nc-fs-md);
+    border: 1px solid transparent;
+    border-radius: var(--nc-radius-sm);
+    background: var(--nc-accent);
+    color: var(--nc-text-invert);
+    font-size: var(--nc-fs-sm);
     font-weight: 500;
     text-align: center;
     transition:
         background-color var(--nc-dur-fast) var(--nc-ease),
-        color var(--nc-dur-fast) var(--nc-ease),
-        border-color var(--nc-dur-fast) var(--nc-ease),
         transform var(--nc-dur-press) var(--nc-ease-out);
 }
 
@@ -57,27 +56,30 @@
 
 @media (hover: hover) and (pointer: fine) {
     .chat-new-session:hover {
-        color: var(--nc-text);
-        border-color: var(--nc-border-strong);
-        background: var(--nc-surface-3);
+        background: var(--nc-accent-hover);
+        color: var(--nc-text-invert);
     }
 }
 
 .chat-new-session .nc-icon {
-    color: var(--nc-accent);
+    color: currentColor;
 }
 
+/* 与笔记本 .notes-side__search 和创意工坊 .ws-side__search 完全统一的搜索框 */
 .chat-sessions__search {
     position: relative;
     display: flex;
     align-items: center;
     flex: 0 0 auto;
-    margin: 0 12px 8px;
+    padding: 8px 10px;
+    border-top: 1px solid var(--nc-border-faint);
 }
 
 .chat-sessions__search-icon {
     position: absolute;
-    left: 9px;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
     display: inline-flex;
     color: var(--nc-text-3);
     pointer-events: none;
@@ -85,9 +87,9 @@
 
 .chat-sessions__search-input {
     width: 100%;
-    height: 30px;
-    padding: 0 26px 0 28px;
-    border: 1px solid var(--nc-border-faint);
+    height: 32px;
+    padding: 0 28px 0 30px;
+    border: 1px solid var(--nc-border);
     border-radius: var(--nc-radius-sm);
     background: var(--nc-input-bg);
     color: var(--nc-text);
@@ -95,7 +97,14 @@
     outline: none;
     transition:
         border-color var(--nc-dur-fast) var(--nc-ease),
+        box-shadow var(--nc-dur-fast) var(--nc-ease),
         background-color var(--nc-dur-fast) var(--nc-ease);
+}
+
+.chat-sessions__search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
 }
 
 .chat-sessions__search-input::placeholder {
@@ -103,12 +112,15 @@
 }
 
 .chat-sessions__search-input:focus {
-    border-color: var(--nc-accent-ring);
+    border-color: var(--nc-accent);
+    box-shadow: 0 0 0 3px var(--nc-accent-faint);
 }
 
 .chat-sessions__search-clear {
     position: absolute;
-    right: 4px;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -256,6 +268,18 @@
 
 .chat-sessions-toggle {
     flex: 0 0 auto;
+    border-color: transparent;
+    background: transparent;
+    color: var(--nc-text-2);
+    box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .chat-sessions-toggle:hover {
+        background: var(--nc-surface-2);
+        border-color: transparent;
+        color: var(--nc-text);
+    }
 }
 
 /* v6.4：会话名并入工具栏，去掉独立的 38px 会话头 */
