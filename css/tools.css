@@ -2675,13 +2675,20 @@ html[data-lite="true"] .notes-ac {
     display: flex;
     align-items: center;
     gap: 6px;
-    margin-top: 8px;
-    padding-top: 12px;
-    border-top: 1px solid var(--nc-border-faint);
 }
 
 .detail-foot__spacer {
     flex: 1;
+}
+
+.detail-foot__pin.is-active {
+    background: var(--nc-accent-faint);
+    color: var(--nc-accent);
+}
+
+.detail-foot__save,
+.detail-foot__restore {
+    padding: 0 14px;
 }
 
 .detail-savehint {

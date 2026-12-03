@@ -1342,27 +1342,21 @@
         metaSection.appendChild(meta);
         form.appendChild(metaSection);
 
-        /* 底部操作 */
+        /* 底部操作栏：左侧次要 ghost（置顶 / 删除悬停显红），右侧主操作 */
         var foot = node('div', 'detail-foot');
-        var pinBtn = node('button', 'nc-btn nc-btn--sm');
+        var pinBtn = node('button', 'nc-btn nc-btn--sm nc-btn--ghost detail-foot__pin');
         attr(pinBtn, 'type', 'button');
         attr(pinBtn, 'data-act', 'detail-pin');
         pinBtn.appendChild(icon('pin', 14));
         pinBtn.appendChild(node('span', null, '置顶'));
         foot.appendChild(pinBtn);
-        var deleteBtn = node('button', 'nc-btn nc-btn--sm nc-btn--danger');
+        var deleteBtn = node('button', 'nc-btn nc-btn--sm nc-btn--danger-ghost detail-foot__delete');
         attr(deleteBtn, 'type', 'button');
         attr(deleteBtn, 'data-act', 'detail-delete');
         deleteBtn.appendChild(icon('trash', 14));
         deleteBtn.appendChild(node('span', null, '删除'));
         foot.appendChild(deleteBtn);
-        var restoreBtn = node('button', 'nc-btn nc-btn--sm nc-btn--primary');
-        attr(restoreBtn, 'type', 'button');
-        attr(restoreBtn, 'data-act', 'detail-restore');
-        restoreBtn.appendChild(icon('rotate-ccw', 16));
-        restoreBtn.appendChild(node('span', null, '恢复'));
-        foot.appendChild(restoreBtn);
-        var purgeBtn = node('button', 'nc-btn nc-btn--sm nc-btn--danger');
+        var purgeBtn = node('button', 'nc-btn nc-btn--sm nc-btn--danger-ghost detail-foot__purge');
         attr(purgeBtn, 'type', 'button');
         attr(purgeBtn, 'data-act', 'detail-purge');
         purgeBtn.appendChild(icon('trash', 14));
@@ -1370,7 +1364,13 @@
         foot.appendChild(purgeBtn);
         var spacer = node('span', 'detail-foot__spacer');
         foot.appendChild(spacer);
-        var saveBtn = node('button', 'nc-btn nc-btn--sm');
+        var restoreBtn = node('button', 'nc-btn nc-btn--sm nc-btn--primary detail-foot__restore');
+        attr(restoreBtn, 'type', 'button');
+        attr(restoreBtn, 'data-act', 'detail-restore');
+        restoreBtn.appendChild(icon('rotate-ccw', 14));
+        restoreBtn.appendChild(node('span', null, '恢复任务'));
+        foot.appendChild(restoreBtn);
+        var saveBtn = node('button', 'nc-btn nc-btn--sm nc-btn--primary detail-foot__save');
         attr(saveBtn, 'type', 'button');
         attr(saveBtn, 'data-act', 'detail-save');
         attr(saveBtn, 'aria-label', '保存任务详情');
