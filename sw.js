@@ -72,6 +72,7 @@ var CORE_ASSETS = [
     './js/marked.min.js',
     './js/message-view.js',
     './js/modules.js',
+    './js/nc-select.js',
     './js/notes-db.js',
     './js/notes-editor.js',
     './js/notes-index.js',
