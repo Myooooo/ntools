@@ -483,7 +483,7 @@
 
         var lead = document.createElement('p');
         lead.className = 'todo-ai-dialog__lead';
-        lead.textContent = '粘贴邮件、会议纪要或聊天记录，AI 会提取标题、详情、截止时间、优先级、标签与重复周期。识别结果只会填充创建表单，需要你确认后手动创建。';
+        lead.textContent = '粘贴文字后自动提取待办信息，识别结果会填入表单，确认后再保存。';
         wrap.appendChild(lead);
 
         /* 模型端点：全部 profiles + 跟随当前端点，默认回显 llm.todoAi.profileId */
@@ -562,7 +562,7 @@
         waitTop.className = 'todo-ai-waiting__top';
         var waitTitle = document.createElement('span');
         waitTitle.className = 'todo-ai-waiting__title';
-        waitTitle.textContent = 'AI 正在识别待办…';
+        waitTitle.textContent = '正在识别内容…';
         waitTop.appendChild(waitTitle);
         var waitPill = document.createElement('span');
         waitPill.className = 'todo-ai-waiting__pill';
@@ -576,7 +576,7 @@
 
         var waitDesc = document.createElement('div');
         waitDesc.className = 'todo-ai-waiting__desc';
-        waitDesc.textContent = '正在提取标题、截止时间、优先级、标签与重复周期…';
+        waitDesc.textContent = '正在解析任务标题、时间与优先级…';
         waitBody.appendChild(waitDesc);
         waitMain.appendChild(waitBody);
 

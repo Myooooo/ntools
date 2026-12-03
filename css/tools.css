@@ -768,7 +768,7 @@
     flex-direction: column;
     justify-content: center;
     gap: 0;
-    min-width: 0;
+    min-width: 110px;
 }
 
 .notes-head__toggle {
@@ -5770,6 +5770,10 @@ html[data-lite="true"] .todo-report__skel span {
 .notes-tb__btn--i { font-style: italic; font-family: Georgia, serif; }
 .notes-tb__btn--s { text-decoration: line-through; }
 .notes-tb__btn--mono { font-family: var(--nc-font-mono); }
+.notes-tb__btn--accent {
+    background: var(--nc-accent-faint);
+    color: var(--nc-accent);
+}
 
 .notes-tb__sep {
     flex: 0 0 auto;
@@ -6088,6 +6092,11 @@ details.note-callout[open] > summary.note-callout__head::after {
     .notes-findbar__toggle:hover {
         background: var(--nc-surface-hover);
         color: var(--nc-text);
+    }
+
+    .notes-tb__btn--accent:not([disabled]):hover {
+        background: var(--nc-accent-soft);
+        color: var(--nc-accent);
     }
 
     .notes-row--danger:hover {

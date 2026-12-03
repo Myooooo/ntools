@@ -382,7 +382,7 @@
         } catch (err) { /* ignore */ }
         var reason = '';
         if (!llm) reason = '大模型配置尚未加载（js/llm-store.js）';
-        else if (!profile) reason = '还没有可用的模型端点，请先在「设置 → AI 端点」中配置';
+        else if (!profile) reason = '还没有可用的模型端点，请先在「设置 → 模型端点」中配置';
         else if (!profile.baseUrl) reason = '所选端点缺少 Base URL，请在设置中补全';
         else if (!profile.modelId) reason = '所选端点缺少 Model ID，请在设置中补全';
         return {
@@ -524,7 +524,7 @@
                 return false;
             }
             if (notes.isReadOnly && notes.isReadOnly()) {
-                if (NC.ui && NC.ui.toast) NC.ui.toast('笔记本当前为只读镜像，无法新建笔记', { type: 'warn' });
+                if (NC.ui && NC.ui.toast) NC.ui.toast('笔记本当前为只读模式，无法新建笔记', { type: 'warn' });
                 return false;
             }
             var note = notes.createNote({ title: title });
@@ -768,7 +768,7 @@
         var promptLabel = document.createElement('label');
         promptLabel.className = 'todo-report__label';
         promptLabel.setAttribute('for', 'todo-report-prompt');
-        promptLabel.textContent = '周报模板提示词（可点下方预设实时切换，或直接改写）';
+        promptLabel.textContent = '周报模板（点击下方风格切换，也可直接修改）';
         promptSection.appendChild(promptLabel);
 
         var promptInput = document.createElement('textarea');
@@ -811,7 +811,7 @@
             var customBtn = document.createElement('button');
             customBtn.type = 'button';
             customBtn.className = 'nc-btn nc-btn--sm nc-btn--ghost todo-report__preset';
-            customBtn.textContent = '设置中保存的自定义';
+            customBtn.textContent = '我的自定义';
             customBtn.title = '切换回你在设置面板中保存的自定义周报提示词';
             customBtn.addEventListener('click', function () {
                 if (state.loading) return;
@@ -860,7 +860,7 @@
         waitSpin.setAttribute('aria-hidden', 'true');
         var waitText = document.createElement('span');
         waitText.className = 'todo-report__waittext';
-        waitText.textContent = '正在整理本周待办并调用大模型生成周报…';
+        waitText.textContent = '正在生成周报…';
         var stopBtn = document.createElement('button');
         stopBtn.type = 'button';
         stopBtn.className = 'nc-btn nc-btn--sm nc-btn--danger';
@@ -883,7 +883,7 @@
         waitingBox.appendChild(waitSkel);
         wrap.appendChild(waitingBox);
 
-        /* ---- 第 5 栏：结果展示（可编辑 / 预览 + 一键复制 / 保存到笔记本 / 导出） ---- */
+        /* ---- 第 5 栏：结果展示（可编辑 / 预览 + 复制 / 保存到笔记本 / 导出） ---- */
         var resultBox = document.createElement('div');
         resultBox.className = 'todo-report__result';
         resultBox.hidden = true;
@@ -892,7 +892,7 @@
         resultHead.className = 'todo-report__result-head';
         var resultTitle = document.createElement('span');
         resultTitle.className = 'todo-report__result-title';
-        resultTitle.textContent = '周报内容（可直接编辑）';
+        resultTitle.textContent = '生成结果';
 
         var modeSeg = document.createElement('div');
         modeSeg.className = 'nc-seg todo-report__seg';
@@ -917,7 +917,7 @@
         var copyBtn = document.createElement('button');
         copyBtn.type = 'button';
         copyBtn.className = 'nc-btn nc-btn--sm nc-btn--primary';
-        copyBtn.textContent = '一键复制';
+        copyBtn.textContent = '复制';
         var saveNoteBtn = document.createElement('button');
         saveNoteBtn.type = 'button';
         saveNoteBtn.className = 'nc-btn nc-btn--sm';

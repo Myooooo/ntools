@@ -92,7 +92,7 @@
         /* API Key 可选：内网网关常见"免鉴权"部署，Todo AI 与测试连接都允许空 Key，
          * 聊天这里也保持一致，只要求 Base URL 与 Model ID。 */
         if (!config.apiUrl || !config.modelId) {
-            ui.toast('请先在「设置 → AI 端点」中配置 Base URL 与 Model ID', { type: 'warn', duration: 4500 });
+            ui.toast('请先在「设置 → 模型端点」中配置地址与模型', { type: 'warn', duration: 4500 });
             openSettings();
             return;
         }
@@ -557,7 +557,7 @@
                 return;
             }
             if (notes.isReadOnly && notes.isReadOnly()) {
-                ui.toast('笔记本当前为只读镜像，无法新建笔记', { type: 'warn' });
+                ui.toast('笔记本当前为只读模式，无法新建笔记', { type: 'warn' });
                 return;
             }
             var note = notes.createNote({ title: title });

@@ -150,10 +150,10 @@
     }
 
     function readOnlyMessage(reason) {
-        if (reason === 'other-window') return '另一个窗口正在编辑笔记，本窗口为只读镜像';
-        if (reason === 'future-version') return '笔记数据来自更新版本，已进入只读模式';
-        if (reason === 'load-trimmed') return '加载时检测到数据被裁剪，已进入只读模式';
-        return '笔记库已进入只读模式';
+        if (reason === 'other-window') return '另一个窗口正在编辑笔记，当前窗口仅可查看';
+        if (reason === 'future-version') return '笔记数据来自更新版本，已切换为只读以防覆盖';
+        if (reason === 'load-trimmed') return '加载时检测到异常条目，已切换为只读模式';
+        return '笔记库当前为只读模式';
     }
 
     function startLeaseProbe() {

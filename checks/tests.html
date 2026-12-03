@@ -59,6 +59,7 @@
 <script defer src="../js/notes-index.js"></script>
 <script defer src="../js/notes-editor.js"></script>
 <script defer src="../js/notes-render.js"></script>
+<script defer src="../js/notes-panels.js"></script>
 <script defer src="../js/markdown-enhance.js"></script>
 <script defer src="../js/message-view.js"></script>
 <script defer src="../js/sse.js"></script>
@@ -731,6 +732,16 @@
             var md = '- [ ] A\n```\n- [ ] code\n```\n- [ ] B';
             eq(nr.toggleTaskInMarkdown(md, 1, true), '- [ ] A\n```\n- [ ] code\n```\n- [x] B');
         }, ['NC.notesRender']);
+        t('notes-panels', 'slashContextAt：行首斜杠与行中 /note /todo 快速引用', function () {
+            var fn = NC.notesPanels.slashContextAt;
+            var s1 = fn('/todo 巡检', 8);
+            eq(s1.command, 'todo'); eq(s1.query, '巡检'); eq(s1.start, 0);
+            var s2 = fn('见会议纪要 /note 复盘', 14);
+            eq(s2.command, 'note'); eq(s2.query, '复盘'); eq(s2.start, 6);
+            var s3 = fn('跟进 /todo ', 9);
+            eq(s3.command, 'todo'); eq(s3.query, ''); eq(s3.start, 3);
+            eq(fn('https://example.com/note', 24), null, 'URL 中的 /note 不应触发联想');
+        }, ['NC.notesPanels']);
 
         /* ---------------- schema.workshop（创意工坊契约） ---------------- */
         t('workshop', 'parseCount：k / m / 小数 / 逗号 / 非法', function () {

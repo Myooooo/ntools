@@ -85,7 +85,7 @@
                 folders = (notesStore.getFolders() || []).length;
                 var st = notesStore.saveState ? notesStore.saveState() : {};
                 engine = st.mode === 'idb' ? 'IndexedDB' : 'localStorage 降级';
-                if (st.readOnly) engine += ' · 只读镜像';
+                if (st.readOnly) engine += ' · 只读';
             }
         } catch (err) { /* ignore */ }
 
@@ -185,7 +185,7 @@
             actions.appendChild(button('彻底删除', {
                 small: true, ghost: true, danger: true, icon: 'trash',
                 onClick: function () {
-                    ui.confirm('彻底删除「' + (note.title || '未命名笔记') + '」？此操作不可恢复，删除前会自动快照。', {
+                    ui.confirm('彻底删除「' + (note.title || '未命名笔记') + '」？此操作不可恢复，删除前会自动备份。', {
                         title: '彻底删除', confirmText: '删除', danger: true
                     }).then(function (ok) {
                         if (!ok) return;
@@ -215,7 +215,7 @@
                     return;
                 }
                 var state = store.saveState ? store.saveState() : {};
-                if (state.readOnly) hint.textContent = '当前是只读镜像，回收站不可修改。';
+                if (state.readOnly) hint.textContent = '当前为只读模式，暂时无法修改回收站。';
                 var items = trashedNotes(store);
                 if (!items.length) {
                     list.appendChild(util.e('div', { class: 'sp-trash-empty', text: '回收站是空的' }));
@@ -231,7 +231,7 @@
             if (!store) return;
             var count = trashedNotes(store).length;
             if (!count) { toast('回收站是空的', 'info'); return; }
-            ui.confirm('清空回收站中的 ' + count + ' 篇笔记？此操作不可恢复，清空前会自动快照。', {
+            ui.confirm('清空回收站中的 ' + count + ' 篇笔记？此操作不可恢复，清空前会自动备份。', {
                 title: '清空回收站', confirmText: '清空', danger: true
             }).then(function (ok) {
                 if (!ok) return;

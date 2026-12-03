@@ -77,7 +77,7 @@
     function bocaiImageError() {
         return {
             type: 'unsupported',
-            message: '当前端点 API 格式为 bocai，参考实现不支持图片输入；请改用 openai 格式端点，或移除图片后重试'
+            message: '当前端点不支持发送图片，请切换为 OpenAI 兼容端点，或移除图片后重试'
         };
     }
 
@@ -598,11 +598,11 @@
         var config = opts.config || {};
         var url = buildUrl(config.apiUrl);
         if (!url) {
-            return { ok: false, error: { type: 'config', message: 'Base URL 无效，请检查配置' } };
+            return { ok: false, error: { type: 'config', message: '接口地址无效，请在设置中检查' } };
         }
         var model = typeof config.modelId === 'string' ? config.modelId.trim() : '';
         if (!model) {
-            return { ok: false, error: { type: 'config', message: 'Model ID 未填写，请检查配置' } };
+            return { ok: false, error: { type: 'config', message: '未填写模型名称，请在设置中补充' } };
         }
         if (isBocai(config) && hasImageContent(opts.messages)) {
             return { ok: false, error: bocaiImageError() };
@@ -896,7 +896,7 @@
                         if (rawJsonMode) {
                             if (rawJson.length + textChunk.length > DEFAULTS.maxRawJsonBytes) {
                                 try { reader.cancel(); } catch (err) { /* ignore */ }
-                                return errorResult({ type: 'parse', message: '服务端返回 JSON 体积超过上限（8MB）' });
+                                return errorResult({ type: 'parse', message: '返回内容超过 8MB 上限' });
                             }
                             rawJson += textChunk;
                             continue;
@@ -954,7 +954,7 @@
                 return { ok: true, aborted: true, usage: usage, content: answerText, reasoning: reasoningText };
             }
             if (apiErrorMessage) return errorResult({ type: 'api', message: apiErrorMessage });
-            if (!sawAnyData) return errorResult({ type: 'empty', message: '服务端未返回有效的流式数据（可能是非 SSE 响应）' });
+            if (!sawAnyData) return errorResult({ type: 'empty', message: '接口未返回有效内容，请检查端点地址与 API 格式' });
 
             var endedAt = Date.now();
             var stats = computeStats({

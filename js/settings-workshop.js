@@ -42,7 +42,7 @@
 
 
         /* 参数 */
-        var card = moduleCard('生成参数', '只影响创意工坊的模型调用；nChat 使用「AI 端点」里的设置。');
+        var card = moduleCard('生成参数', '只影响创意工坊的模型调用；nChat 使用「模型端点」里的设置。');
 
         var endpointRow = util.e('div', { class: 'sp-row' });
         endpointRow.appendChild(util.e('span', { class: 'sp-row__label', text: '使用的端点' }));

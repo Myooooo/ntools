@@ -28,14 +28,30 @@
         var lineStart = before.lastIndexOf('\n') + 1;
         var line = before.slice(lineStart);
         var match = /^(\s*)\/([^\s]*)\s*(.*)$/.exec(line);
-        if (!match) return null;
-        return {
-            type: 'slash',
-            command: match[2].toLowerCase(),
-            query: match[3] || '',
-            start: lineStart + match[1].length,
-            end: caret
-        };
+        if (match) {
+            return {
+                type: 'slash',
+                command: match[2].toLowerCase(),
+                query: match[3] || '',
+                start: lineStart + match[1].length,
+                end: caret
+            };
+        }
+        /* 行中快速引用：在空白后输入或通过工具栏插入 /note、/todo 时复用斜杠联想 */
+        var lastSlash = line.lastIndexOf('/');
+        if (lastSlash > 0 && /[\s\u3000]/.test(line.charAt(lastSlash - 1))) {
+            var mid = /^\/(note|todo)(?:[\s\u3000]+(.*))?$/i.exec(line.slice(lastSlash));
+            if (mid) {
+                return {
+                    type: 'slash',
+                    command: mid[1].toLowerCase(),
+                    query: mid[2] || '',
+                    start: lineStart + lastSlash,
+                    end: caret
+                };
+            }
+        }
+        return null;
     }
 
     function create(ctx) {

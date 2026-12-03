@@ -68,7 +68,7 @@
             ];
         return [
             { id: 'general', title: '通用', desc: '主题、模式等基础设置', icon: 'settings', group: 'core' },
-            { id: 'profiles', title: 'AI 端点', desc: 'OpenAI 或 BOCAI 兼容端点', icon: 'layers', group: 'core' }
+            { id: 'profiles', title: '模型端点', desc: 'OpenAI 或 BOCAI 兼容端点', icon: 'layers', group: 'core' }
         ].concat(moduleSections).concat([
             { id: 'data', title: '数据', desc: '备份、导入导出与本地数据清理', icon: 'download', group: 'system' },
             { id: 'about', title: '关于', desc: '版本、兼容性与快捷键', icon: 'info', group: 'system' }
@@ -506,7 +506,7 @@
         }
         durability.snapshot.list('notes').then(function (items) {
             if (!items || !items.length) {
-                box.appendChild(util.e('div', { class: 'sp-hint', text: '还没有快照（首次执行破坏性操作后生成）' }));
+                box.appendChild(util.e('div', { class: 'sp-hint', text: '还没有备份记录（导入或清空回收站前会自动备份）' }));
                 return;
             }
             items.forEach(function (item) {

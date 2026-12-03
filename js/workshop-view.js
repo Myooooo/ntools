@@ -1342,7 +1342,7 @@
                 : null;
         } catch (err) { config = null; }
         if (!config || !config.apiUrl || !config.modelId) {
-            finishWithError('还没有可用的模型端点：请到「设置 → AI 端点」配置 Base URL 与 Model ID', false);
+            finishWithError('还没有可用的模型端点，请先在「设置 → 模型端点」配置地址与模型', false);
             return;
         }
         var runtime = Object.assign({}, config, {

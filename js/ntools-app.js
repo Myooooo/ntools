@@ -975,7 +975,7 @@
             } else if (ro.reason === 'load-trimmed' || ro.reason === 'future-version') {
                 view.actions.appendChild(durabilityButton('另存原始数据', 'ghost', saveOriginalTodo));
                 if (ro.reason === 'load-trimmed') {
-                    view.actions.appendChild(durabilityButton('接受修剪', 'primary', function () {
+                    view.actions.appendChild(durabilityButton('继续使用当前数据', 'primary', function () {
                         confirmTrim(store);
                     }));
                 }
@@ -997,7 +997,7 @@
         if (save && (save.saveError || save.retrying || (save.ok === false))) {
             view.bar.classList.add('is-warning');
             var retry = save.retrying && save.retryDelay ? '（' + Math.round(save.retryDelay / 1000) + ' 秒后重试）' : '';
-            view.text.textContent = '待办数据保存失败' + retry + '：修改暂存在内存中，请尽快导出备份。';
+            view.text.textContent = '待办保存失败' + retry + '：当前修改尚未写入本地，请尽快导出备份。';
             view.actions.appendChild(durabilityButton('导出备份', 'primary', exportTodoBackup));
             view.actions.appendChild(durabilityButton('立即重试', 'ghost', function () {
                 if (store && store.saveNow) {
@@ -1014,12 +1014,12 @@
 
     function confirmTrim(store) {
         ui.confirm(
-            '加载时有部分数据因超出上限或缺少标题被丢弃。接受后将以修剪后的数据覆盖存储，原始数据可从「另存原始数据」恢复。建议先导出一份。',
-            { title: '接受修剪并继续编辑', confirmText: '接受修剪', danger: true }
+            '加载时部分异常数据已被跳过。确认后将保存当前数据并恢复编辑，建议先点「另存原始数据」留一份备份。',
+            { title: '继续使用当前数据', confirmText: '确认继续', danger: true }
         ).then(function (ok) {
             if (!ok) return;
             var done = store && store.acceptTrimmed ? store.acceptTrimmed() : false;
-            ui.toast(done ? '已接受修剪并保存' : '保存失败，请导出备份', { type: done ? 'success' : 'error' });
+            ui.toast(done ? '已保存并恢复编辑' : '保存失败，请导出备份', { type: done ? 'success' : 'error' });
         });
     }
 

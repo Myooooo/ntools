@@ -41,7 +41,7 @@
     function renderBackupCard() {
         var backup = NC.backup;
         var card = moduleCard('一键备份全部数据',
-            '把待办、笔记（含图片）、聊天、邮箱、AI 端点与全部偏好打包成一个 ZIP；换一台机器解压后用 JSON 恢复即可完全重建。');
+            '把待办、笔记（含图片）、聊天、邮箱、模型端点与全部偏好打包成一个 ZIP；换一台机器解压后用 JSON 恢复即可完全重建。');
         if (!backup) {
             card.appendChild(util.e('p', { class: 'sp-hint', text: '备份模块未加载（js/backup.js）' }));
             return card;
@@ -215,7 +215,7 @@
         if (data.chats && Array.isArray(data.chats.sessions)) parts.push('会话 ' + data.chats.sessions.length + ' 个');
         if (data.email && (data.email.groups || data.email.emails)) parts.push('邮箱 ' + ((data.email.emails || []).length) + ' 条');
         if (data.workshop && Array.isArray(data.workshop.apps)) parts.push('工坊应用 ' + data.workshop.apps.length + ' 个');
-        if (data.llm) parts.push('AI 端点');
+        if (data.llm) parts.push('模型端点');
         if (data.prefs && Object.keys(data.prefs).length) parts.push('偏好 ' + Object.keys(data.prefs).length + ' 项');
         return parts.length ? '备份包含：' + parts.join('；') + '。' : '';
     }
@@ -318,7 +318,7 @@
         notesCard.appendChild(util.e('div', { class: 'sp-data-card__title', text: '笔记' }));
         notesCard.appendChild(util.e('div', {
             class: 'sp-data-card__desc',
-            text: '文本可导出 JSON；ZIP 会连同图片一起打包。导入为覆盖式，导入前自动快照。'
+            text: '文本可导出 JSON；ZIP 会连同图片一起打包。导入会替换现有笔记，操作前会自动备份。'
         }));
         var notesActions = util.e('div', { class: 'sp-data-card__actions' });
         notesActions.appendChild(button('导出 JSON', {

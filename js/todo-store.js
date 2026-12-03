@@ -192,13 +192,13 @@
     }
 
     function readOnlyMessage(reason, detail) {
-        if (reason === 'other-window') return '另一个窗口正在编辑待办，本窗口为只读镜像';
-        if (reason === 'future-version') return '数据来自更新版本的 nTools，已进入只读模式以避免覆盖';
+        if (reason === 'other-window') return '另一个窗口正在编辑待办，当前窗口仅可查看';
+        if (reason === 'future-version') return '数据来自更新版本，已切换为只读以防覆盖';
         if (reason === 'load-trimmed') {
             var n = detail && detail.issues ? detail.issues.length : 0;
-            return '加载时检测到 ' + n + ' 处会导致数据减少的问题，已进入只读模式';
+            return '加载时发现 ' + n + ' 处异常，已切换为只读模式';
         }
-        return '待办数据已进入只读模式';
+        return '待办数据当前为只读模式';
     }
 
     function exitReadOnly() {

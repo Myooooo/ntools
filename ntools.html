@@ -217,7 +217,7 @@
                         <header class="tools-head">
                             <div class="tools-head__text">
                                 <h1 class="tools-title">待办事项</h1>
-                                <p class="tools-subtitle" id="todo-subtitle">添加第一项任务，开始今天的计划。</p>
+                                <p class="tools-subtitle" id="todo-subtitle">暂无待办，在下方输入即可添加</p>
                             </div>
                             <div class="tools-head__actions">
                                 <button type="button" class="nc-btn nc-btn--sm" id="todo-report-btn" aria-label="AI 周报" title="AI 生成周报">
@@ -411,6 +411,9 @@
                             <button type="button" class="notes-tb__btn" data-fmt="quote" title="引用">❝</button>
                             <button type="button" class="notes-tb__btn" data-fmt="callout" title="提示卡片 Callout">提示卡</button>
                             <button type="button" class="notes-tb__btn" data-fmt="link" title="插入链接（Ctrl+K）">链接</button>
+                            <span class="notes-tb__sep" aria-hidden="true"></span>
+                            <button type="button" class="notes-tb__btn notes-tb__btn--accent" data-fmt="ref-note" title="引用其他笔记（/note）">引用笔记</button>
+                            <button type="button" class="notes-tb__btn notes-tb__btn--accent" data-fmt="ref-todo" title="引用待办事项（/todo）">引用待办</button>
                         </div>
                         <div class="notes-body" id="notes-body">
                             <div class="notes-findbar" id="notes-findbar" role="search" aria-label="笔记内查找与替换" hidden>
@@ -437,7 +440,7 @@
                                     <button type="button" class="nc-btn nc-btn--sm notes-findbar__act" id="notes-replace-all">全部</button>
                                 </div>
                             </div>
-                            <textarea id="notes-editor" class="notes-editor" spellcheck="false" placeholder="开始写…  支持 Markdown、[[双向链接]] 与 > [!note] 提示卡片" aria-label="笔记正文"></textarea>
+                            <textarea id="notes-editor" class="notes-editor" spellcheck="false" placeholder="写点什么… 输入 / 或 [[ 可快速插入链接与待办" aria-label="笔记正文"></textarea>
                             <div id="notes-preview" class="notes-preview md-preview nc-scroll" role="article" aria-label="预览" hidden></div>
                             <div class="notes-empty" id="notes-empty" hidden>
                                 <span class="notes-empty__icon" data-icon="notebook-text" data-icon-size="24" aria-hidden="true"></span>
@@ -478,7 +481,7 @@
                 <div class="notes-palette" id="notes-palette" hidden>
                     <div class="notes-palette__panel" role="dialog" aria-modal="true" aria-label="快速切换笔记">
                         <input type="text" id="notes-palette-input" class="notes-palette__input"
-                               placeholder="搜索或跳转到笔记…（↑↓ 选择、回车打开、Esc 关闭）"
+                               placeholder="搜索笔记标题或 #标签…"
                                aria-controls="notes-palette-list" aria-autocomplete="list" autocomplete="off" spellcheck="false">
                         <div class="notes-palette__list" id="notes-palette-list" role="listbox"></div>
                     </div>
@@ -600,7 +603,7 @@
                                 <span data-icon="x" data-icon-size="16"></span>
                             </button>
                         </header>
-                        <textarea id="chat-system-prompt-input" class="nc-textarea chat-prompt-sheet__input" rows="8" placeholder="例如：你是一个简洁、专业的中文助手，回答控制在三句话以内。"></textarea>
+                        <textarea id="chat-system-prompt-input" class="nc-textarea chat-prompt-sheet__input" rows="8" placeholder="例如：回答尽量简洁，先给结论再补充要点。"></textarea>
                         <footer class="chat-prompt-sheet__foot">
                             <button id="chat-system-prompt-reset" class="nc-btn nc-btn--sm" type="button">清空</button>
                             <button id="chat-system-prompt-save" class="nc-btn nc-btn--primary nc-btn--sm" type="button">保存</button>
@@ -695,7 +698,7 @@
                             <div class="ws-empty" id="ws-empty">
                                 <span class="ws-empty__icon" data-icon="wand" data-icon-size="22" aria-hidden="true"></span>
                                 <p class="ws-empty__title">选择一个工具开始</p>
-                                <p class="ws-empty__hint">内置工具开箱即用；也可以新建一个只属于你的小应用。</p>
+                                <p class="ws-empty__hint">左侧可直接使用内置工具，或点「新建」生成自定义小工具。</p>
                                 <div class="ws-empty__actions">
                                     <button type="button" class="nc-btn nc-btn--sm nc-btn--primary" id="ws-empty-new">新建应用</button>
                                     <button type="button" class="nc-btn nc-btn--sm" id="ws-empty-import">导入 HTML</button>
@@ -705,7 +708,7 @@
                     </div>
                     <aside class="ws-chat" id="ws-chat" aria-label="生成对话" hidden>
                         <div class="ws-chat__head">
-                            <span class="ws-chat__title">创造小程序</span>
+                            <span class="ws-chat__title">新建小工具</span>
                             <button type="button" class="nc-btn nc-btn--icon nc-btn--sm nc-btn--ghost" id="ws-chat-close" aria-label="收起对话" title="收起对话">
                                 <span data-icon="x" data-icon-size="15"></span>
                             </button>

@@ -293,7 +293,7 @@
         var info = store.saveState();
         els.save.classList.remove('is-error', 'is-pending');
         if (info.readOnly) {
-            els.save.textContent = '只读镜像';
+            els.save.textContent = '只读';
             els.save.classList.add('is-error');
         } else if (info.ok === false) {
             els.save.textContent = '保存失败，重试中…';
@@ -390,6 +390,16 @@
                     s + txt.length - 1,
                     { forceHistory: true }
                 );
+                break;
+            }
+            case 'ref-note':
+            case 'ref-todo': {
+                var kind = action === 'ref-note' ? 'note' : 'todo';
+                var pos = els.editor.selectionStart || 0;
+                var prevCh = pos > 0 ? els.editor.value.charAt(pos - 1) : '';
+                var needSpace = prevCh && !/[\s\n\u3000]/.test(prevCh);
+                editorCtrl.insertText((needSpace ? ' ' : '') + '/' + kind + ' ', { forceHistory: true });
+                if (panelsCtrl) panelsCtrl.acUpdate();
                 break;
             }
             default: break;
@@ -753,7 +763,7 @@
     }
 
     function newNote(folderId) {
-        if (store.isReadOnly()) { toast('当前为只读镜像，无法新建', 'warning'); return; }
+        if (store.isReadOnly()) { toast('当前为只读模式，无法新建', 'warning'); return; }
         saveCurrentViewMemory();
         commitNow();
         var note = store.createNote({ title: '未命名笔记', folderId: folderId || null });
@@ -957,7 +967,7 @@
             var existing = store.quickSwitch('').length;
             NC.ui.confirm(
                 '导入 ' + incoming + ' 篇笔记（当前 ' + existing + ' 篇）。\n' +
-                '确定会替换当前全部笔记，替换前会自动快照，可用撤销恢复。',
+                '导入会替换现有笔记，操作前会自动备份。',
                 { confirmText: '替换导入', danger: true }
             ).then(function (ok) {
                 if (!ok) return;
@@ -978,7 +988,7 @@
 
     function openLocalTextFile(file) {
         if (!file) return;
-        if (store.isReadOnly()) { toast('当前为只读镜像，无法新建', 'warning'); return; }
+        if (store.isReadOnly()) { toast('当前为只读模式，无法新建', 'warning'); return; }
         if (file.size > 8 * 1024 * 1024) { toast('文件超过 8MB，请拆分后再导入', 'error'); return; }
         var reader = new FileReader();
         reader.onload = function () {
@@ -1015,7 +1025,7 @@
                 icon: 'trash',
                 danger: true,
                 onSelect: function () {
-                    NC.ui.confirm('彻底删除回收站里的 ' + trashCount + ' 篇笔记？清空前的自动快照仍可恢复。',
+                    NC.ui.confirm('彻底删除回收站里的 ' + trashCount + ' 篇笔记？清空前会自动备份。',
                         { confirmText: '清空回收站', danger: true }).then(function (ok) {
                         if (!ok) return;
                         var removed = store.clearTrash();

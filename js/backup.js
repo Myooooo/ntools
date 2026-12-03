@@ -553,8 +553,8 @@
         if (payload.llm && NC.store && NC.store.llm && NC.store.llm.importAll) {
             try {
                 var llmRes = NC.store.llm.importAll(payload.llm, { merge: false });
-                if (llmRes && llmRes.ok) done.push('AI 端点'); else failed.push('AI 端点');
-            } catch (err) { failed.push('AI 端点'); }
+                if (llmRes && llmRes.ok) done.push('模型端点'); else failed.push('模型端点');
+            } catch (err) { failed.push('模型端点'); }
         }
 
         if (payload.todo && NC.store && NC.store.todo && NC.store.todo.importDoc) {
