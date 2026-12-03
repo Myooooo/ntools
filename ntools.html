@@ -503,10 +503,17 @@
             <section class="tools-page tools-page--nchat" id="page-nchat" data-panel="nchat" data-page="nchat" aria-label="nChat 聊天" hidden>
                 <div class="chat-app chat-app--embed" id="chat-app">
                     <aside class="chat-sessions" id="chat-sessions" aria-label="会话列表">
-                        <button class="chat-new-session" id="chat-new-session" type="button">
+                        <button class="chat-new-session" id="chat-new-session" type="button" title="新对话（Ctrl+Shift+O）">
                             <span data-icon="plus" data-icon-size="15"></span>
                             <span>新对话</span>
                         </button>
+                        <div class="chat-sessions__search">
+                            <span class="chat-sessions__search-icon" data-icon="search" data-icon-size="14" aria-hidden="true"></span>
+                            <input type="search" id="chat-sessions-search" class="chat-sessions__search-input" placeholder="搜索会话…" aria-label="搜索会话" autocomplete="off" spellcheck="false">
+                            <button type="button" class="chat-sessions__search-clear" id="chat-sessions-search-clear" aria-label="清除搜索" title="清除搜索" hidden>
+                                <span data-icon="x" data-icon-size="13"></span>
+                            </button>
+                        </div>
                         <div class="chat-sessions__list" id="chat-sessions-list" role="list"></div>
                     </aside>
                     <div class="chat-sessions-scrim" id="chat-sessions-scrim" hidden></div>

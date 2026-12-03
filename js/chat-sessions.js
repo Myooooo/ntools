@@ -16,10 +16,12 @@
     var opts = {};
     var initialized = false;
     var unsub = null;
+    var searchQuery = '';
+    var keydownBound = false;
 
     function store() { return NC.store && NC.store.conversation; }
     function isMobile() {
-        return !!(global.matchMedia && global.matchMedia('(max-width: 900px)').matches);
+        return !!(global.matchMedia && global.matchMedia('(max-width: 1100px)').matches);
     }
     function app() { return document.getElementById('chat-app'); }
     function streaming() {
@@ -97,6 +99,7 @@
         var day = util.startOfDay(ts);
         if (day === today) return { key: 'today', label: '今天' };
         if (day === today - 86400000) return { key: 'yesterday', label: '昨天' };
+        if (day >= today - 7 * 86400000) return { key: 'week', label: '7 天内' };
         return { key: 'earlier', label: '更早' };
     }
 
@@ -183,12 +186,16 @@
     function renderList() {
         if (!els.list) return;
         var state = store().getState();
-        var sessions = state.sessions || [];
+        var allSessions = state.sessions || [];
+        var q = searchQuery.trim().toLowerCase();
+        var sessions = q
+            ? allSessions.filter(function (s) { return String(s.title || '新对话').toLowerCase().indexOf(q) !== -1; })
+            : allSessions;
         els.list.textContent = '';
         if (!sessions.length) {
             els.list.appendChild(util.e('div', {
                 class: 'chat-session-empty',
-                text: '还没有会话。点击上方「新对话」开始。'
+                text: q ? '没有找到匹配的会话。' : '还没有会话。点击上方「新对话」开始。'
             }));
             return;
         }
@@ -246,13 +253,34 @@
 
     function refreshTitle() {
         var active = store().getActiveSession();
-        if (els.title) els.title.textContent = active ? active.title : '新对话';
+        var label = active ? active.title : '新对话';
+        if (els.title) {
+            els.title.textContent = label;
+            els.title.title = label;
+        }
         if (els.renameBtn) els.renameBtn.hidden = !active;
     }
 
     function refresh() {
         renderList();
         refreshTitle();
+    }
+
+    function syncSearchClear() {
+        if (els.searchClear) els.searchClear.hidden = !searchQuery;
+    }
+
+    function bindShortcut() {
+        if (keydownBound) return;
+        keydownBound = true;
+        document.addEventListener('keydown', function (event) {
+            if (!(event.ctrlKey || event.metaKey) || !event.shiftKey) return;
+            if (String(event.key || '').toLowerCase() !== 'o') return;
+            var page = document.getElementById('page-nchat');
+            if (!page || page.hidden) return;
+            event.preventDefault();
+            newSession();
+        });
     }
 
     function init(options) {
@@ -262,6 +290,8 @@
         els.toggle = document.getElementById('chat-sessions-toggle-btn');
         els.scrim = document.getElementById('chat-sessions-scrim');
         els.newBtn = document.getElementById('chat-new-session');
+        els.search = document.getElementById('chat-sessions-search');
+        els.searchClear = document.getElementById('chat-sessions-search-clear');
         els.title = document.getElementById('chat-session-title');
         els.renameBtn = document.getElementById('chat-session-rename-btn');
         if (!els.list || !els.toggle || !app()) return false;
@@ -269,12 +299,37 @@
         els.toggle.addEventListener('click', toggle);
         if (els.scrim) els.scrim.addEventListener('click', closeMobile);
         if (els.newBtn) els.newBtn.addEventListener('click', newSession);
+        if (els.search) {
+            els.search.addEventListener('input', function () {
+                searchQuery = els.search.value || '';
+                syncSearchClear();
+                renderList();
+            });
+            els.search.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && searchQuery) {
+                    event.preventDefault();
+                    searchQuery = '';
+                    els.search.value = '';
+                    syncSearchClear();
+                    renderList();
+                }
+            });
+        }
+        if (els.searchClear) {
+            els.searchClear.addEventListener('click', function () {
+                searchQuery = '';
+                if (els.search) { els.search.value = ''; els.search.focus(); }
+                syncSearchClear();
+                renderList();
+            });
+        }
         if (els.renameBtn) {
             els.renameBtn.addEventListener('click', function () {
                 var active = store().getActiveSession();
                 if (active) rename(active);
             });
         }
+        bindShortcut();
         global.addEventListener('resize', function () {
             if (!isMobile()) {
                 var root = app();
