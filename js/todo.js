@@ -268,6 +268,18 @@
         fireDueReminders();
     }
 
+    function jumpToOverdue() {
+        if (view && typeof view.flushDetailEdits === 'function') view.flushDetailEdits();
+        if (typeof NC.switchTab === 'function') NC.switchTab('todo', true);
+        var doc = store.getDoc();
+        if (doc && doc.settings && doc.settings.viewMode === 'timeline') {
+            setMode('list');
+        }
+        store.setView('overdue');
+        var listEl = document.getElementById('todo-list');
+        if (listEl) listEl.scrollTop = 0;
+    }
+
     function fireDueReminders() {
         if (demoMode) return;
         var now = Date.now();
@@ -291,7 +303,7 @@
             duration: 6000,
             action: {
                 label: '查看逾期',
-                onClick: function () { store.setView('overdue'); }
+                onClick: jumpToOverdue
             }
         });
     }
@@ -307,7 +319,7 @@
                 duration: 5200,
                 action: {
                     label: '查看',
-                    onClick: function () { store.setView('overdue'); }
+                    onClick: jumpToOverdue
                 }
             });
         }, 700);
@@ -910,6 +922,7 @@
         openAiDialog: openAiDialog,
         openReportDialog: openReportDialog,
         setMode: setMode,
+        jumpToOverdue: jumpToOverdue,
         fillDraft: fillDraft,
         quickDueOptions: quickDueOptions,
         demoDoc: buildDemoDoc,

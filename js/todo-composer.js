@@ -22,6 +22,8 @@
         var pendingPasteText = '';
         var draftActive = false;
         var composerRecurrence = null;
+        var preAiSnapshot = null;
+        var longTextHinted = false;
 
         var QUICK_FALLBACK = [
             { kind: 'work-end', label: '下班前' },
@@ -105,11 +107,20 @@
             draft.hidden = true;
             draft.appendChild(icon('sparkles', 14));
             draft.appendChild(node('span', 'todo-ai-draft__text', 'AI 已识别，请确认后创建'));
+            var undoBtn = node('button', 'todo-ai-draft__undo', '撤销');
+            undoBtn.type = 'button';
+            attr(undoBtn, 'title', '撤销 AI 填充，恢复原输入');
+            attr(undoBtn, 'aria-label', '撤销 AI 填充');
+            undoBtn.addEventListener('click', undoDraft);
+            draft.appendChild(undoBtn);
             var dismiss = node('button', 'todo-ai-draft__dismiss');
             dismiss.type = 'button';
             attr(dismiss, 'aria-label', '隐藏 AI 提示');
             dismiss.appendChild(icon('x', 12));
-            dismiss.addEventListener('click', function () { setDraftActive(false); });
+            dismiss.addEventListener('click', function () {
+                preAiSnapshot = null;
+                setDraftActive(false);
+            });
             draft.appendChild(dismiss);
             els.composer.insertBefore(draft, els.composerExtra);
         }
@@ -203,7 +214,6 @@
                 renderComposerTags();
             });
         }
-        var longTextHinted = false;
         function showLongTextHint(text) {
             if (longTextHinted) return;
             longTextHinted = true;
@@ -416,10 +426,43 @@
      * @param {{title,notes,due,dueAllDay,priority,tags,listName,recurrence}} data
      * @returns {boolean}
      */
+    function captureSnapshot() {
+        return {
+            title: els.newTitle ? els.newTitle.value : '',
+            notes: els.newNotes ? els.newNotes.value : '',
+            due: els.newDue ? els.newDue.value : '',
+            priority: els.newPriority ? els.newPriority.value : 'normal',
+            listId: els.newList ? els.newList.value : '',
+            tags: composerTags.slice(),
+            rawTags: els.newTagsInput ? els.newTagsInput.value : '',
+            recurrence: composerRecurrence
+        };
+    }
+
+    function undoDraft() {
+        var snap = preAiSnapshot;
+        preAiSnapshot = null;
+        if (els.newTitle) els.newTitle.value = snap ? snap.title : '';
+        if (els.newNotes) els.newNotes.value = snap ? snap.notes : '';
+        if (els.newDue) els.newDue.value = snap ? snap.due : '';
+        if (els.newPriority) els.newPriority.value = (snap && snap.priority) || 'normal';
+        if (els.newList && snap && snap.listId) els.newList.value = snap.listId;
+        composerTags = (snap && Array.isArray(snap.tags)) ? snap.tags.slice() : [];
+        if (els.newTagsInput) els.newTagsInput.value = snap ? snap.rawTags : '';
+        renderComposerTags();
+        composerRecurrence = snap ? snap.recurrence : null;
+        if (els.newRecurrence) els.newRecurrence.value = composerRecurrence || '';
+        syncQuickActiveFromDue();
+        setDraftActive(false);
+        if (els.newTitle) els.newTitle.focus();
+        ui.toast('已撤销 AI 填充', { type: 'info', duration: 2200 });
+    }
+
     function applyDraft(data) {
         if (!data || typeof data !== 'object') return false;
         ensure();
         if (!els.newTitle) return false;
+        preAiSnapshot = captureSnapshot();
         if (deps.expandComposer) deps.expandComposer(true);
         els.newTitle.value = data.title != null ? String(data.title).slice(0, 500) : '';
         if (els.newNotes) els.newNotes.value = data.notes != null ? String(data.notes).slice(0, 20000) : '';
@@ -438,6 +481,7 @@
         composerTags = tags.filter(function (tag) {
             return typeof tag === 'string' && tag.trim();
         }).map(function (tag) { return tag.trim().slice(0, 32); }).slice(0, 20);
+        if (els.newTagsInput) els.newTagsInput.value = '';
         renderComposerTags();
         if (els.newList && data.listName) {
             var target = String(data.listName).trim().toLowerCase();
@@ -468,6 +512,8 @@
             resetComposerTags();
             clearQuickActive();
             setDraftActive(false);
+            preAiSnapshot = null;
+            longTextHinted = false;
             composerRecurrence = null;
             if (els.newRecurrence) els.newRecurrence.value = '';
         }
@@ -475,6 +521,8 @@
         return {
             ensure: ensure,
             applyDraft: applyDraft,
+            undoDraft: undoDraft,
+            flushTags: addTagsFromInput,
             refreshQuickDue: refreshQuickDue,
             getTags: function () { return composerTags.slice(); },
             quickDueOptionList: quickDueOptionList,

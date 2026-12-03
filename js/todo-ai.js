@@ -437,9 +437,7 @@
     }
 
     function profileOptionLabel(profile) {
-        var name = (profile && profile.name) || '未命名端点';
-        var model = (profile && profile.modelId) || '未设置模型';
-        return name + ' · ' + model;
+        return (profile && profile.name) || '未命名端点';
     }
 
     /**
@@ -468,7 +466,7 @@
         var info = describeTarget(refs.target);
         if (refs.badge) {
             refs.badge.className = 'nc-badge ' + (info.configured ? 'nc-badge--accent' : 'nc-badge--warning');
-            refs.badge.textContent = info.configured ? (info.name + ' · ' + info.modelId) : '未配置模型端点';
+            refs.badge.textContent = info.configured ? info.name : '未配置模型端点';
         }
         if (refs.hint) {
             refs.hint.textContent = info.configured
@@ -605,7 +603,7 @@
         var badge = document.createElement('span');
         badge.className = 'nc-badge ' + (info.configured ? 'nc-badge--accent' : 'nc-badge--warning');
         badge.textContent = info.configured
-            ? (info.name + ' · ' + info.modelId)
+            ? info.name
             : '未配置模型端点';
         meta.appendChild(badge);
 
@@ -684,7 +682,7 @@
             refs.userAborted = false;
             var info = describeTarget(resolveTarget(refs.selectedProfileId));
             var baseDesc = info.configured
-                ? (info.name + ' · ' + info.modelId + ' 正在提取标题、时间、优先级、标签与重复周期')
+                ? (info.name + ' 正在提取标题、时间、优先级、标签与重复周期')
                 : '正在提取标题、截止时间、优先级、标签与重复周期…';
             if (refs.waitDesc) refs.waitDesc.textContent = baseDesc;
             if (refs.waitTimer) refs.waitTimer.textContent = '已等待 0s';

@@ -714,7 +714,7 @@
             if (!p || !p.id) return;
             var opt = document.createElement('option');
             opt.value = p.id;
-            opt.textContent = (p.name || '未命名端点') + (p.modelId ? ' · ' + p.modelId : '');
+            opt.textContent = p.name || '未命名端点';
             profileSelect.appendChild(opt);
         });
         profileSelect.value = (state.profileId && profiles.some(function (p) { return p.id === state.profileId; }))

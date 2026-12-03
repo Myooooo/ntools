@@ -885,8 +885,7 @@
 
     function endpointLabel(profile) {
         if (!profile) return '';
-        var name = profile.name || profile.id;
-        return profile.modelId ? name + ' · ' + profile.modelId : String(name);
+        return String(profile.name || '未命名端点');
     }
 
     function profileReady(profile) {
@@ -910,14 +909,14 @@
             active = NC.store.llm && NC.store.llm.getChatConfig ? NC.store.llm.getChatConfig() : null;
         } catch (err) { active = null; }
         follow.textContent = active
-            ? '跟随当前 · ' + (active.name || active.modelId || '默认') + (profileReady(active) ? '' : '（未配置）')
+            ? '跟随当前 · ' + (active.name || '默认') + (profileReady(active) ? '' : '（未配置）')
             : '跟随当前端点';
         follow.title = follow.textContent;
         els.endpointSelect.appendChild(follow);
         profiles.forEach(function (profile) {
             var option = document.createElement('option');
             option.value = profile.id;
-            option.textContent = (profile.name || profile.modelId || profile.id) + (profileReady(profile) ? '' : '（未配置）');
+            option.textContent = (profile.name || '未命名端点') + (profileReady(profile) ? '' : '（未配置）');
             option.title = profileReady(profile) ? option.textContent : option.textContent + '：缺少 Base URL 或 Model ID';
             els.endpointSelect.appendChild(option);
         });

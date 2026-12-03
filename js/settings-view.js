@@ -32,7 +32,7 @@
 
     function profileLabel(profile) {
         if (!profile) return '未选择端点';
-        return profile.name + (profile.modelId ? ' · ' + profile.modelId : '');
+        return profile.name || '未命名端点';
     }
 
     function currentProfile() {

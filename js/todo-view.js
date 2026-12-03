@@ -194,6 +194,7 @@
             els.views.addEventListener('click', function (event) {
                 var viewBtn = event.target.closest('[data-view]');
                 if (viewBtn) {
+                    flushDetailEdits();
                     var view = viewBtn.getAttribute('data-view');
                     if (store.getUi().view === view && view !== 'trash') {
                         store.setView('all');
@@ -220,6 +221,7 @@
                 }
                 var item = event.target.closest('[data-list-id]');
                 if (!item) return;
+                flushDetailEdits();
                 var id = item.getAttribute('data-list-id');
                 if (store.getUi().listId === id) store.setListFilter(null);
                 else store.setListFilter(id);
@@ -236,11 +238,13 @@
             var active = document.activeElement;
             if (active && active.tagName && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return;
             event.preventDefault();
+            flushDetailEdits();
             if (!detailClosing) closeDetailAnimated();
         }, true);
 
         /* 搜索 */
         var commitSearch = util.debounce(function (value) {
+            flushDetailEdits();
             store.setSearch(value);
         }, 200);
         if (els.search) {
@@ -251,6 +255,7 @@
             els.search.addEventListener('keydown', function (event) {
                 if (event.key === 'Escape') {
                     commitSearch.cancel();
+                    flushDetailEdits();
                     els.search.value = '';
                     store.setSearch('');
                     syncSearchClear();
@@ -265,6 +270,7 @@
         if (els.searchClear) {
             els.searchClear.addEventListener('click', function () {
                 if (!els.search) return;
+                flushDetailEdits();
                 els.search.value = '';
                 store.setSearch('');
                 syncSearchClear();
@@ -1238,9 +1244,6 @@
         var meta = node('div', 'detail-meta');
         attr(meta, 'data-detail-meta', '');
         metaSection.appendChild(meta);
-        var metaId = node('div', 'detail-meta');
-        metaId.textContent = 'ID：' + task.id;
-        metaSection.appendChild(metaId);
         form.appendChild(metaSection);
 
         /* 底部操作 */
@@ -2342,6 +2345,7 @@
         var listId = els.newList ? els.newList.value : null;
         var priority = els.newPriority ? els.newPriority.value : 'normal';
         var notes = els.newNotes ? String(els.newNotes.value || '').trim() : '';
+        if (composer && composer.flushTags) composer.flushTags();
         var tags = composer ? composer.getTags().slice(0, 20) : [];
         var recurrence = composer && composer.getRecurrence() ? {
             freq: composer.getRecurrence(),
