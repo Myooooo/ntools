@@ -127,18 +127,39 @@
         stream.added = false;
         stream.draft = null;
         stream.usage = null;
+        stream.continueMode = false;
         stream.startedAt = Date.now();
         stream.firstTokenAt = 0;
         stream.thinkStart = 0;
         stream.sessionId = (conversation().getState && conversation().getState().sessionId) || null;
         stream.branchParentId = Object.prototype.hasOwnProperty.call(opts, 'parentId') ? opts.parentId : undefined;
+        stream.lastOptions = opts;
         stream.controller = new AbortController();
         stream.flush = util.throttle(renderDraft, 60);
+
+        if (opts.continueTarget) {
+            var target = opts.continueTarget;
+            stream.continueMode = true;
+            stream.added = true;
+            stream.draft = {
+                id: target.id,
+                role: 'assistant',
+                content: typeof target.content === 'string' ? target.content : '',
+                reasoning: typeof target.reasoning === 'string' ? target.reasoning : '',
+                reasoningTime: target.reasoningTime,
+                createdAt: target.createdAt || Date.now(),
+                streaming: true
+            };
+            messages().update(target.id, { streaming: true, truncated: false });
+        }
 
         var source = Array.isArray(opts.history) ? opts.history : conversation().messages;
         var history = source.map(function (message) {
             return { role: message.role, content: contentForApi(message) };
         });
+        if (stream.continueMode) {
+            history.push({ role: 'user', content: '请从上次中断处直接继续输出，不要重复前文。' });
+        }
         /* 图片先自检：不合法 URL 会在 api 层被静默剔除，
          * 用户在界面上完全看不出来"图没发出去"，所以这里先提示。 */
         if (NC.api && typeof NC.api.isAllowedImageUrl === 'function') {
@@ -255,8 +276,21 @@
         finalizeStream(result, !!(result && result.aborted));
     }
 
+    function retryLastRequest() {
+        if (stream.active) return;
+        var config = settings().getConfig();
+        if (!config || !config.apiUrl || !config.modelId) {
+            ui.toast('请先在「设置 → 模型端点」中配置地址与模型', { type: 'warn', duration: 4500 });
+            openSettings();
+            return;
+        }
+        var opts = stream.lastOptions || {};
+        runStream(config, opts);
+    }
+
     function finalizeStream(result, aborted) {
         var draft = stream.draft;
+        var wasContinue = !!stream.continueMode;
         var content = draft ? draft.content : '';
         var reasoning = draft ? (draft.reasoning || '') : '';
         var endedAt = Date.now();
@@ -267,6 +301,7 @@
         messages().setStreaming(false);
         composer().setBusy(false);
         stream.active = false;
+        stream.continueMode = false;
         stream.controller = null;
         stream.sessionId = null;
 
@@ -277,11 +312,11 @@
         }
 
         if (!draft || (!content.trim() && !reasoning.trim())) {
-            if (stream.added && draft) messages().remove(draft.id);
+            if (stream.added && draft && !wasContinue) messages().remove(draft.id);
             stream.draft = null;
             stream.added = false;
             if (aborted) ui.toast('已停止生成', { type: 'info' });
-            else messages().addError('请求失败：未收到有效内容');
+            else messages().addError('请求失败：未收到有效内容', { onRetry: retryLastRequest });
             composer().focus();
             return;
         }
@@ -301,6 +336,7 @@
         if (reasoningTime == null && reasoning && stream.thinkStart) {
             reasoningTime = (endedAt - stream.thinkStart) / 1000;
         }
+        var truncated = !aborted && !!(result && result.finishReason === 'length');
         var finalMessage = {
             id: draft.id,
             role: 'assistant',
@@ -312,19 +348,29 @@
             finalMessage.reasoning = reasoning;
             finalMessage.reasoningTime = reasoningTime;
         }
-        var appendPayload = finalMessage;
-        if (stream.branchParentId !== undefined) appendPayload.parentId = stream.branchParentId;
-        conversation().append(appendPayload);
+        if (wasContinue) {
+            conversation().update(draft.id, {
+                content: content,
+                reasoning: finalMessage.reasoning || '',
+                reasoningTime: reasoningTime == null ? null : reasoningTime,
+                stats: stats
+            });
+        } else {
+            var appendPayload = finalMessage;
+            if (stream.branchParentId !== undefined) appendPayload.parentId = stream.branchParentId;
+            conversation().append(appendPayload);
+        }
         messages().update(draft.id, {
             content: content,
             reasoning: finalMessage.reasoning || null,
             reasoningStreaming: false,
             reasoningTime: reasoningTime == null ? null : reasoningTime,
             stats: stats,
+            truncated: truncated,
             streaming: false
         });
         conversation().saveNow();
-        if (stream.branchParentId !== undefined) {
+        if (!wasContinue && stream.branchParentId !== undefined) {
             // 分支回复完成后重新渲染，显示版本切换器与新分支路径
             renderConversation('');
         }
@@ -332,13 +378,14 @@
         stream.added = false;
         composer().focus();
         if (aborted) ui.toast('已停止生成，已保留当前内容', { type: 'info' });
-        else if (result && result.finishReason === 'length') {
-            ui.toast('输出达到模型长度上限，内容可能被截断', { type: 'warn', duration: 4600 });
+        else if (truncated) {
+            ui.toast('输出达到长度上限，可点击消息下方「继续生成」', { type: 'warn', duration: 4600 });
         }
     }
 
     function onError(error) {
         var draft = stream.draft;
+        var wasContinue = !!stream.continueMode;
         var partial = draft && draft.content;
         var originSessionId = stream.sessionId;
         var activeSessionId = (conversation().getState && conversation().getState().sessionId) || null;
@@ -346,6 +393,7 @@
         messages().setStreaming(false);
         composer().setBusy(false);
         stream.active = false;
+        stream.continueMode = false;
         stream.controller = null;
         stream.sessionId = null;
         if (originSessionId && activeSessionId && originSessionId !== activeSessionId) {
@@ -359,7 +407,8 @@
                 keep.reasoning = draft.reasoning;
                 keep.reasoningTime = draft.reasoningTime;
             }
-            conversation().append(keep);
+            if (wasContinue) conversation().update(draft.id, keep);
+            else conversation().append(keep);
             messages().update(draft.id, {
                 streaming: false,
                 reasoningStreaming: false,
@@ -367,13 +416,13 @@
                 reasoningTime: keep.reasoningTime != null ? keep.reasoningTime : null
             });
             conversation().saveNow();
-        } else if (stream.added && draft) {
+        } else if (stream.added && draft && !wasContinue) {
             messages().remove(draft.id);
         }
         stream.draft = null;
         stream.added = false;
         var message = (error && error.message) || '未知错误';
-        messages().addError('请求失败：' + message);
+        messages().addError('请求失败：' + message, { onRetry: retryLastRequest });
         composer().focus();
     }
 
@@ -463,6 +512,55 @@
         });
     }
 
+    function continueMessage(id) {
+        if (stream.active) return;
+        var list = conversation().messages;
+        var index = indexOfMessage(id);
+        if (index === -1) return;
+        var target = list[index];
+        if (target.role !== 'assistant') return;
+        var config = settings().getConfig();
+        if (!config || !config.apiUrl || !config.modelId) {
+            ui.toast('请先在「设置 → 模型端点」中配置地址与模型', { type: 'warn', duration: 4500 });
+            openSettings();
+            return;
+        }
+        var context = chatStore().getPathTo ? chatStore().getPathTo(target.id) : list.slice(0, index + 1);
+        messages().clearErrors();
+        runStream(config, { history: context, continueTarget: target });
+    }
+
+    function commitUserEdit(message, original, value) {
+        if (value == null || value === original) return;
+        if (!value.trim()) {
+            ui.toast('消息内容不能为空', { type: 'warn' });
+            return;
+        }
+        // 编辑用户消息 = 在原父节点下新建一个用户分支，旧分支保留
+        var parts = (Array.isArray(message.content) ? message.content : []).map(function (part) {
+            return part.type === 'text' ? { type: 'text', text: value } : part;
+        });
+        if (!parts.some(function (part) { return part.type === 'text'; })) {
+            parts.unshift({ type: 'text', text: value });
+        }
+        var branch = conversation().append({
+            role: 'user',
+            content: parts,
+            attachments: message.attachments || [],
+            parentId: message.parentId || null
+        });
+        if (!branch) {
+            ui.toast('无法创建消息分支', { type: 'error' });
+            return;
+        }
+        var context = chatStore().getPathTo(branch.id);
+        var history = context.map(function (item) {
+            return { role: item.role, content: contentForApi(item) };
+        });
+        renderConversation('');
+        runStream(settings().getConfig(), { parentId: branch.id, history: history });
+    }
+
     function editMessage(id) {
         if (stream.active) return;
         var list = conversation().messages;
@@ -471,36 +569,16 @@
         var message = list[index];
         var isUser = message.role === 'user';
         var original = isUser ? textOfUserMessage(message) : message.content;
+        if (isUser && messages().startInlineEdit) {
+            var started = messages().startInlineEdit(id, original, function (value) {
+                commitUserEdit(message, original, value);
+            });
+            if (started) return;
+        }
         promptText('编辑消息', original, isUser ? 8 : 12).then(function (value) {
             if (value == null || value === original) return;
-            if (isUser && !value.trim()) {
-                ui.toast('消息内容不能为空', { type: 'warn' });
-                return;
-            }
             if (isUser) {
-                // 编辑用户消息 = 在原父节点下新建一个用户分支，旧分支保留
-                var parts = (Array.isArray(message.content) ? message.content : []).map(function (part) {
-                    return part.type === 'text' ? { type: 'text', text: value } : part;
-                });
-                if (!parts.some(function (part) { return part.type === 'text'; })) {
-                    parts.unshift({ type: 'text', text: value });
-                }
-                var branch = conversation().append({
-                    role: 'user',
-                    content: parts,
-                    attachments: message.attachments || [],
-                    parentId: message.parentId || null
-                });
-                if (!branch) {
-                    ui.toast('无法创建消息分支', { type: 'error' });
-                    return;
-                }
-                var context = chatStore().getPathTo(branch.id);
-                var history = context.map(function (item) {
-                    return { role: item.role, content: contentForApi(item) };
-                });
-                renderConversation('');
-                runStream(settings().getConfig(), { parentId: branch.id, history: history });
+                commitUserEdit(message, original, value);
             } else {
                 // 编辑助手内容 = 同一父节点下新建助手分支，不重新请求
                 conversation().append({
@@ -752,6 +830,7 @@
         isStreaming: isStreaming,
         renderConversation: renderConversation,
         regenerate: regenerate,
+        continueMessage: continueMessage,
         editMessage: editMessage,
         deleteMessage: deleteMessage,
         exportMarkdown: exportMarkdown,

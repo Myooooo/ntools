@@ -323,6 +323,16 @@
         if (statsWrap) footer.appendChild(statsWrap);
         var versionWrap = buildVersionControls(message);
         if (versionWrap) footer.appendChild(versionWrap);
+        if (message.role === 'assistant' && message.truncated && !message.streaming) {
+            var contBtn = util.e('button', {
+                type: 'button',
+                class: 'chat-msg__continue',
+                title: '输出已达上限，点击继续生成',
+                'aria-label': '继续生成',
+                dataset: { action: 'continue', mutating: 'true' }
+            }, [icons.el('arrow-right', 13), util.e('span', { text: '继续生成' })]);
+            footer.appendChild(contBtn);
+        }
         footer.appendChild(createIconButton('copy', 'copy', '复制', false));
         footer.appendChild(createIconButton('refresh', 'regenerate', '重新生成', true));
         footer.appendChild(createIconButton('edit', 'edit', '编辑', true));
@@ -351,8 +361,7 @@
 
     /**
      * 思考过程展开/收起：details 原生切换太快且无法过渡关闭，
-     * 这里接管 click，用 max-height/opacity 做 180ms 的双向过渡（tokens 驱动）。
-     * 流式追加（程序化 details.open=true）不播动画，保持即时。
+     * 这里接管 click，用 max-height/opacity 做双向过渡（transitionend + 兜底清理）。
      */
     function setReasoningOpen(details, open) {
         var body = details.querySelector('.chat-reasoning__body');
@@ -366,30 +375,13 @@
             return;
         }
         details.__ncAnimBusy = true;
-        if (open) {
-            var target = Math.max(1, Math.min(body.scrollHeight || 0, 240));
-            details.open = true;
-            body.style.overflow = 'hidden';
-            body.style.maxHeight = '0px';
-            body.style.opacity = '0';
-            body.style.transform = 'translateY(-2px)';
-            void body.offsetHeight; // force reflow so the transition starts from 0
-            body.style.transition = 'max-height var(--nc-dur) var(--nc-ease-out), opacity var(--nc-dur-fast) var(--nc-ease-out), transform var(--nc-dur-fast) var(--nc-ease-out)';
-            body.style.maxHeight = target + 'px';
-            body.style.opacity = '1';
-            body.style.transform = 'none';
-        } else {
-            var height = body.scrollHeight || 0;
-            body.style.overflow = 'hidden';
-            body.style.maxHeight = height + 'px';
-            body.style.opacity = '1';
-            void body.offsetHeight;
-            body.style.transition = 'max-height var(--nc-dur) var(--nc-ease-out), opacity var(--nc-dur-fast) var(--nc-ease-out), transform var(--nc-dur-fast) var(--nc-ease-out)';
-            body.style.maxHeight = '0px';
-            body.style.opacity = '0';
-            body.style.transform = 'translateY(-2px)';
-        }
-        setTimeout(function () {
+        var finished = false;
+        var fallbackTimer = null;
+        var cleanup = function () {
+            if (finished) return;
+            finished = true;
+            if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+            body.removeEventListener('transitionend', onEnd);
             details.__ncAnimBusy = false;
             if (!open) details.open = false;
             body.style.transition = '';
@@ -397,7 +389,36 @@
             body.style.overflow = '';
             body.style.opacity = '';
             body.style.transform = '';
-        }, open ? 200 : 190);
+        };
+        var onEnd = function (event) {
+            if (event && event.target === body && event.propertyName === 'max-height') cleanup();
+        };
+        if (open) {
+            details.open = true;
+            var target = Math.max(1, Math.min(body.scrollHeight || 0, 260));
+            body.style.overflow = 'hidden';
+            body.style.maxHeight = '0px';
+            body.style.opacity = '0';
+            body.style.transform = 'translateY(-2px)';
+            void body.offsetHeight;
+            body.addEventListener('transitionend', onEnd);
+            body.style.transition = 'max-height var(--nc-dur) var(--nc-ease-out), opacity var(--nc-dur-fast) var(--nc-ease-out), transform var(--nc-dur-fast) var(--nc-ease-out)';
+            body.style.maxHeight = target + 'px';
+            body.style.opacity = '1';
+            body.style.transform = 'none';
+        } else {
+            var height = Math.min(body.scrollHeight || 0, 260);
+            body.style.overflow = 'hidden';
+            body.style.maxHeight = height + 'px';
+            body.style.opacity = '1';
+            void body.offsetHeight;
+            body.addEventListener('transitionend', onEnd);
+            body.style.transition = 'max-height var(--nc-dur) var(--nc-ease-out), opacity var(--nc-dur-fast) var(--nc-ease-out), transform var(--nc-dur-fast) var(--nc-ease-out)';
+            body.style.maxHeight = '0px';
+            body.style.opacity = '0';
+            body.style.transform = 'translateY(-2px)';
+        }
+        fallbackTimer = setTimeout(cleanup, 260);
     }
 
     function bindReasoningToggle(details) {
@@ -571,15 +592,6 @@
             dataset: { id: message.id },
             'aria-label': role === 'user' ? '你的消息' : '助手消息'
         });
-        // 访谈记录式角色刻度：只在助手消息左侧保留「助手」刻度；
-        // 用户消息靠右侧蓝块表达角色，不再在最左 gutter 放「你」（避免标签与内容脱节）。
-        if (role === 'assistant') {
-            article.appendChild(util.e('span', {
-                class: 'chat-msg__role',
-                'aria-hidden': 'true',
-                text: '助手'
-            }));
-        }
         var bubble = util.e('div', { class: 'chat-msg__bubble' });
         article.appendChild(bubble);
         var content = util.e('div', { class: 'chat-msg__content' });
@@ -795,9 +807,81 @@
         var callbackMap = {
             regenerate: options.onRegenerate,
             edit: options.onEdit,
-            delete: options.onDelete
+            delete: options.onDelete,
+            continue: options.onContinue
         };
         if (typeof callbackMap[action] === 'function') callbackMap[action](id, message);
+    }
+
+    /* ------------------------------------------------------------------ *
+     * 行内编辑（用户消息）
+     * ------------------------------------------------------------------ */
+    function startInlineEdit(id, initialText, onCommit) {
+        var article = messageEl(id);
+        if (!article) return false;
+        var bubble = article.querySelector('.chat-msg__bubble');
+        var content = contentEl(article);
+        var footer = article.querySelector('.chat-msg__actions');
+        if (!bubble || !content) return false;
+        if (article.classList.contains('is-editing')) return true;
+
+        article.classList.add('is-editing');
+        content.hidden = true;
+        if (footer) footer.hidden = true;
+
+        var form = util.e('div', { class: 'chat-inline-edit' });
+        var textarea = util.e('textarea', {
+            class: 'chat-inline-edit__input',
+            rows: 2,
+            spellcheck: 'false',
+            'aria-label': '编辑消息内容'
+        });
+        textarea.value = initialText == null ? '' : String(initialText);
+
+        var grow = function () {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(Math.max(textarea.scrollHeight || 48, 48), 260) + 'px';
+        };
+        textarea.addEventListener('input', grow);
+
+        var finish = function (commit) {
+            if (form.parentNode) form.parentNode.removeChild(form);
+            content.hidden = false;
+            if (footer) footer.hidden = false;
+            article.classList.remove('is-editing');
+            if (commit && typeof onCommit === 'function') onCommit(textarea.value);
+        };
+
+        textarea.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                finish(false);
+            } else if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+                event.preventDefault();
+                finish(true);
+            }
+        });
+
+        var cancelBtn = util.e('button', { type: 'button', class: 'nc-btn nc-btn--sm nc-btn--ghost', text: '取消' });
+        cancelBtn.addEventListener('click', function () { finish(false); });
+        var saveBtn = util.e('button', { type: 'button', class: 'nc-btn nc-btn--sm nc-btn--primary', text: '保存并发送' });
+        saveBtn.addEventListener('click', function () { finish(true); });
+
+        var foot = util.e('div', { class: 'chat-inline-edit__foot' }, [
+            util.e('span', { class: 'chat-inline-edit__hint', text: 'Ctrl+Enter 发送 · Esc 取消' }),
+            cancelBtn,
+            saveBtn
+        ]);
+        form.appendChild(textarea);
+        form.appendChild(foot);
+        bubble.insertBefore(form, content);
+        grow();
+        try {
+            textarea.focus();
+            textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+        } catch (err) { /* ignore */ }
+        return true;
     }
 
     /* ------------------------------------------------------------------ *
@@ -824,7 +908,7 @@
         var body = util.e('div', { class: 'chat-welcome__body' });
         body.appendChild(util.e('p', {
             class: 'chat-welcome__hint',
-            text: '对话与系统提示词按端点隔离，记录只保存在本机。'
+            text: '会话统一保存在本机，切换模型仅影响后续回复。'
         }));
 
         var suggestions = util.e('div', {
@@ -901,14 +985,26 @@
         }
     }
 
-    function addError(text) {
-        if (!container) return;
+    function addError(text, retryOpts) {
+        if (!container || !listEl) return;
         var article = util.e('div', { class: 'chat-msg chat-msg--error message', role: 'alert' });
         var bubble = util.e('div', { class: 'chat-msg__bubble' });
         var content = util.e('div', { class: 'chat-msg__content', text: String(text == null ? '' : text) });
         bubble.appendChild(content);
+        if (retryOpts && typeof retryOpts.onRetry === 'function') {
+            var retryBtn = util.e('button', {
+                type: 'button',
+                class: 'chat-error__retry',
+                text: retryOpts.label || '重试'
+            });
+            retryBtn.addEventListener('click', function () {
+                clearErrors();
+                retryOpts.onRetry();
+            });
+            bubble.appendChild(retryBtn);
+        }
         article.appendChild(bubble);
-        container.appendChild(article);
+        listEl.appendChild(article);
         errorEls.push(article);
         syncEmpty();
         scrollToBottom(false);
@@ -983,7 +1079,7 @@
                 renderAssistantContent(content, message);
             }
         }
-        if (patch && patch.stats !== undefined) {
+        if (patch && (patch.stats !== undefined || patch.truncated !== undefined)) {
             var footer = article.querySelector('.chat-msg__actions');
             if (footer) {
                 var newFooter = buildFooter(message);
@@ -996,8 +1092,12 @@
                 var details = ensureReasoning(article);
                 var body = details.querySelector('.chat-reasoning__body');
                 if (patch.reasoning !== undefined || patch.reasoningStreaming !== undefined) {
+                    var nearBodyBottom = body ? (body.scrollHeight - body.scrollTop - body.clientHeight < 60) : true;
                     if (message.reasoningStreaming === true) renderMarkdownStreaming(body, message.reasoning);
                     else renderMarkdownInto(body, message.reasoning);
+                    if (message.reasoningStreaming === true && body && nearBodyBottom) {
+                        body.scrollTop = body.scrollHeight;
+                    }
                 }
                 applyReasoningSummary(details, message);
                 if (message.reasoningStreaming) details.open = true;
@@ -1108,7 +1208,7 @@
         container.appendChild(listEl);
         setupFollowWatcher();
 
-        util.delegate(container, 'click', '.chat-msg__action', function (event, button) {
+        util.delegate(container, 'click', '.chat-msg__action, .chat-msg__continue', function (event, button) {
             var article = button.closest('.chat-msg');
             var id = article && article.getAttribute('data-id');
             var action = button.getAttribute('data-action');
@@ -1175,6 +1275,7 @@
         renderMarkdown: renderMarkdown,
         renderInto: renderMarkdownInto,
         renderStreaming: renderMarkdownStreaming,
+        startInlineEdit: startInlineEdit,
         openLightbox: openLightbox,
         closeLightbox: closeLightbox,
         getCopyText: getCopyText

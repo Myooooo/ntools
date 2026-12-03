@@ -199,6 +199,7 @@
         messages.init(document.getElementById('chat-container'), {
             onCopy: function (text) { return util.copyText(text); },
             onRegenerate: controller.regenerate,
+            onContinue: controller.continueMessage,
             onEdit: controller.editMessage,
             onDelete: controller.deleteMessage,
             onFollowChange: function (nearBottom) { controller.setJumpVisible(nearBottom); },
