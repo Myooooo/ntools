@@ -831,9 +831,9 @@ html[data-lite="true"] .notes-head {
 .notes-editor {
     flex: 1;
     width: 100%;
-    max-width: calc(var(--nc-reading-width, 896px) + 64px);
-    margin: 0 auto;
-    padding: 20px 32px 48px;
+    max-width: none;
+    margin: 0;
+    padding: 20px max(32px, calc((100% - var(--nc-reading-width, 896px)) / 2)) 48px;
     box-sizing: border-box;
     border: 0;
     background: transparent;
@@ -854,9 +854,9 @@ html[data-lite="true"] .notes-head {
     flex: 1;
     min-height: 0;
     width: 100%;
-    max-width: calc(var(--nc-reading-width, 896px) + 64px);
-    margin: 0 auto;
-    padding: 20px 32px 48px;
+    max-width: none;
+    margin: 0;
+    padding: 20px max(32px, calc((100% - var(--nc-reading-width, 896px)) / 2)) 48px;
     box-sizing: border-box;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -1284,8 +1284,8 @@ html[data-lite="true"] .notes-ac {
 
     .notes-editor,
     .notes-preview {
-        padding-left: 16px;
-        padding-right: 16px;
+        padding-left: max(16px, calc((100% - var(--nc-reading-width, 896px)) / 2));
+        padding-right: max(16px, calc((100% - var(--nc-reading-width, 896px)) / 2));
     }
 }
 
