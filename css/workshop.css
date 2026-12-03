@@ -29,10 +29,6 @@
     overflow: hidden;
     border-right: 1px solid var(--nc-border);
     background: var(--nc-surface);
-    transition:
-        width var(--nc-dur-panel) var(--nc-ease-drawer),
-        flex-basis var(--nc-dur-panel) var(--nc-ease-drawer),
-        border-color var(--nc-dur) var(--nc-ease);
 }
 
 .ws-shell.is-side-collapsed .ws-side {
@@ -67,26 +63,50 @@
 .ws-side__search {
     position: relative;
     flex: 0 0 auto;
-    padding: 0 10px 8px;
+    padding: 8px 10px;
 }
 
 .ws-side__search-icon {
     position: absolute;
     left: 20px;
     top: 50%;
-    transform: translateY(-60%);
+    transform: translateY(-50%);
+    display: inline-flex;
     color: var(--nc-text-3);
     pointer-events: none;
 }
 
+.ws-filter,
 #ws-filter {
-    padding-right: 30px;
+    width: 100%;
+    height: 32px;
+    padding: 0 30px;
+    border: 1px solid var(--nc-border);
+    border-radius: var(--nc-radius-sm);
+    background: var(--nc-input-bg);
+    color: var(--nc-text);
+    font-size: var(--nc-fs-sm);
+    outline: none;
+}
+
+.ws-filter:focus,
+#ws-filter:focus {
+    border-color: var(--nc-accent-ring);
+    box-shadow: 0 0 0 3px var(--nc-accent-soft);
+}
+
+.ws-filter::-webkit-search-cancel-button,
+#ws-filter::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
 }
 
 .ws-search__clear {
     position: absolute;
-    top: 6px;
+    top: 50%;
     right: 16px;
+    transform: translateY(-50%);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -549,11 +569,6 @@ html[data-lite="true"] .ws-scrim {
     overflow: hidden;
     border-left: 1px solid var(--nc-border);
     background: var(--nc-surface-2);
-    transition:
-        flex-basis var(--nc-dur-panel) var(--nc-ease-drawer),
-        width var(--nc-dur-panel) var(--nc-ease-drawer),
-        opacity var(--nc-dur) var(--nc-ease),
-        border-left-color var(--nc-dur) var(--nc-ease);
 }
 
 /* 收起态：宽度归零 + 轻微右移，避免 display:none 的硬切 */
@@ -761,11 +776,11 @@ html[data-lite="true"] .ws-loading {
 
 @media (max-width: 768px) {
     .ws-head,
-    .ws-side__head {
+    .ws-side__head,
+    .ws-chat__head {
         height: var(--nc-topbar-h-mobile);
     }
 
-    /* 移动端舞台通底铺满：内置工具 iframe 内部自带底部留白，内容从悬浮毛玻璃 Tab Bar 下方流畅穿过 */
     .ws-stage {
         padding-bottom: 0;
     }
@@ -778,7 +793,6 @@ html[data-lite="true"] .ws-loading {
         padding-bottom: calc(var(--nc-mobile-tabbar-inset) + 12px);
     }
 
-    /* 移动端侧栏与 AI 生成抽屉打开时盖在底栏之上，避免输入区被遮挡 */
     .ws-side,
     .ws-chat {
         z-index: calc(var(--nc-z-sticky) + 6);
@@ -789,7 +803,7 @@ html[data-lite="true"] .ws-loading {
     }
 
     .ws-chat__compose {
-        padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(12px + var(--nc-mobile-tabbar-inset));
     }
 }
 
@@ -878,24 +892,6 @@ html[data-lite="true"] .ws-loading {
     height: 28px;
 }
 
-@media (max-width: 900px) {
-    .ws-main {
-        padding-bottom: var(--nc-mobile-tabbar-inset);
-    }
-
-    .ws-list {
-        padding-bottom: var(--nc-mobile-tabbar-inset);
-    }
-
-    .ws-chat__compose {
-        padding-bottom: calc(12px + var(--nc-mobile-tabbar-inset));
-    }
-}
-
-@media (max-width: 768px) {
-    .ws-chat__head { height: var(--nc-topbar-h-mobile); }
-}
-
 /* ---------- 生成页运行错误 ---------- */
 .ws-errors-btn {
     position: absolute;
@@ -907,18 +903,14 @@ html[data-lite="true"] .ws-loading {
     gap: 6px;
     height: 30px;
     padding: 0 10px;
-    border: 1px solid var(--nc-danger-soft, rgba(255, 122, 114, .3));
+    border: 1px solid var(--nc-danger-ring);
     border-radius: 99px;
-    background: var(--nc-danger-soft, rgba(255, 122, 114, .14));
-    color: var(--nc-danger, #ff7a72);
+    background: var(--nc-danger-soft);
+    color: var(--nc-danger);
     font: inherit;
     font-size: var(--nc-fs-xs);
     cursor: pointer;
     transition: background-color var(--nc-dur-fast) var(--nc-ease), border-color var(--nc-dur-fast) var(--nc-ease);
-}
-
-.ws-errors-btn:hover {
-    border-color: var(--nc-danger, #ff7a72);
 }
 
 .ws-errors-btn__count {
@@ -967,7 +959,7 @@ html[data-lite="true"] .ws-loading {
     gap: 2px;
     padding: 7px 9px;
     border-radius: var(--nc-radius-sm);
-    background: var(--nc-danger-soft, rgba(255, 122, 114, .12));
+    background: var(--nc-danger-soft);
     color: var(--nc-text);
     font-size: var(--nc-fs-xs);
     line-height: 1.5;
@@ -995,8 +987,14 @@ html[data-lite="true"] .ws-loading {
     border-radius: var(--nc-radius-xs);
 }
 
-.ws-error-fix:hover {
-    background: var(--nc-accent-soft);
+@media (hover: hover) and (pointer: fine) {
+    .ws-errors-btn:hover {
+        border-color: var(--nc-danger);
+    }
+
+    .ws-error-fix:hover {
+        background: var(--nc-accent-soft);
+    }
 }
 
 .ws-source-pre {
@@ -1006,7 +1004,7 @@ html[data-lite="true"] .ws-loading {
     overflow: auto;
     border-radius: var(--nc-radius-md);
     border: 1px solid var(--nc-border-faint);
-    background: var(--nc-bg-2, var(--nc-surface-2));
+    background: var(--nc-surface-2);
     color: var(--nc-text);
     font-family: var(--nc-font-mono);
     font-size: 12px;
@@ -1015,7 +1013,7 @@ html[data-lite="true"] .ws-loading {
     tab-size: 2;
 }
 
-/* ---------- 内置工具加载骨架 ---------- */
+/* ---------- 内置工具加载骨架（无脉冲动画） ---------- */
 .ws-skeleton {
     position: absolute;
     z-index: 4;
@@ -1037,17 +1035,11 @@ html[data-lite="true"] .ws-loading {
     width: 62%;
     border-radius: 7px;
     background: var(--nc-surface-3);
-    opacity: 0.75;
-    animation: ws-skeleton-pulse 1.3s ease-in-out infinite;
+    opacity: 0.65;
 }
 
 .ws-skeleton__bar--lg { height: 26px; width: 38%; }
-.ws-skeleton__bar--sm { width: 44%; animation-delay: 0.18s; }
-
-@keyframes ws-skeleton-pulse {
-    0%, 100% { opacity: 0.45; }
-    50% { opacity: 0.92; }
-}
+.ws-skeleton__bar--sm { width: 44%; }
 
 html[data-lite="true"] .ws-side,
 html[data-lite="true"] .ws-scrim,

@@ -216,7 +216,7 @@ html:not([data-lite="true"]) .tl-head {
 }
 
 .tl-legend__item.is-pinned { color: var(--nc-warning); }
-.tl-legend__item.is-recurring { color: var(--nc-accent-2); }
+.tl-legend__item.is-recurring { color: var(--nc-time); }
 .tl-legend__item.is-overdue { color: var(--nc-danger); }
 .tl-legend__item.is-down { color: var(--nc-text-3); }
 .tl-legend__item--range { color: var(--nc-text-3); }
@@ -493,8 +493,7 @@ html:not([data-lite="true"]) .tl-axis {
     cursor: pointer;
     pointer-events: auto;
     transition: background-color var(--nc-dur-fast) var(--nc-ease),
-        border-color var(--nc-dur-fast) var(--nc-ease),
-        box-shadow var(--nc-dur-fast) var(--nc-ease);
+        border-color var(--nc-dur-fast) var(--nc-ease);
 }
 
 /* 整块按优先级染色（浅色底）；左侧竖条留给「所属清单」的颜色 */
@@ -663,7 +662,7 @@ html:not([data-lite="true"]) .tl-axis {
 }
 
 .tl-task__flag.is-pin { color: var(--nc-warning); }
-.tl-task__flag.is-repeat { color: var(--nc-accent-2); }
+.tl-task__flag.is-repeat { color: var(--nc-time); }
 .tl-task__flag.is-overdue { color: var(--nc-danger); }
 
 .tl-task.is-pinned {
