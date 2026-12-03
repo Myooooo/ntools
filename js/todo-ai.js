@@ -529,67 +529,44 @@
         textarea.setAttribute('aria-label', '待识别的长文本');
         if (prefill) textarea.value = String(prefill).slice(0, MAX_TEXT);
         textareaWrap.appendChild(textarea);
-
-        var scanBar = document.createElement('div');
-        scanBar.className = 'todo-ai-scanbar';
-        scanBar.setAttribute('aria-hidden', 'true');
-        textareaWrap.appendChild(scanBar);
         wrap.appendChild(textareaWrap);
 
         var waiting = document.createElement('div');
-        waiting.className = 'todo-ai-waiting';
+        waiting.className = 'todo-ai-status';
         waiting.hidden = true;
         waiting.setAttribute('role', 'status');
         waiting.setAttribute('aria-live', 'polite');
 
         var waitMain = document.createElement('div');
-        waitMain.className = 'todo-ai-waiting__main';
+        waitMain.className = 'todo-ai-status__row';
 
-        var waitIcon = document.createElement('div');
-        waitIcon.className = 'todo-ai-waiting__icon';
-        waitIcon.setAttribute('aria-hidden', 'true');
         var waitSpinner = document.createElement('span');
-        waitSpinner.className = 'nc-spinner todo-ai-waiting__spinner';
-        waitIcon.appendChild(waitSpinner);
-        waitMain.appendChild(waitIcon);
+        waitSpinner.className = 'nc-spinner todo-ai-status__spinner';
+        waitSpinner.setAttribute('aria-hidden', 'true');
+        waitMain.appendChild(waitSpinner);
 
-        var waitBody = document.createElement('div');
-        waitBody.className = 'todo-ai-waiting__body';
+        var waitDesc = document.createElement('span');
+        waitDesc.className = 'todo-ai-status__text';
+        waitDesc.textContent = '正在识别内容…';
+        waitMain.appendChild(waitDesc);
 
-        var waitTop = document.createElement('div');
-        waitTop.className = 'todo-ai-waiting__top';
-        var waitTitle = document.createElement('span');
-        waitTitle.className = 'todo-ai-waiting__title';
-        waitTitle.textContent = '正在识别内容…';
-        waitTop.appendChild(waitTitle);
-        var waitPill = document.createElement('span');
-        waitPill.className = 'todo-ai-waiting__pill';
-        waitPill.textContent = '处理中';
-        waitTop.appendChild(waitPill);
         var waitTimer = document.createElement('span');
-        waitTimer.className = 'todo-ai-waiting__timer';
-        waitTimer.textContent = '已等待 0s';
-        waitTop.appendChild(waitTimer);
-        waitBody.appendChild(waitTop);
-
-        var waitDesc = document.createElement('div');
-        waitDesc.className = 'todo-ai-waiting__desc';
-        waitDesc.textContent = '正在解析任务标题、时间与优先级…';
-        waitBody.appendChild(waitDesc);
-        waitMain.appendChild(waitBody);
+        waitTimer.className = 'todo-ai-status__meta';
+        waitTimer.textContent = '0s';
+        waitMain.appendChild(waitTimer);
 
         var stopButton = document.createElement('button');
         stopButton.type = 'button';
-        stopButton.className = 'nc-btn nc-btn--outline nc-btn--sm todo-ai-waiting__stop';
+        stopButton.className = 'nc-btn nc-btn--outline nc-btn--sm todo-ai-status__stop';
         stopButton.textContent = '停止';
         waitMain.appendChild(stopButton);
         waiting.appendChild(waitMain);
 
         var waitTrack = document.createElement('div');
-        waitTrack.className = 'todo-ai-waiting__track';
+        waitTrack.className = 'todo-ai-status__track';
         waitTrack.setAttribute('aria-hidden', 'true');
         var waitBar = document.createElement('span');
-        waitBar.className = 'todo-ai-waiting__bar';
+        waitBar.className = 'todo-ai-status__bar';
         waitTrack.appendChild(waitBar);
         waiting.appendChild(waitTrack);
 
@@ -674,7 +651,6 @@
         refs.loading = !!loading;
         if (refs.textarea) refs.textarea.disabled = !!loading;
         if (refs.profileSelect) refs.profileSelect.disabled = !!loading;
-        if (refs.textareaWrap) refs.textareaWrap.classList.toggle('is-scanning', !!loading);
         if (refs.waiting) refs.waiting.hidden = !loading;
 
         stopWaitingTimer(refs);
@@ -682,10 +658,10 @@
             refs.userAborted = false;
             var info = describeTarget(resolveTarget(refs.selectedProfileId));
             var baseDesc = info.configured
-                ? (info.name + ' 正在提取标题、时间、优先级、标签与重复周期')
-                : '正在提取标题、截止时间、优先级、标签与重复周期…';
+                ? ('正在识别 · ' + info.name)
+                : '正在识别内容…';
             if (refs.waitDesc) refs.waitDesc.textContent = baseDesc;
-            if (refs.waitTimer) refs.waitTimer.textContent = '已等待 0s';
+            if (refs.waitTimer) refs.waitTimer.textContent = '0s';
             if (refs.stopButton) {
                 refs.stopButton.disabled = false;
                 refs.stopButton.textContent = '停止';
@@ -697,9 +673,9 @@
                     return;
                 }
                 var sec = Math.floor((Date.now() - started) / 1000);
-                if (refs.waitTimer) refs.waitTimer.textContent = '已等待 ' + sec + 's';
+                if (refs.waitTimer) refs.waitTimer.textContent = sec + 's';
                 if (sec >= 15 && refs.waitDesc) {
-                    refs.waitDesc.textContent = '模型响应较慢，可继续等待或点击右侧「停止」取消';
+                    refs.waitDesc.textContent = '模型响应较慢，可继续等待或点击停止';
                 }
             }, 500);
         } else if (refs.stopButton) {

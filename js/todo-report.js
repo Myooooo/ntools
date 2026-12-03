@@ -849,38 +849,37 @@
         wrap.appendChild(errorBox);
 
         var waitingBox = document.createElement('div');
-        waitingBox.className = 'todo-report__waiting';
+        waitingBox.className = 'todo-ai-status';
         waitingBox.setAttribute('role', 'status');
         waitingBox.setAttribute('aria-live', 'polite');
         waitingBox.hidden = true;
         var waitHead = document.createElement('div');
-        waitHead.className = 'todo-report__waithead';
+        waitHead.className = 'todo-ai-status__row';
         var waitSpin = document.createElement('span');
-        waitSpin.className = 'nc-spinner';
+        waitSpin.className = 'nc-spinner todo-ai-status__spinner';
         waitSpin.setAttribute('aria-hidden', 'true');
         var waitText = document.createElement('span');
-        waitText.className = 'todo-report__waittext';
+        waitText.className = 'todo-ai-status__text';
         waitText.textContent = '正在生成周报…';
+        var waitMeta = document.createElement('span');
+        waitMeta.className = 'todo-ai-status__meta';
+        waitMeta.textContent = '0s';
         var stopBtn = document.createElement('button');
         stopBtn.type = 'button';
-        stopBtn.className = 'nc-btn nc-btn--sm nc-btn--danger';
-        stopBtn.textContent = '停止生成';
+        stopBtn.className = 'nc-btn nc-btn--outline nc-btn--sm todo-ai-status__stop';
+        stopBtn.textContent = '停止';
         waitHead.appendChild(waitSpin);
         waitHead.appendChild(waitText);
+        waitHead.appendChild(waitMeta);
         waitHead.appendChild(stopBtn);
         var waitTrack = document.createElement('div');
-        waitTrack.className = 'todo-report__track';
+        waitTrack.className = 'todo-ai-status__track';
         waitTrack.setAttribute('aria-hidden', 'true');
         var waitBar = document.createElement('span');
-        waitBar.className = 'todo-report__bar';
+        waitBar.className = 'todo-ai-status__bar';
         waitTrack.appendChild(waitBar);
-        var waitSkel = document.createElement('div');
-        waitSkel.className = 'todo-report__skel';
-        waitSkel.setAttribute('aria-hidden', 'true');
-        waitSkel.innerHTML = '<span></span><span></span><span></span>';
         waitingBox.appendChild(waitHead);
         waitingBox.appendChild(waitTrack);
-        waitingBox.appendChild(waitSkel);
         wrap.appendChild(waitingBox);
 
         /* ---- 第 5 栏：结果展示（可编辑 / 预览 + 复制 / 保存到笔记本 / 导出） ---- */
@@ -1069,16 +1068,18 @@
             resultEditor.readOnly = on;
             waitingBox.hidden = !on;
             if (on) {
-                waitSkel.hidden = !!(resultEditor.value && resultEditor.value.trim());
                 clearError();
                 state.startedAt = Date.now();
                 stopTimer();
+                var targetInfo = resolveTarget(state.profileId);
+                var endpointName = (targetInfo && targetInfo.profile && targetInfo.profile.name) || '';
                 var tickWait = function () {
                     var sec = Math.max(0, Math.round((Date.now() - state.startedAt) / 1000));
                     var chars = (resultEditor.value || '').length;
                     waitText.textContent = chars
-                        ? ('正在生成周报… 已用时 ' + sec + 's · 已输出 ' + chars + ' 字')
-                        : ('正在整理本周待办并调用大模型生成周报… 已等待 ' + sec + 's');
+                        ? ('正在生成周报 · 已输出 ' + chars + ' 字')
+                        : (endpointName ? ('正在生成周报 · ' + endpointName) : '正在生成周报…');
+                    waitMeta.textContent = sec + 's';
                 };
                 tickWait();
                 state.timer = global.setInterval(tickWait, 500);
@@ -1129,7 +1130,6 @@
                 onDelta: function (fullText) {
                     if (resultBox.hidden) {
                         resultBox.hidden = false;
-                        waitSkel.hidden = true;
                     }
                     resultEditor.value = fullText;
                     resultEditor.scrollTop = resultEditor.scrollHeight;
