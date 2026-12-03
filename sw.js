@@ -4,7 +4,7 @@
  */
 'use strict';
 
-var CACHE_VERSION = 'ntools-v9.9.0';
+var CACHE_VERSION = 'ntools-v10.0.0';
 var CACHE_NAME = CACHE_VERSION;
 var CORE_ASSETS = [
     './css/base.css',
@@ -68,7 +68,6 @@ var CORE_ASSETS = [
     './js/mail/email-manager.html',
     './js/mail/mail-app.js',
     './js/mail/mail-icons.js',
-    './js/mail/mail-select.js',
     './js/markdown-enhance.js',
     './js/marked.min.js',
     './js/message-view.js',
@@ -123,7 +122,6 @@ var CORE_ASSETS = [
     './js/workshop-db.js',
     './js/workshop-store.js',
     './js/workshop-view.js',
-    './js/workshop/builtin/_controls.css',
     './js/workshop/builtin/_shared.css',
     './js/workshop/builtin/_shared.js',
     './js/workshop/builtin/calculator-engine.js',

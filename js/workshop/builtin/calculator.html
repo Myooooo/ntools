@@ -2,11 +2,10 @@
 <html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>算式计算器</title>
 <link rel="stylesheet" href="../../../css/tokens.css">
 <link rel="stylesheet" href="_shared.css">
-<link rel="stylesheet" href="_controls.css">
 <style>
   .head-side { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .seg {
@@ -52,7 +51,7 @@
     font-family: var(--ws-mono);
     font-size: 15px;
     line-height: 1.5;
-    transition: border-color var(--ws-dur-fast), box-shadow var(--ws-dur-fast);
+    transition: border-color var(--ws-dur-fast);
   }
   .expr-input:focus {
     outline: none;
@@ -102,16 +101,14 @@
     gap: 5px;
     transition: border-color var(--ws-dur-fast), background var(--ws-dur-fast), transform var(--ws-dur-fast);
   }
-  .btn:hover { border-color: var(--ws-line-strong); }
   .btn:active { transform: scale(.98); }
   .btn--primary {
     background: var(--ws-accent);
     border-color: transparent;
-    color: var(--nc-text-on-accent, #09111d);
+    color: var(--nc-text-on-accent, #ffffff);
     font-weight: 650;
   }
   .btn--ghost { background: transparent; color: var(--ws-text-2); }
-  .btn--ghost:hover { color: var(--ws-text); background: var(--ws-panel-2); }
   .btn--danger { color: var(--ws-danger); }
   .btn--sm { padding: 4px 8px; font-size: 11.5px; border-radius: 7px; }
 
@@ -133,7 +130,6 @@
     font-size: 11.5px;
     cursor: pointer;
   }
-  .chip:hover { color: var(--ws-text); border-color: var(--ws-accent); }
 
   .banner {
     margin-top: 10px;
@@ -145,12 +141,12 @@
   }
   .banner--norm {
     background: var(--ws-accent-soft);
-    border: 1px solid rgba(110, 168, 254, .22);
+    border: 1px solid var(--nc-accent-ring);
     color: var(--ws-text);
   }
   .banner--err {
     background: var(--ws-danger-soft);
-    border: 1px solid rgba(255, 122, 114, .28);
+    border: 1px solid var(--nc-danger-ring);
     color: var(--ws-danger);
   }
   .banner code {
@@ -289,7 +285,6 @@
     transition: border-color var(--ws-dur-fast), background var(--ws-dur-fast), transform var(--ws-dur-fast);
     user-select: none;
   }
-  .key:hover { border-color: var(--ws-line-strong); background: var(--ws-panel-2); }
   .key:active { transform: scale(.96); }
   .key--op { color: var(--ws-accent); background: var(--ws-panel-2); }
   .key--fn { color: var(--ws-text-2); font-size: 12.5px; font-weight: 500; }
@@ -297,10 +292,17 @@
   .key--eq {
     background: var(--ws-accent);
     border-color: transparent;
-    color: var(--nc-text-on-accent, #09111d);
+    color: var(--nc-text-on-accent, #ffffff);
     font-weight: 750;
   }
-  .key--eq:hover { background: var(--ws-accent); filter: brightness(1.06); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover { border-color: var(--ws-line-strong); }
+    .btn--ghost:hover { color: var(--ws-text); background: var(--ws-panel-2); }
+    .chip:hover { color: var(--ws-text); border-color: var(--ws-accent); }
+    .key:hover { border-color: var(--ws-line-strong); background: var(--ws-panel-2); }
+    .key--eq:hover { background: var(--ws-accent); filter: brightness(1.06); }
+  }
 
   .saved-card { margin-top: 14px; }
   .saved-head {
@@ -386,6 +388,7 @@
   }
   html[data-lite="true"] * { transition: none !important; animation: none !important; }
 </style>
+<script src="../../../js/nc-select.js"></script>
 <script src="_shared.js"></script>
 <script src="calculator-engine.js"></script>
 </head>

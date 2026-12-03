@@ -2,53 +2,29 @@
 <html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>单位换算</title>
 <link rel="stylesheet" href="../../../css/tokens.css">
 <link rel="stylesheet" href="_shared.css">
 <style>
-  :root{--bg:#0b0e13;--panel:#131922;--text:#edf1f7;--text2:#9aa7b8;--line:rgba(255,255,255,.1);
-    --accent:#6ea8fe;--soft:rgba(110,168,254,.14)}
-  html[data-theme="light"]{--bg:#f4f5f7;--panel:#fff;--text:#15181d;--text2:#56616f;--line:rgba(0,0,0,.1);
-    --accent:#2a63c8;--soft:rgba(47,111,219,.1)}
-  *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-  body{padding:20px 22px 26px;max-width:720px;margin:0 auto}
-  .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-  .title{font-size:16px;font-weight:650}
+  body{max-width:720px}
   .cats{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex-wrap:wrap}
   .cats button{border:0;background:transparent;color:var(--text2);padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer}
   .cats button.on{background:var(--soft);color:var(--text)}
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
   .row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end}
-  .field{display:flex;flex-direction:column;gap:6px;min-width:0}
-  .field label{font-size:11.5px;color:var(--text2)}
-  input,select{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;
-    padding:9px 10px;font:inherit;font-size:13px;width:100%}
-  input:focus,select:focus{outline:none;border-color:var(--accent)}
-  .swap{align-self:center;margin-bottom:2px;border:1px solid var(--line);background:var(--panel);color:var(--text2);
-    border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:15px}
-  .swap:hover{color:var(--text);border-color:var(--accent)}
-  .result{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--soft);display:flex;
-    align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .swap{align-self:center;margin-bottom:2px;border:1px solid var(--line);background:var(--panel);color:var(--text2);border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:15px}
+  .result{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--soft);display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
   .result b{font-size:26px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
   .result span{font-size:12px;color:var(--text2)}
   .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-  .chip{border:1px solid var(--line);background:transparent;color:var(--text2);border-radius:99px;
-    padding:3px 9px;font-size:11.5px;cursor:pointer}
-  .chip:hover{color:var(--text);border-color:var(--accent)}
-  .hint{margin-top:12px;font-size:11.5px;color:var(--text2);line-height:1.6}
-
-  /* v8：跟随主应用令牌 */
-  :root,html[data-theme="light"]{
-    --bg:var(--nc-bg);--panel:var(--nc-surface);--text:var(--nc-text);
-    --text2:var(--nc-text-2);--line:var(--nc-border);--accent:var(--nc-accent);
-    --ok:var(--nc-success);--bad:var(--nc-danger);--warn:var(--nc-warning);
-    --soft:var(--nc-accent-soft);
+  .chip{border:1px solid var(--line);background:transparent;color:var(--text2);border-radius:99px;padding:3px 9px;font-size:11.5px;cursor:pointer}
+  @media (hover: hover) and (pointer: fine){
+    .swap:hover,.chip:hover{color:var(--text);border-color:var(--accent)}
   }
-  html,body{font-family:var(--nc-font-sans)}
+  @media (max-width:560px){.row{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="_controls.css">
+<script src="../../../js/nc-select.js"></script>
 <script src="_shared.js"></script>
 </head>
 <body>

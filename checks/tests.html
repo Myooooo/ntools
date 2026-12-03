@@ -797,16 +797,18 @@
             eq(f('没有任何标签'), null);
             eq(f(''), null);
         });
-        t('workshop', 'wrapHtml：CSP / 主题 / 高度桥', function () {
+        t('workshop', 'wrapHtml：CSP / 主题 / 令牌 / 高度桥', function () {
             var w = NC.schema.workshop.wrapHtml('<div>hi</div>', { theme: 'dark', allowNetwork: true });
             assert(w.indexOf("Content-Security-Policy") > -1, '应注入 CSP');
             assert(w.indexOf('connect-src http: https:') > -1, '联网放开时 connect-src 为 http/https');
-            assert(w.indexOf('--ws-bg:#0b0e13') > -1, '深色主题变量');
+            assert(w.indexOf('--ws-bg:#0d0f12') > -1, '深色主题变量');
+            assert(w.indexOf('--nc-ease-out') > -1 && w.indexOf('--nc-dur-fast') > -1, '应注入 nTools 动效令牌');
+            assert(w.indexOf('.ws-card{') > -1 && w.indexOf('.ws-btn{') > -1, '应注入通用基础样式类');
             assert(w.indexOf('nc-ws-height') > -1, '应注入高度回传');
             var w2 = NC.schema.workshop.wrapHtml('<div>hi</div>', { theme: 'light' });
             assert(w2.indexOf("connect-src 'none'") > -1, '默认禁网时 connect-src 为 none');
             assert(w2.indexOf("script-src 'unsafe-inline';") > -1, '默认禁网时拦截外链脚本');
-            assert(w2.indexOf('--ws-bg:#f4f5f7') > -1, '浅色主题变量');
+            assert(w2.indexOf('--ws-bg:#f5f6f8') > -1, '浅色主题变量');
         });
         t('workshop', 'wrapHtml 保留完整文档的 head 样式与脚本', function () {
             var w = NC.schema.workshop.wrapHtml(
@@ -819,12 +821,13 @@
             assert(w.indexOf('nc-ws-height') > -1, '仍注入高度桥');
             assert(w.indexOf('<title>T</title>') > -1, '原 title 保留');
         });
-        t('workshop', 'buildSystemPrompt：网络策略随开关变化', function () {
+        t('workshop', 'buildSystemPrompt：网络策略随开关变化且注入样式动效令牌', function () {
             var on = NC.schema.workshop.buildSystemPrompt({ allowNetwork: true });
             var off = NC.schema.workshop.buildSystemPrompt({ allowNetwork: false });
             assert(on.indexOf('单页 HTML') > -1 || on.indexOf('单页') > -1);
             assert(on.indexOf('http/https') > -1);
             assert(off.indexOf('不得发起任何网络请求') > -1);
+            assert(on.indexOf('--nc-ease-out') > -1 && on.indexOf('.ws-card') > -1);
         });
         t('workshop', 'normalizeApp / normalizeVersion 形状', function () {
             var s = NC.schema.workshop;
