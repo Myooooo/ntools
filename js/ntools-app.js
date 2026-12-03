@@ -264,26 +264,13 @@
             else link.removeAttribute('aria-current');
         });
 
-        var lite = document.documentElement.getAttribute('data-lite') === 'true';
         Array.prototype.forEach.call(document.querySelectorAll('.tools-page'), function (page) {
             var active = page.getAttribute('data-page') === target;
             page.classList.toggle('is-active', active);
+            page.classList.remove('is-tab-entering');
             if (active) {
                 page.removeAttribute('hidden');
-                if (changed && !lite) {
-                    page.classList.remove('is-tab-entering');
-                    void page.offsetWidth;
-                    page.classList.add('is-tab-entering');
-                    if (page.__ncTabTimer) clearTimeout(page.__ncTabTimer);
-                    page.__ncTabTimer = setTimeout(function () {
-                        page.__ncTabTimer = null;
-                        page.classList.remove('is-tab-entering');
-                    }, 240);
-                } else {
-                    page.classList.remove('is-tab-entering');
-                }
             } else {
-                page.classList.remove('is-tab-entering');
                 page.setAttribute('hidden', '');
             }
         });

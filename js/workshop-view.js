@@ -1872,6 +1872,24 @@
             })
             : null;
         bind();
+        if (NC.sheetGesture && typeof NC.sheetGesture.attach === 'function') {
+            if (els.side) {
+                NC.sheetGesture.attach(els.side, {
+                    direction: 'left',
+                    isEnabled: function () { return isNarrow(); },
+                    isOpen: function () { return !!state.sideOpen; },
+                    onClose: function () { toggleSide(false); }
+                });
+            }
+            if (els.chat) {
+                NC.sheetGesture.attach(els.chat, {
+                    direction: 'right',
+                    isEnabled: function () { return isNarrow(); },
+                    isOpen: function () { return !!state.chatOpen; },
+                    onClose: function () { showChat(false); }
+                });
+            }
+        }
         if (els.frame) els.frame.addEventListener('load', function () {
             showSkeleton(false);
             syncFrameTheme(true);

@@ -1557,6 +1557,25 @@
         });
 
         bindEvents();
+        if (NC.sheetGesture && typeof NC.sheetGesture.attach === 'function') {
+            var notesSide = document.querySelector('#page-md .notes-side');
+            if (notesSide) {
+                NC.sheetGesture.attach(notesSide, {
+                    direction: 'left',
+                    isEnabled: function () { return isNarrowNotes(); },
+                    isOpen: function () { return !!state.sideOpen; },
+                    onClose: function () { toggleSide(false); }
+                });
+            }
+            if (els.info) {
+                NC.sheetGesture.attach(els.info, {
+                    direction: 'right',
+                    isEnabled: function () { return isNarrowNotes(); },
+                    isOpen: function () { return !!state.infoOpen; },
+                    onClose: function () { toggleInfo(false); }
+                });
+            }
+        }
         applySideState();
         syncNavButtons();
         state.initialized = true;
