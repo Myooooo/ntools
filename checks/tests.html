@@ -2304,6 +2304,45 @@
             eq(retried, 1, '点击重试应触发回调');
             box.parentNode.removeChild(box);
         }, ['NC.view.messages']);
+        t('nchat', 'schema-chat：保留思考耗时 reasoningTime', function () {
+            var m = NC.schema.chat.normalizeMessage({
+                id: 'msg_rt_1',
+                role: 'assistant',
+                content: '完成',
+                reasoning: '思考步骤',
+                reasoningTime: 3.46
+            });
+            assert(!!m, '消息应合法');
+            eq(m.reasoningTime, 3.5, 'reasoningTime 应保留一位小数');
+        }, ['NC.schema.chat']);
+        t('todo', 'todo-store：支持 subtasks 更新与逾期任务批量改期及撤销', function () {
+            var s = NC.store.todo;
+            var now = Date.now();
+            s.init({
+                demo: true,
+                demoDoc: {
+                    schemaVersion: 2,
+                    revision: 1,
+                    updatedAt: now,
+                    lists: [{ id: 'list_default', name: '待办', color: '#5b8cff', order: 0 }],
+                    tasks: [
+                        { id: 't-over', listId: 'list_default', title: '逾期任务', status: 'open', due: now - 3600000, createdAt: now, updatedAt: now },
+                        { id: 't-future', listId: 'list_default', title: '未来任务', status: 'open', due: now + 3600000, createdAt: now, updatedAt: now }
+                    ],
+                    settings: { defaultListId: 'list_default', view: 'all', sort: 'smart', showCompleted: true }
+                }
+            });
+            var ok = s.updateTask('t-over', { subtasks: [{ id: 's1', title: '步骤1', done: false }, { id: 's2', title: '步骤2', done: true }] });
+            assert(ok, '应支持更新 subtasks');
+            eq(s.getTask('t-over').subtasks.length, 2);
+            var targetDue = now + 7200000;
+            var res = s.rescheduleOverdue(targetDue);
+            eq(res.count, 1, '应仅改期 1 条逾期任务');
+            eq(s.getTask('t-over').due, targetDue);
+            assert(s.getTask('t-future').due !== targetDue, '未逾期任务不应被改期');
+            s.undo(res.token);
+            assert(s.getTask('t-over').due < now, '撤销后应恢复原到期时间');
+        }, ['NC.store.todo']);
     }
 
     /* ------------------------------------------------------------------ *
