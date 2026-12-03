@@ -1065,7 +1065,7 @@
         return task;
     }
 
-    var UPDATABLE_FIELDS = ['title', 'notes', 'priority', 'due', 'dueAllDay', 'listId', 'tags', 'status', 'completedAt', 'reminder', 'pinned', 'recurrence'];
+    var UPDATABLE_FIELDS = ['title', 'notes', 'priority', 'due', 'dueAllDay', 'listId', 'tags', 'status', 'completedAt', 'reminder', 'pinned', 'recurrence', 'subtasks'];
 
     function updateTask(id, patch, options) {
         var opts = options || {};
@@ -1290,6 +1290,51 @@
         notify('task:clear-trash', { count: trashed.length });
         scheduleSave();
         return trashed.length;
+    }
+
+    function rescheduleOverdue(dueTs) {
+        if (!util.isFiniteNum(dueTs)) return { count: 0, token: null };
+        var now = Date.now();
+        var snapshots = [];
+        state.doc.tasks.forEach(function (task) {
+            if (task.deletedAt || !schema.isOpen(task)) return;
+            if (!util.isFiniteNum(task.due) || task.due >= now) return;
+            snapshots.push({
+                id: task.id,
+                due: task.due,
+                dueAllDay: !!task.dueAllDay,
+                updatedAt: task.updatedAt
+            });
+            task.due = dueTs;
+            task.dueAllDay = false;
+            task.updatedAt = now;
+        });
+        if (!snapshots.length) return { count: 0, token: null };
+        var token = pushEntry({
+            label: '逾期任务改到今天',
+            undo: function () {
+                snapshots.forEach(function (snap) {
+                    var t = findTask(snap.id);
+                    if (!t) return;
+                    t.due = snap.due;
+                    t.dueAllDay = snap.dueAllDay;
+                    t.updatedAt = snap.updatedAt;
+                });
+            },
+            redo: function () {
+                var redoAt = Date.now();
+                snapshots.forEach(function (snap) {
+                    var t = findTask(snap.id);
+                    if (!t) return;
+                    t.due = dueTs;
+                    t.dueAllDay = false;
+                    t.updatedAt = redoAt;
+                });
+            }
+        });
+        notify('task:reschedule-overdue', { count: snapshots.length, due: dueTs });
+        scheduleSave();
+        return { count: snapshots.length, token: token };
     }
 
     function reorderTask(dragId, targetId, place) {
@@ -1617,6 +1662,7 @@
         restoreTask: restoreTask,
         purgeTask: purgeTask,
         clearTrash: clearTrash,
+        rescheduleOverdue: rescheduleOverdue,
         reorderTask: reorderTask,
         addList: addList,
         renameList: renameList,

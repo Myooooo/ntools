@@ -144,9 +144,12 @@
         flag.appendChild(dot);
         flag.appendChild(prioText);
         var listChip = S.node('span', 'todo-item__list');
+        var subtasksEl = S.node('span', 'todo-item__subtasks');
+        subtasksEl.hidden = true;
         meta.appendChild(due);
         meta.appendChild(flag);
         meta.appendChild(listChip);
+        meta.appendChild(subtasksEl);
 
         body.appendChild(titleline);
         body.appendChild(meta);
@@ -202,6 +205,7 @@
             prioText: prioText,
             prioDot: dot,
             listChip: listChip,
+            subtasksEl: subtasksEl,
             acts: acts
         };
         updateTaskNode(li, task, ui, doc);
@@ -318,6 +322,19 @@
                 listChip.appendChild(S.node('span', null, list.name));
             } else {
                 listChip.hidden = true;
+            }
+        }
+        var subtasksEl = refs ? refs.subtasksEl : li.querySelector('.todo-item__subtasks');
+        if (subtasksEl) {
+            var subs = Array.isArray(task.subtasks) ? task.subtasks : [];
+            if (subs.length > 0) {
+                var doneSubs = 0;
+                subs.forEach(function (sub) { if (sub && sub.done) doneSubs += 1; });
+                subtasksEl.hidden = false;
+                subtasksEl.textContent = '子任务 ' + doneSubs + '/' + subs.length;
+                S.toggleClass(subtasksEl, 'is-done', doneSubs === subs.length);
+            } else {
+                subtasksEl.hidden = true;
             }
         }
         syncEditingState(li, task, ui);

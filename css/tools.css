@@ -2293,6 +2293,7 @@ html[data-lite="true"] .notes-ac {
 }
 
 .todo-item.is-editing .todo-item__body,
+.todo-item.is-editing .todo-item__tags,
 .todo-item.is-editing .todo-item__actions {
     display: none;
 }
@@ -2303,6 +2304,23 @@ html[data-lite="true"] .notes-ac {
     height: 34px;
     margin: 0 6px 0 0;
     font-size: var(--nc-fs-md);
+}
+
+.todo-item__subtasks {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--nc-text-3);
+    font-size: var(--nc-fs-2xs);
+    font-variant-numeric: tabular-nums;
+}
+
+.todo-item__subtasks[hidden] {
+    display: none;
+}
+
+.todo-item__subtasks.is-done {
+    color: var(--nc-success);
 }
 
 /* ---- 8.6 分组标题（安静） ---- */
@@ -4471,22 +4489,127 @@ html[data-lite="true"] .todo-mainpane.is-mode-entering .todo-timeline {
     }
 }
 
-/* 页头「清空回收站」：危险按钮，仅回收站视图且有任务时显示 */
-.todo-trash-clear {
+/* 页头「清空回收站」与「全部改到今天」 */
+.todo-trash-clear,
+.todo-overdue-reschedule {
     flex: 0 0 auto;
 }
 
 @media (max-width: 768px) {
-    .todo-mainpane.is-trash-view .tools-head__actions {
+    .todo-mainpane.is-trash-view .tools-head__actions,
+    .todo-mainpane.is-overdue-view .tools-head__actions {
         flex-wrap: wrap;
         row-gap: 4px;
     }
 }
 
 @media (max-width: 560px) {
-    .todo-trash-clear {
+    .todo-trash-clear,
+    .todo-overdue-reschedule {
         padding: 0 8px;
     }
+}
+
+/* 详情子任务列表 */
+.detail-subtasks__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.detail-subtasks__count {
+    color: var(--nc-text-3);
+    font-family: var(--nc-font-mono);
+    font-size: var(--nc-fs-2xs);
+    font-variant-numeric: tabular-nums;
+}
+
+.detail-subtasks__count[hidden] {
+    display: none;
+}
+
+.detail-subtasks {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.detail-subtasks:empty {
+    display: none;
+}
+
+.detail-subtask {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: var(--nc-radius-sm);
+    background: var(--nc-surface-2);
+    border: 1px solid transparent;
+    transition: border-color var(--nc-dur-fast) var(--nc-ease), background-color var(--nc-dur-fast) var(--nc-ease);
+}
+
+.detail-subtask:focus-within {
+    border-color: var(--nc-accent-ring);
+}
+
+.detail-subtask__check {
+    flex: 0 0 auto;
+}
+
+.detail-subtask__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--nc-text);
+    font-family: inherit;
+    font-size: var(--nc-fs-sm);
+    line-height: 1.4;
+    outline: none;
+}
+
+.detail-subtask.is-done .detail-subtask__title {
+    color: var(--nc-text-3);
+    text-decoration: line-through;
+}
+
+.detail-subtask__del {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--nc-radius-xs);
+    color: var(--nc-text-3);
+    opacity: 0.7;
+    transition: background-color var(--nc-dur-fast) var(--nc-ease), color var(--nc-dur-fast) var(--nc-ease), opacity var(--nc-dur-fast) var(--nc-ease);
+}
+
+.detail-subtask__del:hover {
+    opacity: 1;
+    background: var(--nc-danger-soft);
+    color: var(--nc-danger);
+}
+
+.detail-subtask-add {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.detail-subtask-add__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 30px;
+    font-size: var(--nc-fs-sm);
+}
+
+.detail-subtask-add__btn {
+    flex: 0 0 auto;
 }
 
 html[data-lite="true"] .todo-item.heat-1::before,

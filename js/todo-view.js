@@ -338,6 +338,20 @@
             els.detailInner.addEventListener('input', onDetailInput);
             els.detailInner.addEventListener('blur', onDetailBlur, true);
             els.detailInner.addEventListener('keydown', function (event) {
+                if (event.target && event.target.getAttribute && event.target.getAttribute('data-subtask-new') !== null) {
+                    if (event.key === 'Enter' && !event.isComposing) {
+                        event.preventDefault();
+                        addSubtaskFromInput(event.target);
+                    }
+                    return;
+                }
+                if (event.target && event.target.getAttribute && event.target.getAttribute('data-act') === 'subtask-title') {
+                    if (event.key === 'Enter' && !event.isComposing) {
+                        event.preventDefault();
+                        event.target.blur();
+                    }
+                    return;
+                }
                 if (event.target && event.target.getAttribute && event.target.getAttribute('data-notes-read') !== null) {
                     if (event.key === 'Enter' || event.key === ' ') {
                         event.preventDefault();
@@ -410,6 +424,7 @@
         ensureModeSwitch();
         if (timelineHost) timelineHost.ensure();
         ensureTrashClearButton();
+        ensureOverdueRescheduleButton();
         ensureFooterHints();
         if (composer) composer.ensure();
     }
@@ -580,6 +595,58 @@
         if (els.mainpane) toggleClass(els.mainpane, 'is-trash-view', ui.view === 'trash');
     }
 
+    function todayRescheduleTarget() {
+        var now = Date.now();
+        var todayEnd = util.startOfDay(now) + 23 * 3600000 + 59 * 60000;
+        if (NC.todoTime && typeof NC.todoTime.computeQuickDue === 'function') {
+            var workEnd = NC.todoTime.computeQuickDue('work-end');
+            if (util.isFiniteNum(workEnd) && workEnd > now + 60000 && util.isSameDay(workEnd, now)) {
+                return workEnd;
+            }
+        }
+        return todayEnd > now ? todayEnd : now + 3600000;
+    }
+
+    function ensureOverdueRescheduleButton() {
+        if (!els.page || document.getElementById('todo-overdue-reschedule')) {
+            els.overdueReschedule = document.getElementById('todo-overdue-reschedule');
+            return;
+        }
+        var actionsWrap = els.page.querySelector('.tools-head__actions');
+        if (!actionsWrap) return;
+        var btn = node('button', 'nc-btn nc-btn--sm nc-btn--outline todo-overdue-reschedule');
+        btn.type = 'button';
+        btn.id = 'todo-overdue-reschedule';
+        attr(btn, 'aria-label', '将全部逾期任务改到今天');
+        attr(btn, 'title', '将全部逾期任务改到今天');
+        btn.appendChild(icon('calendar', 14));
+        btn.appendChild(node('span', 'todo-overdue-reschedule__text', '全部改到今天'));
+        btn.hidden = true;
+        btn.addEventListener('click', function () {
+            flushDetailEdits();
+            var targetTs = todayRescheduleTarget();
+            var result = store.rescheduleOverdue(targetTs);
+            if (!result || !result.count) {
+                ui.toast('当前没有可改期的逾期任务', { type: 'info' });
+                return;
+            }
+            ui.toast('已将 ' + result.count + ' 项逾期任务改到今天', {
+                type: 'success',
+                duration: 5500,
+                action: { label: '撤销', onClick: function () { store.undo(result.token); } }
+            });
+        });
+        actionsWrap.appendChild(btn);
+        els.overdueReschedule = btn;
+    }
+
+    function syncOverdueRescheduleButton(uiState, counts) {
+        if (!els.overdueReschedule) return;
+        var show = uiState.view === 'overdue' && counts && counts.overdue > 0;
+        els.overdueReschedule.hidden = !show;
+        if (els.mainpane) toggleClass(els.mainpane, 'is-overdue-view', uiState.view === 'overdue');
+    }
+
     /* ---- 底部快捷键提示：把 N / 补进静态提示条 ---- */
     function ensureFooterHints() {
         if (!els.hints || document.getElementById('todo-hint-new')) return;
@@ -614,6 +681,7 @@
 
         renderViewState(ui, counts, doc);
         syncTrashClearButton(ui, counts);
+        syncOverdueRescheduleButton(ui, counts);
         renderLists(doc, ui, counts);
         renderComposer(doc, ui);
         /* 全景模式下任务列表被 CSS 隐藏：跳过 diff，避免同一份数据渲染两遍。
@@ -1221,6 +1289,34 @@
         notesSection.appendChild(brokenInfo);
         form.appendChild(notesSection);
 
+        /* 子任务 */
+        var subSection = node('div', 'detail-section');
+        var subHead = node('div', 'detail-section__label detail-subtasks__head');
+        subHead.appendChild(node('span', null, '子任务'));
+        var subCount = node('span', 'detail-subtasks__count');
+        attr(subCount, 'data-detail-subtasks-count', '');
+        subCount.hidden = true;
+        subHead.appendChild(subCount);
+        subSection.appendChild(subHead);
+        var subList = node('div', 'detail-subtasks');
+        attr(subList, 'data-detail-subtasks', '');
+        subSection.appendChild(subList);
+        var subAdd = node('div', 'detail-subtask-add');
+        var subInput = document.createElement('input');
+        subInput.type = 'text';
+        subInput.className = 'nc-input detail-subtask-add__input';
+        attr(subInput, 'data-subtask-new', '');
+        attr(subInput, 'maxlength', '300');
+        attr(subInput, 'placeholder', '添加子任务，回车确认…');
+        attr(subInput, 'aria-label', '添加子任务');
+        var subAddBtn = node('button', 'nc-btn nc-btn--sm nc-btn--outline detail-subtask-add__btn', '添加');
+        subAddBtn.type = 'button';
+        attr(subAddBtn, 'data-act', 'subtask-add');
+        subAdd.appendChild(subInput);
+        subAdd.appendChild(subAddBtn);
+        subSection.appendChild(subAdd);
+        form.appendChild(subSection);
+
         /* 标签 */
         var tagSection = node('div', 'detail-section');
         tagSection.appendChild(node('div', 'detail-section__label', '标签'));
@@ -1491,6 +1587,7 @@
         }
         if (savedEl) savedEl.textContent = util.relativeTime(task.updatedAt, Date.now());
         if (metaEl) metaEl.textContent = detailMetaText(task);
+        renderDetailSubtasks(root, task);
 
         if (tagWrap) {
             var sig = task.tags.join('\u0001');
@@ -1638,7 +1735,103 @@
         }
     }
 
+    function renderDetailSubtasks(root, task) {
+        if (!root || !task) return;
+        var listEl = root.querySelector('[data-detail-subtasks]');
+        var countEl = root.querySelector('[data-detail-subtasks-count]');
+        if (!listEl) return;
+        var subs = Array.isArray(task.subtasks) ? task.subtasks : [];
+        var doneCount = 0;
+        subs.forEach(function (sub) { if (sub && sub.done) doneCount += 1; });
+        if (countEl) {
+            countEl.hidden = subs.length === 0;
+            countEl.textContent = subs.length ? (doneCount + ' / ' + subs.length) : '';
+        }
+        var sig = task.id + '\u0002' + subs.map(function (s) {
+            return (s.id || '') + ':' + (s.done ? '1' : '0') + ':' + (s.title || '');
+        }).join('\u0001');
+        if (listEl.__sig === sig) return;
+        var active = document.activeElement;
+        if (active && listEl.contains(active) && active.getAttribute && active.getAttribute('data-act') === 'subtask-title') {
+            return;
+        }
+        listEl.__sig = sig;
+        while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+        subs.forEach(function (sub) {
+            if (!sub) return;
+            var row = node('div', 'detail-subtask' + (sub.done ? ' is-done' : ''));
+            attr(row, 'data-subtask-id', sub.id);
+            var cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.className = 'nc-check detail-subtask__check';
+            cb.checked = !!sub.done;
+            attr(cb, 'data-act', 'subtask-toggle');
+            attr(cb, 'aria-label', (sub.done ? '取消完成子任务：' : '完成子任务：') + sub.title);
+            var titleInput = document.createElement('input');
+            titleInput.type = 'text';
+            titleInput.className = 'detail-subtask__title';
+            titleInput.value = sub.title || '';
+            attr(titleInput, 'maxlength', '300');
+            attr(titleInput, 'data-act', 'subtask-title');
+            attr(titleInput, 'aria-label', '编辑子任务标题');
+            var delBtn = node('button', 'detail-subtask__del');
+            delBtn.type = 'button';
+            attr(delBtn, 'data-act', 'subtask-delete');
+            attr(delBtn, 'aria-label', '删除子任务');
+            attr(delBtn, 'title', '删除子任务');
+            delBtn.appendChild(icon('x', 12));
+            row.appendChild(cb);
+            row.appendChild(titleInput);
+            row.appendChild(delBtn);
+            listEl.appendChild(row);
+        });
+    }
+
+    function addSubtaskFromInput(inputEl) {
+        var id = store.getUi().selectedId;
+        var task = id ? store.getTask(id) : null;
+        if (!task || !inputEl) return;
+        var title = String(inputEl.value || '').trim();
+        if (!title) {
+            inputEl.focus();
+            return;
+        }
+        var subs = Array.isArray(task.subtasks) ? task.subtasks.slice() : [];
+        if (subs.length >= 100) {
+            ui.toast('每条任务最多添加 100 个子任务', { type: 'warn' });
+            return;
+        }
+        subs.push({ id: util.uid('sub'), title: title.slice(0, 300), done: false });
+        inputEl.value = '';
+        store.updateTask(id, { subtasks: subs }, { label: '添加子任务' });
+        inputEl.focus();
+    }
+
     function onDetailBlur(event) {
+        var act = event.target.getAttribute && event.target.getAttribute('data-act');
+        if (act === 'subtask-title') {
+            var taskId = store.getUi().selectedId;
+            var taskObj = taskId ? store.getTask(taskId) : null;
+            var rowEl = event.target.closest ? event.target.closest('[data-subtask-id]') : null;
+            var subId = rowEl ? rowEl.getAttribute('data-subtask-id') : null;
+            if (taskObj && subId) {
+                var nextTitle = String(event.target.value || '').trim();
+                var subs = Array.isArray(taskObj.subtasks) ? taskObj.subtasks.slice() : [];
+                var idx = -1;
+                for (var i = 0; i < subs.length; i++) {
+                    if (subs[i] && subs[i].id === subId) { idx = i; break; }
+                }
+                if (idx > -1) {
+                    if (!nextTitle) {
+                        event.target.value = subs[idx].title || '';
+                    } else if (nextTitle !== subs[idx].title) {
+                        subs[idx] = { id: subs[idx].id, title: nextTitle.slice(0, 300), done: !!subs[idx].done };
+                        store.updateTask(taskId, { subtasks: subs }, { label: '编辑子任务' });
+                    }
+                }
+            }
+            return;
+        }
         var field = event.target.getAttribute && event.target.getAttribute('data-field');
         if (field === 'notes') {
             var textarea = event.target;
@@ -1743,6 +1936,28 @@
         if (!id) return;
         if (act === 'detail-insert-ref') {
             openDetailRefMenu(btn);
+            return;
+        }
+        if (act === 'subtask-add') {
+            var subInput = els.detailInner ? els.detailInner.querySelector('[data-subtask-new]') : null;
+            addSubtaskFromInput(subInput);
+            return;
+        }
+        if (act === 'subtask-toggle' || act === 'subtask-delete') {
+            var task = store.getTask(id);
+            var row = btn.closest ? btn.closest('[data-subtask-id]') : null;
+            var subId = row ? row.getAttribute('data-subtask-id') : null;
+            if (!task || !subId) return;
+            var subs = Array.isArray(task.subtasks) ? task.subtasks.slice() : [];
+            if (act === 'subtask-toggle') {
+                subs = subs.map(function (s) {
+                    return s && s.id === subId ? { id: s.id, title: s.title, done: !s.done } : s;
+                });
+                store.updateTask(id, { subtasks: subs }, { label: '切换子任务状态' });
+            } else {
+                subs = subs.filter(function (s) { return s && s.id !== subId; });
+                store.updateTask(id, { subtasks: subs }, { label: '删除子任务' });
+            }
             return;
         }
         if (act === 'detail-delete') {
