@@ -61,6 +61,7 @@
 <script defer src="../js/notes-render.js"></script>
 <script defer src="../js/notes-panels.js"></script>
 <script defer src="../js/markdown-enhance.js"></script>
+<script defer src="../js/conversation-store.js"></script>
 <script defer src="../js/message-view.js"></script>
 <script defer src="../js/sse.js"></script>
 <script defer src="../js/api.js"></script>
@@ -2264,6 +2265,45 @@
             store.reset();
             NC.storage.remove(store.KEY);
         }, ['NC.store.llm']);
+
+        /* ================= nChat 重构回归测试 ================= */
+        t('nchat', 'conversation-store：所有会话统一展示，切换模型不切换当前会话', function () {
+            var conv = NC.store.conversation;
+            var prevKey = localStorage.getItem(conv.KEY);
+            return Promise.resolve(conv.init('__nctest_ep_a')).then(function () {
+                var s1 = conv.createSession({ title: '测试会话A', endpointId: '__nctest_ep_a' });
+                conv.append({ role: 'user', content: 'A 消息' });
+                var s2 = conv.createSession({ title: '测试会话B', endpointId: '__nctest_ep_b' });
+                conv.append({ role: 'user', content: 'B 消息' });
+                var ids = conv.getSessions().map(function (s) { return s.id; });
+                assert(ids.indexOf(s1.id) > -1 && ids.indexOf(s2.id) > -1, '左侧应统一包含跨端点会话');
+                var activeBefore = conv.getState().sessionId;
+                conv.switchConfig('__nctest_ep_c');
+                eq(conv.getState().sessionId, activeBefore, '切换模型不应切换当前会话');
+                eq(conv.getState().configId, '__nctest_ep_c', '当前模型应更新为新端点');
+                conv.selectSession(s1.id);
+                eq(conv.getState().sessionId, s1.id, '应切换到目标会话');
+                eq(conv.getState().configId, '__nctest_ep_c', '切换会话不应篡改已选模型');
+                conv.deleteSession(s1.id);
+                conv.deleteSession(s2.id);
+                if (prevKey == null) localStorage.removeItem(conv.KEY);
+                else localStorage.setItem(conv.KEY, prevKey);
+            });
+        }, ['NC.store.conversation']);
+        t('nchat', 'message-view：错误块挂载于 .chat-list 内并支持重试按钮', function () {
+            var box = document.createElement('div');
+            document.body.appendChild(box);
+            NC.view.messages.init(box, {});
+            var retried = 0;
+            NC.view.messages.addError('测试错误', { onRetry: function () { retried += 1; } });
+            var errEl = box.querySelector('.chat-list .chat-msg--error');
+            assert(!!errEl, '错误块必须挂载在 .chat-list 内');
+            var retryBtn = errEl.querySelector('.chat-error__retry');
+            assert(!!retryBtn, '应渲染重试按钮');
+            retryBtn.click();
+            eq(retried, 1, '点击重试应触发回调');
+            box.parentNode.removeChild(box);
+        }, ['NC.view.messages']);
     }
 
     /* ------------------------------------------------------------------ *
