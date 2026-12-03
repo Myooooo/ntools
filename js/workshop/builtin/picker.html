@@ -10,7 +10,7 @@
   .stage {
     position: relative;
     display: flex; align-items: center; justify-content: center;
-    min-height: 190px; padding: 22px;
+    min-height: 184px; padding: 22px;
     border: 1px solid var(--ws-line); border-radius: 18px;
     background:
       radial-gradient(120% 90% at 50% 0%, var(--ws-accent-soft), transparent 64%),
@@ -27,44 +27,23 @@
     line-height: 1.15;
     transition: filter var(--ws-dur-fast) var(--ws-ease-out), transform var(--ws-dur) var(--ws-ease-out), opacity var(--ws-dur-fast) var(--ws-ease-out);
   }
-  .result small { display: block; margin-top: 6px; font-size: 12px; font-weight: 500; color: var(--ws-text-2); letter-spacing: .06em; }
+  .result small { display: block; margin-top: 6px; font-size: 12px; font-weight: 500; color: var(--ws-text-2); letter-spacing: .04em; }
   .result.is-rolling { filter: blur(1.5px); opacity: .78; transform: scale(.985); }
-  .result.is-win { animation: win 520ms var(--ws-ease-out); }
+  .result.is-win { animation: win 500ms var(--ws-ease-out); }
   @keyframes win { 0% { transform: scale(.94); } 55% { transform: scale(1.04); } 100% { transform: scale(1); } }
   html[data-lite="true"] .result { transition: none; }
   html[data-lite="true"] .result.is-rolling { filter: none; transform: none; }
   html[data-lite="true"] .result.is-win { animation: none; }
 
-  .sparks { position: absolute; inset: 0; pointer-events: none; }
-  .spark {
-    position: absolute; top: 50%; left: 50%;
-    width: 6px; height: 6px; border-radius: 50%;
-    background: var(--ws-accent);
-    opacity: 0;
-    animation: spark 760ms var(--ws-ease-out) forwards;
-  }
-  @keyframes spark {
-    0% { opacity: .9; transform: translate(-50%, -50%) scale(.6); }
-    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.2); }
-  }
-  html[data-lite="true"] .spark { display: none; }
-
   .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+  .presets-bar { margin-bottom: 12px; }
+  .presets-bar__label { margin-bottom: 6px; color: var(--ws-text-3); font-size: 11.5px; font-weight: 500; }
 
   .name-area { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 14px; }
   @media (max-width: 720px) { .name-area { grid-template-columns: 1fr; } }
 
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; }
-  .chip {
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 3px 9px; border-radius: 99px;
-    border: 1px solid var(--ws-line); background: var(--ws-panel-2);
-    color: var(--ws-text-2); font-size: 11.5px;
-  }
-  .chip.is-used { opacity: .42; text-decoration: line-through; }
-
-  .history { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; max-height: 160px; overflow: auto; }
-  .history__row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 8px; border-radius: 7px; background: var(--ws-panel-2); font-size: 11.5px; color: var(--ws-text-2); }
+  .history { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; max-height: 196px; overflow: auto; }
+  .history__row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 9px; border-radius: 7px; background: var(--ws-panel-2); font-size: 12px; color: var(--ws-text-2); }
   .history__row b { color: var(--ws-text); font-weight: 600; }
 
   .num-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 420px; }
@@ -76,7 +55,7 @@
   <header class="head rise">
     <div>
       <h1 class="title">随机抽签</h1>
-      <p class="sub" id="subLabel">输入候选名单，抽到的人不会重复。</p>
+      <p class="sub" id="subLabel">选一组内置清单或输入候选，抽到的项不会重复。</p>
     </div>
     <div class="seg" role="group" aria-label="模式">
       <button type="button" data-mode="names" aria-pressed="true">名单抽签</button>
@@ -99,9 +78,13 @@
 
   <section id="namesPane" class="name-area rise rise-3">
     <div class="card">
-      <div class="section-label" style="margin-top:0">候选名单 <span id="count" style="font-weight:400;color:var(--ws-text-3)"></span></div>
-      <textarea class="textarea" id="names" spellcheck="false" placeholder="每行一个候选，也支持逗号分隔&#10;张三&#10;李四&#10;王五"></textarea>
-      <p class="hint">抽过的人会标记并在「重置已抽」后恢复；名单仅保存在本机。</p>
+      <div class="presets-bar">
+        <div class="presets-bar__label">快捷预设</div>
+        <div class="chip-row" id="presets"></div>
+      </div>
+      <div class="section-label" style="margin-top:0">候选列表 <span id="count" style="font-weight:400;color:var(--ws-text-3)"></span></div>
+      <textarea class="textarea" id="names" spellcheck="false" placeholder="每行一个候选，也支持逗号分隔&#10;火锅&#10;日料&#10;烤肉"></textarea>
+      <p class="hint">抽中项会自动记入右侧，点「重置已抽」可重新开始；名单仅保存在本机。</p>
     </div>
     <div class="card">
       <div class="section-label" style="margin-top:0">已抽中</div>
@@ -116,7 +99,7 @@
         <label class="field">最小值<input class="input num" id="min" type="number" value="1"></label>
         <label class="field">最大值<input class="input num" id="max" type="number" value="100"></label>
       </div>
-      <p class="hint">在闭区间内等概率抽取一个整数；每次结果独立，可连续抽。</p>
+      <p class="hint">在闭区间内等概率抽取整数，每次结果独立。</p>
       <div class="history" id="numberHistory"></div>
     </div>
   </section>
@@ -124,6 +107,34 @@
 <script>
 (function () {
   'use strict';
+
+  var PRESETS = [
+    {
+      id: 'eat',
+      label: '今天吃什么',
+      items: ['火锅', '日料寿司', '炭火烤肉', '麻辣烫', '手工汉堡', '轻食沙拉', '青花椒烤鱼', '川湘小炒', '广式茶点', '豚骨拉面', '意式披萨', '云南米线', '兰州牛肉面', '铁板烧']
+    },
+    {
+      id: 'drink',
+      label: '今天喝什么',
+      items: ['冰美式', '生椰拿铁', '多肉葡萄', '杨枝甘露', '茉莉奶绿', '手打柠檬茶', '无糖乌龙茶', '燕麦拿铁', '鲜榨橙汁', '冰摇红莓黑加仑']
+    },
+    {
+      id: 'travel',
+      label: '去哪度假',
+      items: ['大理', '三亚', '京都', '阿勒泰', '厦门', '青岛', '川西', '长白山', '北海道', '济州岛', '曼谷', '新加坡', '威海', '丽江']
+    },
+    {
+      id: 'weekend',
+      label: '周末干什么',
+      items: ['看场电影', 'Citywalk 探店', '在家补觉追剧', '去公园晒太阳', '逛展看画', '约饭桌游', '骑行露营', '整理房间断舍离', '书店发呆', '学做一道新菜']
+    },
+    {
+      id: 'takeout',
+      label: '谁去拿外卖',
+      items: ['猜拳输的', '离门最近的', '最后一个回复的', '今天最早到的', '点得最贵的', '手机电量最低的']
+    }
+  ];
 
   function randInt(n) {
     if (n <= 1) return 0;
@@ -140,6 +151,10 @@
     return Math.floor(Math.random() * n);
   }
 
+  function isLite() {
+    return document.documentElement.getAttribute('data-lite') === 'true';
+  }
+
   function stopRoll() {
     if (state.rolling) {
       clearInterval(state.rolling);
@@ -149,12 +164,13 @@
   }
 
   var KEY = 'ws-picker-v2';
-  var state = { mode: 'names', drawn: [], numbers: [], rolling: null };
+  var state = { mode: 'names', drawn: [], numbers: [], rolling: null, presetId: '' };
   var els = {
     result: document.getElementById('result'), sparks: document.getElementById('sparks'),
     draw: document.getElementById('draw'), reset: document.getElementById('reset'),
     exportBtn: document.getElementById('exportBtn'), importBtn: document.getElementById('importBtn'),
     file: document.getElementById('file'), names: document.getElementById('names'),
+    presets: document.getElementById('presets'),
     count: document.getElementById('count'), history: document.getElementById('history'),
     numberHistory: document.getElementById('numberHistory'), namesPane: document.getElementById('namesPane'),
     numberPane: document.getElementById('numberPane'), min: document.getElementById('min'),
@@ -163,26 +179,70 @@
 
   function save() {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ names: els.names.value, drawn: state.drawn, numbers: state.numbers }));
+      localStorage.setItem(KEY, JSON.stringify({
+        names: els.names.value, drawn: state.drawn, numbers: state.numbers, presetId: state.presetId
+      }));
     } catch (err) {}
   }
+
   function load() {
     try {
       var data = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (!data) return;
-      if (typeof data.names === 'string') els.names.value = data.names;
-      if (Array.isArray(data.drawn)) state.drawn = data.drawn;
-      if (Array.isArray(data.numbers)) state.numbers = data.numbers;
+      if (data) {
+        if (typeof data.names === 'string') els.names.value = data.names;
+        if (Array.isArray(data.drawn)) state.drawn = data.drawn;
+        if (Array.isArray(data.numbers)) state.numbers = data.numbers;
+        if (typeof data.presetId === 'string') state.presetId = data.presetId;
+      }
     } catch (err) {}
+    if (!els.names.value.trim()) {
+      applyPreset(PRESETS[0], true);
+    }
   }
 
   function parseNames() {
     return els.names.value.split(/[\n,，;；、\t]+/).map(function (s) { return s.trim(); }).filter(Boolean);
   }
 
+  function syncPresetChips() {
+    if (!els.presets) return;
+    Array.prototype.forEach.call(els.presets.querySelectorAll('.chip-btn'), function (btn) {
+      btn.classList.toggle('is-active', btn.getAttribute('data-preset') === state.presetId);
+    });
+  }
+
+  function applyPreset(preset, silent) {
+    if (!preset) return;
+    stopRoll();
+    state.presetId = preset.id;
+    state.drawn = [];
+    els.names.value = preset.items.join('\n');
+    syncPresetChips();
+    renderChips();
+    save();
+    if (!silent) {
+      els.result.innerHTML = preset.label + '<small>已载入 ' + preset.items.length + ' 项，点击「开始抽取」</small>';
+    }
+  }
+
+  function renderPresets() {
+    if (!els.presets) return;
+    els.presets.textContent = '';
+    PRESETS.forEach(function (preset) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip-btn';
+      btn.setAttribute('data-preset', preset.id);
+      btn.textContent = preset.label;
+      btn.addEventListener('click', function () { applyPreset(preset, false); });
+      els.presets.appendChild(btn);
+    });
+    syncPresetChips();
+  }
+
   function renderChips() {
     var names = parseNames();
-    els.count.textContent = '（' + names.length + ' 人）';
+    els.count.textContent = names.length + ' 项';
     els.history.textContent = '';
     state.drawn.forEach(function (name, index) {
       var row = document.createElement('div');
@@ -224,22 +284,25 @@
     });
     els.namesPane.hidden = mode !== 'names';
     els.numberPane.hidden = mode !== 'number';
-    els.subLabel.textContent = mode === 'names' ? '输入候选名单，抽到的人不会重复。' : '输入范围，随机抽一个整数。';
+    els.subLabel.textContent = mode === 'names'
+      ? '选一组内置清单或输入候选，抽到的项不会重复。'
+      : '输入范围，随机抽取一个整数。';
     els.result.innerHTML = '准备好了吗<small>点击「开始抽取」</small>';
     renderChips();
     renderNumbers();
   }
 
   function burst() {
-    if (!els.sparks) return;
+    if (!els.sparks || isLite()) return;
     els.sparks.textContent = '';
-    if (document.documentElement.getAttribute('data-lite') === '1') return;
-    for (var i = 0; i < 10; i += 1) {
+    var palette = ['var(--ws-accent)', 'var(--ws-ok)', 'var(--ws-warn)'];
+    for (var i = 0; i < 12; i += 1) {
       var spark = document.createElement('span');
       spark.className = 'spark';
-      var angle = (Math.PI * 2 * i) / 10;
-      spark.style.setProperty('--dx', Math.round(Math.cos(angle) * (60 + Math.random() * 40)) + 'px');
-      spark.style.setProperty('--dy', Math.round(Math.sin(angle) * (40 + Math.random() * 30)) + 'px');
+      var angle = (Math.PI * 2 * i) / 12;
+      spark.style.setProperty('--dx', Math.round(Math.cos(angle) * (62 + Math.random() * 42)) + 'px');
+      spark.style.setProperty('--dy', Math.round(Math.sin(angle) * (42 + Math.random() * 32)) + 'px');
+      spark.style.setProperty('--spark-color', palette[i % palette.length]);
       spark.style.animationDelay = (Math.random() * 60) + 'ms';
       els.sparks.appendChild(spark);
     }
@@ -273,7 +336,7 @@
       }, function () {
         state.drawn.push(winner);
         save(); renderChips();
-        win(winner, '第 ' + state.drawn.length + ' 位');
+        win(winner, '第 ' + state.drawn.length + ' 项 · 剩余 ' + (left.length - 1) + ' 项');
       });
     } else {
       var min = Math.floor(Number(els.min.value));
@@ -293,6 +356,7 @@
   }
 
   function roll(show, done) {
+    if (isLite()) { done(); return; }
     els.result.classList.add('is-rolling');
     els.result.innerHTML = '';
     var ticks = 0;
@@ -318,7 +382,12 @@
     save(); renderChips(); renderNumbers();
     els.result.innerHTML = '准备好了吗<small>点击「开始抽取」</small>';
   });
-  els.names.addEventListener('input', function () { save(); renderChips(); });
+  els.names.addEventListener('input', function () {
+    state.presetId = '';
+    syncPresetChips();
+    save();
+    renderChips();
+  });
   els.exportBtn.addEventListener('click', function () {
     var blob = new Blob([parseNames().join('\n')], { type: 'text/plain;charset=utf-8' });
     var link = document.createElement('a');
@@ -342,13 +411,17 @@
       if (!list.length) list = text.split(/[\n,，;；、\t]+/);
       list = list.map(function (item) { return String(item).trim(); }).filter(Boolean);
       if (!list.length) return;
+      state.presetId = '';
+      syncPresetChips();
       els.names.value = list.join('\n');
       save(); renderChips();
     };
     reader.readAsText(file);
   });
 
+  renderPresets();
   load();
+  syncPresetChips();
   setMode('names');
   renderNumbers();
 })();

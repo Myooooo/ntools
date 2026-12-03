@@ -7,7 +7,7 @@
     'use strict';
 
     var NC = global.NC = global.NC || {};
-    NC.version = '9.0.0';
+    NC.version = '9.9.0';
     NC.env = {
         page: 'unknown',
         chrome: 0,

@@ -254,6 +254,7 @@
     function applySwitchTab(target, updateHash) {
         // 切页前先关掉菜单/下拉/工具提示，避免浮层悬在新页面上
         if (NC.ui && NC.ui.closeAllPopovers) NC.ui.closeAllPopovers('route');
+        var changed = currentTab !== target;
         currentTab = target;
 
         Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (link) {
@@ -263,11 +264,28 @@
             else link.removeAttribute('aria-current');
         });
 
+        var lite = document.documentElement.getAttribute('data-lite') === 'true';
         Array.prototype.forEach.call(document.querySelectorAll('.tools-page'), function (page) {
             var active = page.getAttribute('data-page') === target;
             page.classList.toggle('is-active', active);
-            if (active) page.removeAttribute('hidden');
-            else page.setAttribute('hidden', '');
+            if (active) {
+                page.removeAttribute('hidden');
+                if (changed && !lite) {
+                    page.classList.remove('is-tab-entering');
+                    void page.offsetWidth;
+                    page.classList.add('is-tab-entering');
+                    if (page.__ncTabTimer) clearTimeout(page.__ncTabTimer);
+                    page.__ncTabTimer = setTimeout(function () {
+                        page.__ncTabTimer = null;
+                        page.classList.remove('is-tab-entering');
+                    }, 240);
+                } else {
+                    page.classList.remove('is-tab-entering');
+                }
+            } else {
+                page.classList.remove('is-tab-entering');
+                page.setAttribute('hidden', '');
+            }
         });
 
         if (updateHash) setHash(target);

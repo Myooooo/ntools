@@ -2,8 +2,31 @@
  * interaction.css — v4.1 交互细节收口（Lead 维护，需在 tools/chat/settings 之后加载）
  * ========================================================================== */
 
-/* Tab 切换属于高频动作：不做整页位移动画，避免每次切换都重排大块表面 */
+/* 模块切换（菜单栏点击 & Toast 跳转）非 Lite 模式平滑入场过渡 */
+@keyframes nc-page-enter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
 
+.tools-page.is-tab-entering {
+    animation: nc-page-enter 200ms var(--nc-ease-out) both;
+}
+
+html[data-lite="true"] .tools-page.is-tab-entering {
+    animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tools-page.is-tab-entering {
+        animation: none !important;
+    }
+}
 
 /* 设置窗口内部滚动条与按钮的按下反馈保持一致 */
 .settings-sheet__body .nc-btn:active {

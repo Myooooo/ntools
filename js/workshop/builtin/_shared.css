@@ -263,6 +263,71 @@ html[data-lite="true"] .card {
 .tag--warn { background: var(--ws-warn-soft); color: var(--ws-warn); }
 .tag--danger { background: var(--ws-danger-soft); color: var(--ws-danger); }
 
+/* 共享预设/筛选胶囊按钮（随机抽签、实时薪资等小工具复用） */
+.chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.chip-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    padding: 0 11px;
+    border: 1px solid var(--ws-line);
+    border-radius: 99px;
+    background: var(--ws-panel-2);
+    color: var(--ws-text-2);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition:
+        background-color var(--ws-dur-fast) var(--ws-ease-out),
+        border-color var(--ws-dur-fast) var(--ws-ease-out),
+        color var(--ws-dur-fast) var(--ws-ease-out),
+        transform 90ms var(--ws-ease-out);
+}
+
+.chip-btn:active { transform: scale(0.96); }
+
+.chip-btn.is-active {
+    border-color: var(--ws-accent);
+    background: var(--ws-accent-soft);
+    color: var(--ws-accent);
+    font-weight: 500;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .chip-btn:hover {
+        border-color: var(--ws-line-strong);
+        color: var(--ws-text);
+    }
+    .chip-btn.is-active:hover {
+        border-color: var(--ws-accent);
+        color: var(--ws-accent);
+    }
+}
+
+html[data-lite="true"] .chip-btn { transition: none; }
+html[data-lite="true"] .chip-btn:active { transform: none; }
+
+/* 共享微粒子礼花（随机抽签、实时薪资里程碑复用） */
+.sparks { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.spark {
+    position: absolute; top: 50%; left: 50%;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--spark-color, var(--ws-accent));
+    opacity: 0;
+    animation: ws-spark 780ms var(--ws-ease-out) forwards;
+}
+@keyframes ws-spark {
+    0% { opacity: .95; transform: translate(-50%, -50%) scale(.5); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.15); }
+}
+html[data-lite="true"] .spark { display: none; }
+
 /* ---------- 空态 ---------- */
 .empty {
     display: flex;
