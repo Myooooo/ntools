@@ -9,7 +9,7 @@
          生成物只跑在无 allow-same-origin 的 blob 沙箱里，禁止再放宽 object-src / base-uri。 -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; font-src 'self' file: data:; connect-src *; media-src 'self' file: blob:; frame-src 'self' file: blob: data:; object-src 'none'; base-uri 'none'">
     <meta name="color-scheme" content="dark light">
-    <meta name="theme-color" id="nc-theme-color" content="#0d0f12">
+    <meta name="theme-color" id="nc-theme-color" content="#0b0e13">
     <title>nTools · 工具箱</title>
     <script defer src="js/pwa-head.js"></script>
     <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
@@ -23,13 +23,12 @@
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/components.css">
     <link rel="stylesheet" href="css/materials.css">
-    <link rel="stylesheet" href="css/todo.css">
-    <link rel="stylesheet" href="css/notes.css">
+    <link rel="stylesheet" href="css/tools.css">
     <link rel="stylesheet" href="css/workshop.css">
     <link rel="stylesheet" href="css/chat.css">
     <link rel="stylesheet" href="css/chat-sessions.css">
     <link rel="stylesheet" href="css/settings.css">
-    <link rel="stylesheet" href="css/shell.css">
+    <link rel="stylesheet" href="css/rail.css">
     <link rel="stylesheet" href="css/interaction.css">
     <link rel="stylesheet" href="css/email-tab.css">
 
@@ -49,9 +48,7 @@
     <script defer src="js/storage.js"></script>
     <script defer src="js/prefs.js"></script>
     <script defer src="js/durability.js"></script>
-    <script defer src="js/nc-select.js"></script>
     <script defer src="js/ui.js"></script>
-    <script defer src="js/sheet-gesture.js"></script>
     <script defer src="js/tooltip.js"></script>
     <script defer src="js/datetime-field.js"></script>
     <script defer src="js/theme.js"></script>
@@ -652,7 +649,7 @@
                         </div>
                         <div class="ws-side__search">
                             <span class="ws-side__search-icon" data-icon="search" data-icon-size="15" aria-hidden="true"></span>
-                            <input type="search" id="ws-filter" class="ws-filter" placeholder="搜索工具…" aria-label="搜索工具" autocomplete="off" spellcheck="false">
+                            <input type="search" id="ws-filter" class="notes-filter" placeholder="搜索工具…" aria-label="搜索工具" autocomplete="off" spellcheck="false">
                             <button type="button" class="ws-search__clear" id="ws-filter-clear" aria-label="清除搜索" title="清除搜索" hidden>
                                 <span data-icon="x" data-icon-size="14"></span>
                             </button>

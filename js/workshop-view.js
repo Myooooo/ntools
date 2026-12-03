@@ -97,44 +97,69 @@
     function animateGroupBody(bodyEl, expand) {
         if (!bodyEl) return;
         if (typeof bodyEl.__wsCancelAnim === 'function') bodyEl.__wsCancelAnim();
-        bodyEl.classList.toggle('is-collapsed', !expand);
-        if (!expand || prefersReducedMotionNow()) {
+        if (prefersReducedMotionNow()) {
+            bodyEl.classList.toggle('is-collapsed', !expand);
             bodyEl.hidden = !expand;
             return;
         }
         var finished = false;
         var fallbackTimer = null;
-        var rafId = 0;
         var clearInline = function () {
             bodyEl.style.transition = '';
+            bodyEl.style.maxHeight = '';
             bodyEl.style.opacity = '';
             bodyEl.style.transform = '';
+            bodyEl.style.overflow = '';
         };
         var cleanup = function () {
             if (finished) return;
             finished = true;
-            if (rafId) { global.cancelAnimationFrame(rafId); rafId = 0; }
+            if (fallbackTimer) { global.clearTimeout(fallbackTimer); fallbackTimer = null; }
+            bodyEl.removeEventListener('transitionend', onEnd);
+            bodyEl.__wsCancelAnim = null;
+            if (!expand) bodyEl.hidden = true;
+            clearInline();
+        };
+        bodyEl.__wsCancelAnim = function () {
+            if (finished) return;
+            finished = true;
             if (fallbackTimer) { global.clearTimeout(fallbackTimer); fallbackTimer = null; }
             bodyEl.removeEventListener('transitionend', onEnd);
             bodyEl.__wsCancelAnim = null;
             clearInline();
         };
-        bodyEl.__wsCancelAnim = cleanup;
         var onEnd = function (event) {
-            if (event && event.target === bodyEl && event.propertyName === 'opacity') cleanup();
+            if (event && event.target === bodyEl && event.propertyName === 'max-height') cleanup();
         };
-        bodyEl.hidden = false;
-        bodyEl.style.opacity = '0';
-        bodyEl.style.transform = 'translate3d(0, -4px, 0)';
-        rafId = global.requestAnimationFrame(function () {
-            rafId = 0;
-            if (finished) return;
+        var trans = 'max-height 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+        bodyEl.classList.toggle('is-collapsed', !expand);
+        if (expand) {
+            bodyEl.hidden = false;
+            var target = Math.max(1, bodyEl.scrollHeight || 0);
+            bodyEl.style.overflow = 'hidden';
+            bodyEl.style.maxHeight = '0px';
+            bodyEl.style.opacity = '0';
+            bodyEl.style.transform = 'translateY(-4px)';
+            void bodyEl.offsetHeight;
             bodyEl.addEventListener('transitionend', onEnd);
-            bodyEl.style.transition = 'opacity var(--nc-dur-fast) var(--nc-ease-out), transform var(--nc-dur-fast) var(--nc-ease-out)';
+            bodyEl.style.transition = trans;
+            bodyEl.style.maxHeight = target + 'px';
             bodyEl.style.opacity = '1';
-            bodyEl.style.transform = 'translate3d(0, 0, 0)';
-        });
-        fallbackTimer = global.setTimeout(cleanup, 240);
+            bodyEl.style.transform = 'translateY(0)';
+        } else {
+            var height = bodyEl.scrollHeight || bodyEl.offsetHeight || 0;
+            bodyEl.style.overflow = 'hidden';
+            bodyEl.style.maxHeight = height + 'px';
+            bodyEl.style.opacity = '1';
+            bodyEl.style.transform = 'translateY(0)';
+            void bodyEl.offsetHeight;
+            bodyEl.addEventListener('transitionend', onEnd);
+            bodyEl.style.transition = trans;
+            bodyEl.style.maxHeight = '0px';
+            bodyEl.style.opacity = '0';
+            bodyEl.style.transform = 'translateY(-4px)';
+        }
+        fallbackTimer = global.setTimeout(cleanup, 300);
     }
 
     function toggleGroup(key) {
@@ -1847,24 +1872,6 @@
             })
             : null;
         bind();
-        if (NC.sheetGesture && typeof NC.sheetGesture.attach === 'function') {
-            if (els.side) {
-                NC.sheetGesture.attach(els.side, {
-                    direction: 'left',
-                    isEnabled: function () { return isNarrow(); },
-                    isOpen: function () { return !!state.sideOpen; },
-                    onClose: function () { toggleSide(false); }
-                });
-            }
-            if (els.chat) {
-                NC.sheetGesture.attach(els.chat, {
-                    direction: 'right',
-                    isEnabled: function () { return isNarrow(); },
-                    isOpen: function () { return !!state.chatOpen; },
-                    onClose: function () { showChat(false); }
-                });
-            }
-        }
         if (els.frame) els.frame.addEventListener('load', function () {
             showSkeleton(false);
             syncFrameTheme(true);

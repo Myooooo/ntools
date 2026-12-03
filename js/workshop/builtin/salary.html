@@ -2,210 +2,111 @@
 <html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>实时薪资</title>
 <link rel="stylesheet" href="../../../css/tokens.css">
 <link rel="stylesheet" href="_shared.css">
 <style>
-  .head-tools {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  .tool-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    height: 30px;
-    padding: 0 10px;
-    border: 1px solid var(--ws-line);
-    border-radius: 99px;
-    background: var(--ws-panel);
-    color: var(--ws-text-2);
-    font: inherit;
-    font-size: 12px;
-    cursor: pointer;
-    transition:
-      background-color var(--ws-dur-fast) var(--ws-ease-out),
-      border-color var(--ws-dur-fast) var(--ws-ease-out),
-      color var(--ws-dur-fast) var(--ws-ease-out),
-      transform var(--ws-dur-fast) var(--ws-ease-out);
-  }
-
-  .tool-pill:active { transform: scale(0.97); }
-
-  .tool-pill[aria-pressed="true"] {
-    border-color: var(--nc-accent-ring);
-    background: var(--ws-accent-soft);
-    color: var(--ws-accent);
-    font-weight: 500;
-  }
-
-  /* ---------- 主舞台 Hero（随昼夜时段静谧切换氛围） ---------- */
   .hero {
     position: relative;
     overflow: hidden;
-    padding: 22px 24px 18px;
+    padding: 24px 24px 20px;
     border: 1px solid var(--ws-line);
     border-radius: 18px;
     background:
-      radial-gradient(115% 110% at 14% 0%, var(--stage-glow, rgba(64, 156, 255, 0.13)), transparent 58%),
+      radial-gradient(110% 120% at 15% 0%, rgba(232, 180, 90, .14), transparent 56%),
       var(--ws-panel);
     box-shadow:
-        var(--ws-shadow),
-        inset 0 1px 0 var(--nc-material-edge, rgba(255, 255, 255, 0.08));
+      var(--ws-shadow),
+      inset 0 1px 0 var(--nc-material-edge, rgba(255, 255, 255, .08));
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
     transition: border-color var(--ws-dur-fast) var(--ws-ease-out), transform 120ms var(--ws-ease-out);
-    --stage-glow: rgba(64, 156, 255, 0.12);
-    --stage-accent: var(--nc-time, var(--ws-warn));
   }
 
-  .hero:active { transform: scale(0.994); }
+  .hero:active { transform: scale(0.992); }
 
-  body[data-phase="pre"] .hero { --stage-glow: rgba(64, 156, 255, 0.11); --stage-accent: var(--ws-accent); }
-  body[data-phase="morning"] .hero { --stage-glow: rgba(64, 156, 255, 0.14); --stage-accent: var(--nc-time, var(--ws-warn)); }
-  body[data-phase="afternoon"] .hero { --stage-glow: rgba(255, 159, 10, 0.13); --stage-accent: var(--nc-time, var(--ws-warn)); }
-  body[data-phase="golden"] .hero { --stage-glow: rgba(255, 179, 64, 0.19); --stage-accent: var(--nc-time, var(--ws-warn)); }
-  body[data-phase="done"] .hero { --stage-glow: rgba(50, 215, 75, 0.14); --stage-accent: var(--ws-ok); }
+  html[data-theme="light"] .hero {
+    background:
+      radial-gradient(110% 120% at 15% 0%, rgba(196, 134, 38, .10), transparent 58%),
+      var(--ws-panel);
+  }
 
   .hero.is-celebrating {
-    animation: heroPop 580ms var(--ws-ease-out);
-    border-color: var(--stage-accent);
+    animation: heroPop 620ms var(--ws-ease-out);
+    border-color: var(--nc-time, var(--ws-warn));
   }
-
   @keyframes heroPop {
     0% { transform: scale(1); }
-    35% { transform: scale(1.01); }
+    35% { transform: scale(1.012); }
     100% { transform: scale(1); }
   }
 
-  .hero__grid {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 112px;
-    gap: 16px;
-    align-items: center;
-  }
-
-  .hero__main { min-width: 0; }
-
   .hero__top {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
   }
 
   .hero__label {
     color: var(--ws-text-2);
     font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: .04em;
   }
 
-  .hero__phase-pill {
-    padding: 1px 8px;
+  .hero__pct {
+    padding: 2px 8px;
     border-radius: 99px;
-    background: var(--ws-panel-2);
-    border: 1px solid var(--ws-line);
-    color: var(--ws-text-2);
-    font-size: 11px;
-    font-weight: 500;
-  }
-
-  /* SVG 完成度圆环 */
-  .hero__ring {
-    position: relative;
-    width: 112px;
-    height: 112px;
-    flex: 0 0 auto;
-    justify-self: end;
-  }
-
-  .hero__ring svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    transform: rotate(-90deg);
-  }
-
-  .hero__ring circle {
-    fill: none;
-    stroke-width: 7;
-  }
-
-  .hero__ring-track { stroke: var(--ws-line); }
-
-  .hero__ring-bar {
-    stroke: var(--stage-accent);
-    stroke-linecap: round;
-    transition: stroke-dashoffset 260ms var(--ws-ease-out), stroke var(--ws-dur) var(--ws-ease-out);
-  }
-
-  .hero__ring-center {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1px;
-    text-align: center;
-  }
-
-  .hero__ring-pct {
+    background: var(--ws-warn-soft);
+    color: var(--nc-time, var(--ws-warn));
     font-family: var(--ws-mono);
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--ws-text);
+    font-size: 11px;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
 
-  .hero__ring-sub {
-    font-size: 10.5px;
-    color: var(--ws-text-3);
-  }
-
-  /* Odometer 数字滚轮 */
+  /* 逐位滚轮数字槽（Odometer） */
   .hero__amount {
     position: relative;
     display: inline-flex;
     align-items: baseline;
     gap: 3px;
     margin-top: 8px;
-    color: var(--stage-accent);
+    color: var(--nc-time, var(--ws-warn));
     font-variant-numeric: tabular-nums;
   }
 
   .hero__cur {
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 650;
     margin-right: 2px;
-    opacity: 0.88;
+    opacity: .88;
   }
 
   .odo {
     display: inline-flex;
     align-items: baseline;
-    font-size: clamp(34px, 7vw, 52px);
+    font-size: clamp(38px, 7.6vw, 56px);
     font-weight: 760;
-    letter-spacing: -0.03em;
+    letter-spacing: -.03em;
     line-height: 1.08;
   }
 
   .odo--dec {
-    font-size: clamp(18px, 3.2vw, 24px);
+    font-size: clamp(20px, 3.6vw, 26px);
     font-weight: 650;
-    letter-spacing: -0.01em;
-    opacity: 0.9;
+    letter-spacing: -.01em;
+    opacity: .9;
   }
 
-  .odo-char { display: inline-block; line-height: 1.08; }
+  .odo-char {
+    display: inline-block;
+    line-height: 1.08;
+  }
 
   .odo-digit {
     position: relative;
@@ -218,6 +119,7 @@
   .odo-reel {
     display: flex;
     flex-direction: column;
+    will-change: transform;
     transition: transform 320ms var(--ws-ease-out);
   }
 
@@ -228,10 +130,11 @@
     text-align: center;
   }
 
+  /* 飘浮金币进账提示 */
   .hero__coins {
     position: absolute;
-    right: 132px;
-    top: 38px;
+    right: 22px;
+    top: 52px;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -243,7 +146,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    color: var(--stage-accent);
+    color: var(--nc-time, var(--ws-warn));
     font-family: var(--ws-mono);
     font-size: 12px;
     font-weight: 600;
@@ -266,17 +169,18 @@
   }
 
   @keyframes coinFloat {
-    0% { opacity: 0; transform: translateY(8px) scale(0.88); }
+    0% { opacity: 0; transform: translateY(8px) scale(.88); }
     22% { opacity: 1; transform: translateY(0) scale(1); }
-    100% { opacity: 0; transform: translateY(-22px) scale(1.02); }
+    100% { opacity: 0; transform: translateY(-24px) scale(1.02); }
   }
 
   .hero__mood-row {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-top: 10px;
+    margin-top: 12px;
     min-height: 22px;
   }
 
@@ -287,7 +191,7 @@
   }
 
   .hero__mood.is-changing {
-    animation: moodSwap 320ms var(--ws-ease-out);
+    animation: moodSwap 360ms var(--ws-ease-out);
   }
 
   @keyframes moodSwap {
@@ -299,12 +203,12 @@
     flex: 0 0 auto;
     color: var(--ws-text-3);
     font-size: 11px;
-    opacity: 0.78;
+    opacity: .75;
   }
 
   .hero__bar {
     position: relative;
-    height: 6px;
+    height: 7px;
     margin-top: 14px;
     border-radius: 99px;
     background: var(--ws-line);
@@ -312,149 +216,34 @@
   }
 
   .hero__bar i {
+    position: relative;
     display: block;
     width: 100%;
     height: 100%;
     border-radius: 99px;
     transform: scaleX(0);
     transform-origin: left center;
-    background: var(--stage-accent);
-    transition: transform 280ms var(--ws-ease-out), background-color var(--ws-dur) var(--ws-ease-out);
+    background: linear-gradient(90deg, var(--nc-time, var(--ws-warn)), #f3cf82);
+    transition: transform 280ms var(--ws-ease-out);
   }
 
   .hero__meta {
+    position: relative;
     display: flex;
     justify-content: space-between;
     gap: 10px;
-    flex-wrap: wrap;
     margin-top: 8px;
     color: var(--ws-text-3);
     font-size: 11.5px;
     font-variant-numeric: tabular-nums;
   }
 
-  /* ---------- 里程碑与心愿单 ---------- */
-  .goal-card {
-    margin-top: 14px;
-    padding: 15px 16px;
-  }
-
-  .goal-top {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 12px 18px;
-  }
-
-  .next-ms {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-  }
-
-  .next-ms__head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 12px;
-  }
-
-  .next-ms__title {
-    color: var(--ws-text);
-    font-weight: 600;
-  }
-
-  .next-ms__eta {
-    color: var(--nc-time, var(--ws-warn));
-    font-family: var(--ws-mono);
-    font-size: 11.5px;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .mini-track {
-    height: 6px;
-    border-radius: 99px;
-    background: var(--ws-panel-2);
-    overflow: hidden;
-  }
-
-  .mini-track > i {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: 99px;
-    background: var(--ws-accent);
-    transform-origin: left center;
-    transform: scaleX(0);
-    transition: transform var(--ws-dur) var(--ws-ease-out);
-  }
-
-  .mini-track--gold > i { background: var(--nc-time, var(--ws-warn)); }
-  .mini-track--ok > i { background: var(--ws-ok); }
-
-  .dream-box {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-    padding-left: 16px;
-    border-left: 1px solid var(--ws-line);
-  }
-
-  .dream-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 12px;
-  }
-
-  .dream-edit-btn {
-    border: 0;
-    background: transparent;
-    color: var(--ws-accent);
-    font: inherit;
-    font-size: 11.5px;
-    cursor: pointer;
-    padding: 0 4px;
-    border-radius: 4px;
-  }
-
-  .dream-form {
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) 92px auto;
-    gap: 6px;
-    margin-top: 6px;
-  }
-
-  .dream-form .input {
-    min-height: 30px;
-    padding: 0 8px;
-    font-size: 12px;
-  }
-
-  .dream-form .btn {
-    min-height: 30px;
-    padding: 0 10px;
-    font-size: 12px;
-  }
-
-  .dream-meta {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 11.5px;
-    color: var(--ws-text-3);
-    font-variant-numeric: tabular-nums;
-  }
-
+  /* 情绪价值：今日已解锁生活成就 */
   .milestones {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: 12px;
+    margin-top: 14px;
     padding-top: 12px;
     border-top: 1px solid var(--ws-line);
   }
@@ -470,381 +259,103 @@
     color: var(--ws-text-3);
     font-size: 11.5px;
     font-variant-numeric: tabular-nums;
-    opacity: 0.62;
+    opacity: .55;
     transition:
-      opacity var(--ws-dur) var(--ws-ease-out),
-      border-color var(--ws-dur) var(--ws-ease-out),
-      background-color var(--ws-dur) var(--ws-ease-out),
-      color var(--ws-dur) var(--ws-ease-out),
-      transform var(--ws-dur) var(--ws-ease-out);
+        opacity var(--ws-dur) var(--ws-ease-out),
+        border-color var(--ws-dur) var(--ws-ease-out),
+        background-color var(--ws-dur) var(--ws-ease-out),
+        color var(--ws-dur) var(--ws-ease-out),
+        transform var(--ws-dur) var(--ws-ease-out);
   }
 
   .ms-badge.is-unlocked {
     opacity: 1;
-    border-color: var(--nc-warning-ring);
+    border-color: rgba(232, 180, 90, .42);
     background: var(--ws-warn-soft);
     color: var(--nc-time, var(--ws-warn));
     font-weight: 500;
   }
 
-  .ms-badge.is-just { animation: msUnlock 460ms var(--ws-ease-out); }
+  .ms-badge.is-just {
+    animation: msUnlock 480ms var(--ws-ease-out);
+  }
 
   @keyframes msUnlock {
-    0% { transform: scale(0.86); }
-    55% { transform: scale(1.07); }
+    0% { transform: scale(.86); }
+    55% { transform: scale(1.08); }
     100% { transform: scale(1); }
   }
 
-  /* ---------- 发薪日与「带薪时刻」双卡 ---------- */
-  .two-col {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 12px;
-    margin-top: 12px;
-  }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-  .subcard {
-    padding: 14px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
+  .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 14px; margin-top: 12px; }
+  @media (max-width: 640px) { .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-  .subcard__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--ws-text-2); font-size: 12px; }
 
-  .subcard__title {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ws-text);
-  }
-
-  .payday-main {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .payday-days {
-    font-size: 26px;
-    font-weight: 740;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-    color: var(--ws-text);
-  }
-
-  .payday-days small {
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--ws-text-2);
-    margin-left: 3px;
-  }
-
-  .payday-accrued {
-    text-align: right;
-    font-size: 11.5px;
-    color: var(--ws-text-2);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .payday-accrued strong {
-    display: block;
-    font-size: 15px;
-    color: var(--ws-ok);
-    font-weight: 650;
-  }
-
-  .moment-display {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 8px 10px;
-    border-radius: 10px;
-    background: var(--ws-panel-2);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .moment-earned {
-    font-size: 22px;
-    font-weight: 720;
-    letter-spacing: -0.02em;
-    color: var(--ws-ok);
-  }
-
-  .moment-clock {
-    font-family: var(--ws-mono);
-    font-size: 12.5px;
-    color: var(--ws-text-2);
-  }
-
-  .moment-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  /* ---------- 统计与设置 ---------- */
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-    margin-top: 12px;
-  }
-
-  .fields {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px 14px;
-    margin-top: 12px;
-  }
-
-  .check-row {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px 18px;
-    margin-top: 12px;
-  }
-
-  .check {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--ws-text-2);
-    font-size: 12px;
-    cursor: pointer;
-  }
-
-  .report-toast {
-    position: fixed;
-    left: 50%;
-    bottom: 20px;
-    transform: translate(-50%, 8px);
-    padding: 8px 14px;
-    border-radius: 99px;
-    background: var(--nc-elevated);
-    border: 1px solid var(--ws-line-strong);
-    color: var(--ws-text);
-    font-size: 12px;
-    box-shadow: var(--nc-shadow-2);
-    opacity: 0;
-    pointer-events: none;
-    z-index: 30;
-    transition: opacity var(--ws-dur-fast) var(--ws-ease-out), transform var(--ws-dur-fast) var(--ws-ease-out);
-  }
-
-  .report-toast.is-open {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .tool-pill:hover { border-color: var(--ws-line-strong); color: var(--ws-text); background: var(--ws-panel-2); }
-    .tool-pill[aria-pressed="true"]:hover { border-color: var(--ws-accent); color: var(--ws-accent); }
-    .dream-edit-btn:hover { background: var(--ws-accent-soft); }
-  }
-
-  @media (max-width: 720px) {
-    .goal-top,
-    .two-col,
-    .fields {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .dream-box {
-      padding-left: 0;
-      padding-top: 12px;
-      border-left: 0;
-      border-top: 1px solid var(--ws-line);
-    }
-
-    .stats {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 540px) {
-    .hero { padding: 18px 16px 16px; }
-    .hero__grid { grid-template-columns: minmax(0, 1fr) 86px; gap: 10px; }
-    .hero__ring { width: 86px; height: 86px; }
-    .hero__ring-pct { font-size: 15px; }
-    .hero__coins { right: 98px; top: 30px; }
-  }
-
-  /* Lite 与减动效：保持零几何位移，移除动画与渐变光晕 */
+  /* Lite 与减动效：保持完全一致的布局，关闭滚动动画与粒子 */
   html[data-lite="true"] .hero { background: var(--ws-panel); box-shadow: none; transform: none; transition: none; }
-  html[data-lite="true"] .hero:active,
-  html[data-lite="true"] .tool-pill:active { transform: none; }
-  html[data-lite="true"] .hero.is-celebrating,
+  html[data-lite="true"] .hero:active { transform: none; }
+  html[data-lite="true"] .hero.is-celebrating { animation: none; }
+  html[data-lite="true"] .odo-reel { transition: none; }
+  html[data-lite="true"] .hero__bar i { transition: none; background: var(--nc-time, var(--ws-warn)); }
   html[data-lite="true"] .hero__mood.is-changing,
   html[data-lite="true"] .ms-badge.is-just { animation: none; }
-  html[data-lite="true"] .odo-reel,
-  html[data-lite="true"] .hero__bar i,
-  html[data-lite="true"] .hero__ring-bar,
-  html[data-lite="true"] .mini-track > i,
-  html[data-lite="true"] .ms-badge,
-  html[data-lite="true"] .tool-pill,
-  html[data-lite="true"] .report-toast { transition: none; }
   html[data-lite="true"] .coin-pop { display: none; }
-  html[data-lite="true"] .report-toast { box-shadow: none; }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero, .odo-reel, .hero__bar i, .hero__ring-bar, .mini-track > i, .ms-badge, .tool-pill, .report-toast { transition: none !important; }
+    .hero, .odo-reel, .hero__bar i, .ms-badge { transition: none !important; }
     .hero.is-celebrating, .hero__mood.is-changing, .ms-badge.is-just { animation: none !important; }
     .coin-pop { display: none; }
   }
 </style>
-<script src="../../../js/nc-select.js"></script>
+<link rel="stylesheet" href="_controls.css">
 <script src="_shared.js"></script>
 </head>
-<body data-phase="morning">
+<body>
   <header class="head rise">
     <div>
       <h1 class="title">实时薪资</h1>
       <p class="sub">把今天的每一秒，变成看得见的底气。</p>
     </div>
-    <div class="head-tools">
-      <span class="tag" id="statusTag">工作中</span>
-      <button type="button" class="tool-pill" id="privacyBtn" aria-pressed="false" title="隐去具体金额，分享脱敏战报">🙈 脱敏</button>
-      <button type="button" class="tool-pill" id="soundBtn" aria-pressed="false" title="整点成就与下班温柔提示音">🔇 静音</button>
-      <button type="button" class="tool-pill" id="copyReportBtn" title="复制今日战报摘要">📋 战报</button>
-    </div>
+    <span class="tag" id="statusTag">工作中</span>
   </header>
 
   <section class="hero rise rise-2" id="hero" title="点击换一句鼓励并放个小彩带">
     <div class="sparks" id="sparks" aria-hidden="true"></div>
-    <div class="hero__grid">
-      <div class="hero__main">
-        <div class="hero__top">
-          <span class="hero__label">今日已入账</span>
-          <span class="hero__phase-pill" id="phaseLabel">稳步推进</span>
-        </div>
-        <div class="hero__amount" aria-live="off">
-          <span class="hero__cur">¥</span>
-          <span class="odo" id="earnedOdo"></span>
-          <span class="odo odo--dec" id="decOdo"></span>
-        </div>
-        <div class="hero__mood-row">
-          <div class="hero__mood" id="mood">今天也要好好生活。</div>
-          <span class="hero__tap-hint">轻点加油</span>
-        </div>
-      </div>
-
-      <div class="hero__ring" id="ringWrap" aria-label="今日进度">
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <circle class="hero__ring-track" cx="50" cy="50" r="42"></circle>
-          <circle class="hero__ring-bar" id="ringBar" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
-        </svg>
-        <div class="hero__ring-center">
-          <span class="hero__ring-pct" id="pct">0.0%</span>
-          <span class="hero__ring-sub" id="ringSub">今日完成</span>
-        </div>
-      </div>
+    <div class="hero__top">
+      <span class="hero__label">今日已入账</span>
+      <span class="hero__pct" id="pct">0.0%</span>
     </div>
-
+    <div class="hero__amount" aria-live="off">
+      <span class="hero__cur">¥</span>
+      <span class="odo" id="earnedOdo"></span>
+      <span class="odo odo--dec" id="decOdo"></span>
+    </div>
     <div class="hero__coins" id="coins" aria-hidden="true"></div>
+    <div class="hero__mood-row">
+      <div class="hero__mood" id="mood">今天也要好好生活。</div>
+      <span class="hero__tap-hint">轻点加油</span>
+    </div>
     <div class="hero__bar"><i id="bar"></i></div>
-    <div class="hero__meta">
-      <span id="range">08:30 — 17:30</span>
-      <span id="remain">距下班 —</span>
-    </div>
-  </section>
-
-  <section class="card goal-card rise rise-2" aria-label="下一里程碑与心愿目标">
-    <div class="goal-top">
-      <div class="next-ms">
-        <div class="next-ms__head">
-          <span class="next-ms__title" id="nextMsTitle">下一站：☕ 冰美式 (¥15)</span>
-          <span class="next-ms__eta" id="nextMsEta">还差 —</span>
-        </div>
-        <div class="mini-track mini-track--gold"><i id="nextMsBar"></i></div>
-        <div class="dream-meta">
-          <span id="nextMsHint">解锁生活小确幸进度</span>
-          <span id="nextMsPct">0%</span>
-        </div>
-      </div>
-
-      <div class="dream-box">
-        <div class="dream-head">
-          <span class="next-ms__title" id="dreamTitle">🎯 我的心愿：降噪耳机 (¥699)</span>
-          <button type="button" class="dream-edit-btn" id="dreamEditBtn">编辑心愿</button>
-        </div>
-        <div class="mini-track mini-track--ok"><i id="dreamBar"></i></div>
-        <div class="dream-meta">
-          <span id="dreamEta">今日已贡献 —</span>
-          <span id="dreamPct">0%</span>
-        </div>
-        <div class="dream-form" id="dreamForm" hidden>
-          <input class="input" id="dreamNameInput" type="text" maxlength="20" placeholder="心愿名称，如 Switch">
-          <input class="input num" id="dreamPriceInput" type="number" min="1" step="10" placeholder="金额">
-          <button type="button" class="btn btn--primary" id="dreamSaveBtn">确定</button>
-        </div>
-      </div>
-    </div>
+    <div class="hero__meta"><span id="range">08:30 — 17:30</span><span id="remain">距下班 —</span></div>
     <div class="milestones" id="milestones" aria-label="今日生活成就"></div>
   </section>
 
-  <div class="two-col rise rise-3">
-    <section class="card subcard" aria-label="发薪日与本月累计">
-      <div class="subcard__head">
-        <span class="subcard__title">发薪日倒计时</span>
-        <span class="tag tag--ok" id="paydayDateTag">每月 15 日</span>
-      </div>
-      <div class="payday-main">
-        <div class="payday-days"><span id="paydayDays">—</span><small id="paydayUnit">天</small></div>
-        <div class="payday-accrued">
-          <span>本月已落袋估约</span>
-          <strong id="monthAccrued">¥0</strong>
-        </div>
-      </div>
-      <div class="mini-track"><i id="paydayBar"></i></div>
-    </section>
-
-    <section class="card subcard" aria-label="带薪时刻微计时">
-      <div class="subcard__head">
-        <span class="subcard__title">带薪时刻</span>
-        <span class="tag" id="momentTag">就绪</span>
-      </div>
-      <div class="chip-row" id="momentPresets">
-        <button type="button" class="chip-btn is-active" data-moment="☕ 带薪喝咖啡">☕ 咖啡</button>
-        <button type="button" class="chip-btn" data-moment="🍰 带薪小憩">🍰 小憩</button>
-        <button type="button" class="chip-btn" data-moment="🚶 带薪散步">🚶 散步</button>
-        <button type="button" class="chip-btn" data-moment="📖 带薪阅读">📖 阅读</button>
-      </div>
-      <div class="moment-display">
-        <span class="moment-earned" id="momentEarned">+¥0.00</span>
-        <span class="moment-clock" id="momentClock">00:00</span>
-      </div>
-      <div class="moment-actions">
-        <button type="button" class="btn btn--primary" id="momentToggle">开始带薪摸鱼</button>
-        <button type="button" class="btn btn--ghost" id="momentReset">清零</button>
-      </div>
-    </section>
-  </div>
-
   <div class="stats rise rise-3">
-    <div class="stat"><div class="stat__label">每秒进账</div><div class="stat__value" id="perSec">0.0000<small>元</small></div></div>
+    <div class="stat"><div class="stat__label">每秒进账</div><div class="stat__value" id="perSec">0.00<small>元</small></div></div>
     <div class="stat"><div class="stat__label">时薪</div><div class="stat__value" id="perHour">0<small>元</small></div></div>
     <div class="stat"><div class="stat__label">今日目标</div><div class="stat__value" id="daily">0<small>元</small></div></div>
-    <div class="stat"><div class="stat__label">月薪设定</div><div class="stat__value" id="monthly">0<small>元</small></div></div>
+    <div class="stat"><div class="stat__label">本月预计</div><div class="stat__value" id="monthly">0<small>元</small></div></div>
   </div>
 
-  <div class="section-label">收入与作息设置</div>
+  <div class="section-label">收入与作息</div>
   <div class="fields">
     <label class="field">月薪（元）<input class="input num" id="salary" type="number" min="0" step="100" value="15000"></label>
     <label class="field">每月工作日<input class="input num" id="workdays" type="number" min="1" max="31" step="0.25" value="21.75"></label>
     <label class="field">上班时间<input class="input" id="start" type="time" value="08:30"></label>
     <label class="field">下班时间<input class="input" id="end" type="time" value="17:30"></label>
-    <label class="field">午休开始<input class="input" id="lunchStart" type="time" value="12:00"></label>
-    <label class="field">午休结束<input class="input" id="lunchEnd" type="time" value="13:00"></label>
-    <label class="field">发薪日（每月）<input class="input num" id="payday" type="number" min="1" max="31" step="1" value="15"></label>
     <label class="field">倍率
       <select class="select" id="multiplier">
         <option value="1">1× 正常</option>
@@ -854,24 +365,16 @@
       </select>
     </label>
   </div>
-  <div class="check-row">
-    <label class="check"><input type="checkbox" id="deductLunch" checked> 扣除午休时段计算有效工时</label>
-    <label class="check"><input type="checkbox" id="autoSave" checked> 记住这份设置</label>
-  </div>
-  <p class="hint">按月薪、工作日、有效工时与倍率在本地实时折算，所有设置与心愿单仅存在你的浏览器本地。</p>
-
-  <div class="report-toast" id="reportToast" role="status" aria-live="polite"></div>
+  <label class="check"><input type="checkbox" id="autoSave" checked> 记住这份设置</label>
+  <p class="hint">按月薪、工作日、上下班工时与倍率在本地实时折算，数据不会上传。</p>
 
 <script>
 (function () {
   'use strict';
 
-  var KEY_V2 = 'ws-salary-v2';
-  var KEY_V3 = 'ws-salary-v3';
-  var RING_C = 2 * Math.PI * 42;
-
+  var KEY = 'ws-salary-v2';
   var MILESTONES = [
-    { id: 'coffee', amount: 15, label: '☕ 冰美式', cheer: '刚解锁「冰美式自由」，提神续命有着落！' },
+    { id: 'coffee', amount: 15, label: '☕ 冰美式', cheer: '刚解锁「冰美式自由」，提神续命算时间的！' },
     { id: 'milk', amount: 30, label: '🧋 奶茶自由', cheer: '已入账一杯快乐奶茶，今天甜度达标！' },
     { id: 'lunch', amount: 50, label: '🍱 精致午餐', cheer: '午饭钱已稳稳落袋，记得好好吃饭。' },
     { id: 'movie', amount: 100, label: '🎬 电影两张', cheer: '已赚回两张电影票，下班留点浪漫给自己。' },
@@ -895,73 +398,26 @@
   var els = {
     hero: document.getElementById('hero'),
     sparks: document.getElementById('sparks'),
-    phaseLabel: document.getElementById('phaseLabel'),
     earnedOdo: document.getElementById('earnedOdo'),
     decOdo: document.getElementById('decOdo'),
     pct: document.getElementById('pct'),
-    ringBar: document.getElementById('ringBar'),
-    ringSub: document.getElementById('ringSub'),
     mood: document.getElementById('mood'),
     bar: document.getElementById('bar'),
     range: document.getElementById('range'),
     remain: document.getElementById('remain'),
     milestones: document.getElementById('milestones'),
-    nextMsTitle: document.getElementById('nextMsTitle'),
-    nextMsEta: document.getElementById('nextMsEta'),
-    nextMsBar: document.getElementById('nextMsBar'),
-    nextMsHint: document.getElementById('nextMsHint'),
-    nextMsPct: document.getElementById('nextMsPct'),
-    dreamTitle: document.getElementById('dreamTitle'),
-    dreamEditBtn: document.getElementById('dreamEditBtn'),
-    dreamForm: document.getElementById('dreamForm'),
-    dreamNameInput: document.getElementById('dreamNameInput'),
-    dreamPriceInput: document.getElementById('dreamPriceInput'),
-    dreamSaveBtn: document.getElementById('dreamSaveBtn'),
-    dreamBar: document.getElementById('dreamBar'),
-    dreamEta: document.getElementById('dreamEta'),
-    dreamPct: document.getElementById('dreamPct'),
-    paydayDateTag: document.getElementById('paydayDateTag'),
-    paydayDays: document.getElementById('paydayDays'),
-    paydayUnit: document.getElementById('paydayUnit'),
-    paydayBar: document.getElementById('paydayBar'),
-    monthAccrued: document.getElementById('monthAccrued'),
-    momentPresets: document.getElementById('momentPresets'),
-    momentTag: document.getElementById('momentTag'),
-    momentEarned: document.getElementById('momentEarned'),
-    momentClock: document.getElementById('momentClock'),
-    momentToggle: document.getElementById('momentToggle'),
-    momentReset: document.getElementById('momentReset'),
     perSec: document.getElementById('perSec'),
     perHour: document.getElementById('perHour'),
     daily: document.getElementById('daily'),
     monthly: document.getElementById('monthly'),
     statusTag: document.getElementById('statusTag'),
-    privacyBtn: document.getElementById('privacyBtn'),
-    soundBtn: document.getElementById('soundBtn'),
-    copyReportBtn: document.getElementById('copyReportBtn'),
-    reportToast: document.getElementById('reportToast'),
     coins: document.getElementById('coins'),
     salary: document.getElementById('salary'),
     workdays: document.getElementById('workdays'),
     start: document.getElementById('start'),
     end: document.getElementById('end'),
-    lunchStart: document.getElementById('lunchStart'),
-    lunchEnd: document.getElementById('lunchEnd'),
-    deductLunch: document.getElementById('deductLunch'),
-    payday: document.getElementById('payday'),
     multiplier: document.getElementById('multiplier'),
     autoSave: document.getElementById('autoSave')
-  };
-
-  var state = {
-    privacy: false,
-    soundOn: false,
-    dreamName: '降噪耳机',
-    dreamPrice: 699,
-    momentLabel: '☕ 带薪喝咖啡',
-    momentRunning: false,
-    momentBaseSec: 0,
-    momentStartTs: 0
   };
 
   function pad2(n) { return n < 10 ? '0' + n : String(n); }
@@ -971,16 +427,6 @@
   }
   function isLite() {
     return document.documentElement.getAttribute('data-lite') === 'true';
-  }
-
-  function showToast(msg) {
-    if (!els.reportToast) return;
-    els.reportToast.textContent = msg;
-    els.reportToast.classList.add('is-open');
-    clearTimeout(showToast.__t);
-    showToast.__t = setTimeout(function () {
-      els.reportToast.classList.remove('is-open');
-    }, 1800);
   }
 
   /* ---- 逐位滚动数字槽（Odometer） ---- */
@@ -1004,12 +450,8 @@
     if (!container) return;
     if (container.__lastStr === str) return;
     container.__lastStr = str;
-    if (isLite() || str.indexOf('*') > -1) {
-      container.__sig = null;
-      container.textContent = str;
-      return;
-    }
     var chars = str.split('');
+    /* 字符骨架变化（如位数增减、逗号位置变）时平滑重建，否则原地滚动每一位数 */
     var sig = chars.map(function (c) { return /\d/.test(c) ? '#' : c; }).join('');
     if (container.__sig !== sig) {
       container.__sig = sig;
@@ -1044,10 +486,11 @@
     });
   }
 
+  /* ---- 礼花粒子与金币飘字 ---- */
   function burstSparks(count) {
     if (!els.sparks || isLite()) return;
     els.sparks.textContent = '';
-    var palette = ['#ff9f0a', '#f3cf82', 'var(--ws-ok)', 'var(--ws-accent)'];
+    var palette = ['#e8b45a', '#f3cf82', 'var(--ws-ok)', 'var(--ws-accent)'];
     var total = count || 14;
     for (var i = 0; i < total; i += 1) {
       var spark = document.createElement('span');
@@ -1064,7 +507,7 @@
   }
 
   function spawnCoin(delta) {
-    if (!els.coins || isLite() || state.privacy) return;
+    if (!els.coins || isLite()) return;
     var item = document.createElement('span');
     item.className = 'coin-pop';
     var coin = document.createElement('i');
@@ -1074,16 +517,13 @@
     item.appendChild(coin);
     item.appendChild(text);
     els.coins.appendChild(item);
-    while (els.coins.children.length > 4) els.coins.removeChild(els.coins.firstChild);
+    while (els.coins.children.length > 5) els.coins.removeChild(els.coins.firstChild);
     setTimeout(function () {
       if (item.parentNode) item.parentNode.removeChild(item);
     }, 1100);
   }
 
   function celebrateHero() {
-    if (state.soundOn && window.ncBuiltinPlayBeep) {
-      window.ncBuiltinPlayBeep('chime');
-    }
     if (isLite()) return;
     els.hero.classList.remove('is-celebrating');
     void els.hero.offsetWidth;
@@ -1153,12 +593,6 @@
     }
   }
 
-  function overlapMinutes(aStart, aEnd, bStart, bEnd) {
-    var s = Math.max(aStart, bStart);
-    var e = Math.min(aEnd, bEnd);
-    return e > s ? (e - s) : 0;
-  }
-
   function readConfig() {
     var salary = Math.max(0, Number(els.salary.value) || 0);
     var workdays = Math.max(1, Number(els.workdays.value) || 21.75);
@@ -1167,85 +601,22 @@
     if (start == null) start = 8 * 60 + 30;
     if (end == null) end = 17 * 60 + 30;
     if (end <= start) end = start + 60;
-
-    var deductLunch = !!els.deductLunch.checked;
-    var lunchStart = toMinutes(els.lunchStart.value);
-    var lunchEnd = toMinutes(els.lunchEnd.value);
-    if (lunchStart == null) lunchStart = 12 * 60;
-    if (lunchEnd == null) lunchEnd = 13 * 60;
-    var lunchOverlap = deductLunch && lunchEnd > lunchStart
-      ? overlapMinutes(start, end, lunchStart, lunchEnd)
-      : 0;
-
-    var spanMin = end - start;
-    var valid = Math.max(1, spanMin - lunchOverlap);
+    var valid = Math.max(1, end - start);
     var multiplier = Math.max(0.1, Number(els.multiplier.value) || 1);
     var daily = salary / workdays;
     var hourly = daily / (valid / 60);
-    var payday = Math.max(1, Math.min(31, Math.round(Number(els.payday.value) || 15)));
-
     return {
       salary: salary, workdays: workdays, start: start, end: end,
-      lunchStart: lunchStart, lunchEnd: lunchEnd, deductLunch: deductLunch, lunchOverlap: lunchOverlap,
       valid: valid, multiplier: multiplier, daily: daily, hourly: hourly,
       perSecond: (daily / (valid * 60)) * multiplier,
-      dailyWithMultiplier: daily * multiplier,
-      payday: payday
+      dailyWithMultiplier: daily * multiplier
     };
   }
 
   function workedMinutes(nowMinutes, cfg) {
     var end = Math.min(nowMinutes, cfg.end);
     if (end <= cfg.start) return 0;
-    var raw = end - cfg.start;
-    if (!cfg.deductLunch || cfg.lunchEnd <= cfg.lunchStart) return raw;
-    return Math.max(0, raw - overlapMinutes(cfg.start, end, cfg.lunchStart, cfg.lunchEnd));
-  }
-
-  function isDuringLunch(nowMinutes, cfg) {
-    return cfg.deductLunch && cfg.lunchEnd > cfg.lunchStart && nowMinutes >= cfg.lunchStart && nowMinutes < cfg.lunchEnd;
-  }
-
-  function formatDuration(sec) {
-    var s = Math.max(0, Math.ceil(sec));
-    var h = Math.floor(s / 3600);
-    var m = Math.floor((s % 3600) / 60);
-    var rem = s % 60;
-    if (h > 0) return h + '时' + pad2(m) + '分';
-    return pad2(m) + '分' + pad2(rem) + '秒';
-  }
-
-  function paydayStats(now, cfg) {
-    var y = now.getFullYear();
-    var m = now.getMonth();
-    var d = now.getDate();
-    var daysInThisMonth = new Date(y, m + 1, 0).getDate();
-    var targetDayThisMonth = Math.min(cfg.payday, daysInThisMonth);
-
-    var nextPayDate;
-    var prevPayDate;
-    if (d <= targetDayThisMonth) {
-      nextPayDate = new Date(y, m, targetDayThisMonth);
-      var daysPrevMonth = new Date(y, m, 0).getDate();
-      prevPayDate = new Date(y, m - 1, Math.min(cfg.payday, daysPrevMonth));
-    } else {
-      var daysNextMonth = new Date(y, m + 2, 0).getDate();
-      nextPayDate = new Date(y, m + 1, Math.min(cfg.payday, daysNextMonth));
-      prevPayDate = new Date(y, m, targetDayThisMonth);
-    }
-
-    var todayStart = new Date(y, m, d);
-    var daysLeft = Math.round((nextPayDate - todayStart) / 86400000);
-    var cycleDays = Math.max(1, Math.round((nextPayDate - prevPayDate) / 86400000));
-    var cycleRatio = Math.max(0, Math.min(1, (cycleDays - daysLeft) / cycleDays));
-
-    var weekdays = 0;
-    for (var day = 1; day <= d; day += 1) {
-      var dow = new Date(y, m, day).getDay();
-      if (dow !== 0 && dow !== 6) weekdays += 1;
-    }
-    var monthEstimate = Math.min(cfg.salary, cfg.daily * Math.min(weekdays, cfg.workdays));
-    return { daysLeft: daysLeft, cycleRatio: cycleRatio, monthEstimate: monthEstimate, payDayNum: targetDayThisMonth };
+    return end - cfg.start;
   }
 
   var shown = 0;
@@ -1255,7 +626,6 @@
   var lastCoinTotal = 0;
   var moodIndex = Math.floor(Math.random() * MOODS.length);
   var moodInitialized = false;
-  var latestSnapshot = null;
 
   function setMood(text, animate) {
     if (!text || text === els.mood.textContent) return;
@@ -1273,32 +643,6 @@
     setMood(MOODS[moodIndex], true);
   }
 
-  function computePhase(nowMinutes, cfg, ratio) {
-    if (ratio >= 1) return { id: 'done', label: '今日达成' };
-    if (nowMinutes < cfg.start) return { id: 'pre', label: '蓄势待发' };
-    if (cfg.end - nowMinutes <= 60) return { id: 'golden', label: '黄金冲刺' };
-    if (nowMinutes < 12 * 60) return { id: 'morning', label: '晨间进账' };
-    return { id: 'afternoon', label: '午后节奏' };
-  }
-
-  function maskMoney(val, digits) {
-    if (state.privacy) return '***';
-    return digits === 0 ? val.toFixed(0) : val.toFixed(digits);
-  }
-
-  function updateMomentUI(cfg) {
-    var elapsedSec = state.momentBaseSec + (state.momentRunning ? (Date.now() - state.momentStartTs) / 1000 : 0);
-    var totalRounded = Math.floor(elapsedSec);
-    var mm = pad2(Math.floor(totalRounded / 60));
-    var ss = pad2(totalRounded % 60);
-    var momentMoney = elapsedSec * cfg.perSecond;
-    els.momentClock.textContent = mm + ':' + ss;
-    els.momentEarned.textContent = state.privacy ? '+¥***' : ('+¥' + momentMoney.toFixed(2));
-    els.momentTag.textContent = state.momentRunning ? state.momentLabel : (totalRounded > 0 ? '已暂停' : '就绪');
-    els.momentTag.className = 'tag' + (state.momentRunning ? ' tag--ok' : '');
-    els.momentToggle.textContent = state.momentRunning ? '暂停计时' : (totalRounded > 0 ? '继续摸鱼' : '开始带薪摸鱼');
-  }
-
   function render() {
     var now = new Date();
     var nowMinutes = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
@@ -1307,16 +651,12 @@
     var earned = Math.min(cfg.dailyWithMultiplier, cfg.perSecond * worked * 60);
     var ratio = cfg.dailyWithMultiplier ? Math.min(1, earned / cfg.dailyWithMultiplier) : 0;
 
-    var phase = computePhase(nowMinutes, cfg, ratio);
-    document.body.setAttribute('data-phase', phase.id);
-    els.phaseLabel.textContent = phase.label;
-
     var perf = (window.performance && performance.now) ? performance.now() : Date.now();
     if (isLite()) {
       introDone = true;
       shown = earned;
     } else if (!introDone) {
-      var t = Math.min(1, (perf - introStart) / 720);
+      var t = Math.min(1, (perf - introStart) / 760);
       var eased = 1 - Math.pow(1 - t, 3);
       shown = earned * eased;
       if (t >= 1) {
@@ -1330,38 +670,25 @@
       if (Math.abs(earned - shown) < 0.005) shown = earned;
       if (perf - lastCoinAt >= 1000) {
         var delta = earned - lastCoinTotal;
-        if (delta > 0.00005 && !isDuringLunch(nowMinutes, cfg)) spawnCoin(delta);
+        if (delta > 0.00005) spawnCoin(delta);
         lastCoinTotal = earned;
         lastCoinAt = perf;
       }
     }
 
-    if (state.privacy) {
-      updateOdometer(els.earnedOdo, '****');
-      updateOdometer(els.decOdo, '.**');
-    } else {
-      var whole = Math.floor(shown);
-      var dec = Math.round((shown - whole) * 100);
-      if (dec >= 100) { whole += 1; dec -= 100; }
-      updateOdometer(els.earnedOdo, whole.toLocaleString('zh-CN'));
-      updateOdometer(els.decOdo, '.' + (dec < 10 ? '0' + dec : String(dec)));
-    }
+    var whole = Math.floor(shown);
+    var dec = Math.round((shown - whole) * 100);
+    if (dec >= 100) { whole += 1; dec -= 100; }
+    updateOdometer(els.earnedOdo, whole.toLocaleString('zh-CN'));
+    updateOdometer(els.decOdo, '.' + (dec < 10 ? '0' + dec : String(dec)));
 
     els.pct.textContent = (ratio * 100).toFixed(1) + '%';
-    els.ringBar.style.strokeDashoffset = (RING_C * (1 - ratio)).toFixed(2);
-    els.ringSub.textContent = ratio >= 1 ? '已满格' : (isDuringLunch(nowMinutes, cfg) ? '午休中' : '今日完成');
     els.bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
-
-    var lunchNote = cfg.lunchOverlap > 0 ? (' · 含午休 ' + (cfg.lunchOverlap / 60).toFixed(cfg.lunchOverlap % 60 === 0 ? 0 : 1) + 'h') : '';
     els.range.textContent = pad2(Math.floor(cfg.start / 60)) + ':' + pad2(cfg.start % 60) + ' — ' +
-      pad2(Math.floor(cfg.end / 60)) + ':' + pad2(cfg.end % 60) + lunchNote;
+      pad2(Math.floor(cfg.end / 60)) + ':' + pad2(cfg.end % 60);
 
     var remainMin = Math.max(0, Math.round(cfg.valid * (1 - ratio)));
-    els.remain.textContent = ratio >= 1
-      ? '今天已下班，辛苦了'
-      : (isDuringLunch(nowMinutes, cfg)
-        ? '午休充电中 · 距下午开干 ' + Math.max(1, Math.ceil(cfg.lunchEnd - nowMinutes)) + ' 分'
-        : '距下班 ' + Math.floor(remainMin / 60) + ' 小时 ' + (remainMin % 60) + ' 分');
+    els.remain.textContent = ratio >= 1 ? '今天已下班，辛苦了' : '距下班 ' + Math.floor(remainMin / 60) + ' 小时 ' + (remainMin % 60) + ' 分';
 
     if (!moodInitialized) {
       moodInitialized = true;
@@ -1370,127 +697,37 @@
 
     syncMilestones(earned, ratio);
 
-    /* 下一里程碑倒计时 */
-    var nextMs = null;
-    for (var i = 0; i < MILESTONES.length; i += 1) {
-      if (earned < MILESTONES[i].amount) { nextMs = MILESTONES[i]; break; }
-    }
-    if (nextMs) {
-      var prevAmt = MILESTONES[i - 1] ? MILESTONES[i - 1].amount : 0;
-      var stepSpan = Math.max(1, nextMs.amount - prevAmt);
-      var stepPct = Math.max(0, Math.min(1, (earned - prevAmt) / stepSpan));
-      var remainSec = cfg.perSecond > 0 ? (nextMs.amount - earned) / cfg.perSecond : 0;
-      els.nextMsTitle.textContent = '下一站：' + nextMs.label + ' (¥' + nextMs.amount + ')';
-      els.nextMsEta.textContent = ratio >= 1 ? '明日再解锁' : ('还差 ' + formatDuration(remainSec));
-      els.nextMsBar.style.transform = 'scaleX(' + stepPct.toFixed(4) + ')';
-      els.nextMsPct.textContent = Math.round(stepPct * 100) + '%';
-      els.nextMsHint.textContent = state.privacy ? '还差一小段冲刺即可解锁' : ('再赚 ¥' + (nextMs.amount - earned).toFixed(2) + ' 解锁');
-    } else {
-      els.nextMsTitle.textContent = '🏆 今日全系列生活成就已解锁';
-      els.nextMsEta.textContent = '满载而归';
-      els.nextMsBar.style.transform = 'scaleX(1)';
-      els.nextMsPct.textContent = '100%';
-      els.nextMsHint.textContent = '今天的每份小确幸都被你稳稳拿下';
-    }
-
-    /* 心愿目标进度 */
-    var dreamPrice = Math.max(1, Number(state.dreamPrice) || 699);
-    var dreamRatio = Math.min(1, earned / dreamPrice);
-    var needDays = cfg.dailyWithMultiplier > 0 ? Math.max(0.1, dreamPrice / cfg.dailyWithMultiplier) : 0;
-    els.dreamTitle.textContent = '🎯 心愿：' + (state.dreamName || '小目标') + (state.privacy ? '' : ' (¥' + dreamPrice + ')');
-    els.dreamBar.style.transform = 'scaleX(' + dreamRatio.toFixed(4) + ')';
-    els.dreamPct.textContent = (dreamRatio * 100).toFixed(1) + '%';
-    els.dreamEta.textContent = earned >= dreamPrice
-      ? '今日收入已足够拿下它！'
-      : ('约 ' + needDays.toFixed(1) + ' 个工作日可攒齐');
-
-    /* 发薪日 & 本月估约 */
-    var pStat = paydayStats(now, cfg);
-    els.paydayDateTag.textContent = '每月 ' + cfg.payday + ' 日';
-    els.paydayDays.textContent = pStat.daysLeft === 0 ? '今天' : String(pStat.daysLeft);
-    els.paydayUnit.textContent = pStat.daysLeft === 0 ? '发薪！' : '天';
-    els.paydayBar.style.transform = 'scaleX(' + pStat.cycleRatio.toFixed(4) + ')';
-    els.monthAccrued.textContent = state.privacy ? '¥***' : ('¥' + Math.round(pStat.monthEstimate).toLocaleString('zh-CN'));
-
-    /* 带薪时刻 & 指标 */
-    updateMomentUI(cfg);
-
-    els.perSec.innerHTML = maskMoney(cfg.perSecond, 4) + '<small>元</small>';
-    els.perHour.innerHTML = maskMoney(cfg.hourly, 1) + '<small>元</small>';
-    els.daily.innerHTML = maskMoney(cfg.dailyWithMultiplier, 0) + '<small>元</small>';
-    els.monthly.innerHTML = maskMoney(cfg.salary, 0) + '<small>元</small>';
-    els.statusTag.textContent = ratio >= 1 ? '已下班' : (nowMinutes < cfg.start ? '未上班' : (isDuringLunch(nowMinutes, cfg) ? '午休中' : '工作中'));
-    els.statusTag.className = 'tag' + (ratio >= 1 ? ' tag--ok' : (phase.id === 'golden' ? ' tag--warn' : ''));
-
-    latestSnapshot = { earned: earned, ratio: ratio, phase: phase, pStat: pStat, cfg: cfg, remainMin: remainMin };
-  }
-
-  function syncToolbarButtons() {
-    els.privacyBtn.setAttribute('aria-pressed', state.privacy ? 'true' : 'false');
-    els.privacyBtn.textContent = state.privacy ? '👁 显额' : '🙈 脱敏';
-    els.soundBtn.setAttribute('aria-pressed', state.soundOn ? 'true' : 'false');
-    els.soundBtn.textContent = state.soundOn ? '🔔 音效开' : '🔇 静音';
+    els.perSec.innerHTML = cfg.perSecond.toFixed(4) + '<small>元</small>';
+    els.perHour.innerHTML = cfg.hourly.toFixed(1) + '<small>元</small>';
+    els.daily.innerHTML = cfg.dailyWithMultiplier.toFixed(0) + '<small>元</small>';
+    els.monthly.innerHTML = cfg.salary.toFixed(0) + '<small>元</small>';
+    els.statusTag.textContent = ratio >= 1 ? '已下班' : (nowMinutes < cfg.start ? '未上班' : '工作中');
+    els.statusTag.className = 'tag' + (ratio >= 1 ? ' tag--ok' : '');
   }
 
   function save() {
-    if (!els.autoSave.checked) { try { localStorage.removeItem(KEY_V3); } catch (e) {} return; }
+    if (!els.autoSave.checked) { try { localStorage.removeItem(KEY); } catch (e) {} return; }
     try {
-      localStorage.setItem(KEY_V3, JSON.stringify({
-        salary: els.salary.value,
-        workdays: els.workdays.value,
-        start: els.start.value,
-        end: els.end.value,
-        lunchStart: els.lunchStart.value,
-        lunchEnd: els.lunchEnd.value,
-        deductLunch: !!els.deductLunch.checked,
-        payday: els.payday.value,
-        multiplier: els.multiplier.value,
-        dreamName: state.dreamName,
-        dreamPrice: state.dreamPrice,
-        privacy: state.privacy,
-        soundOn: state.soundOn
+      localStorage.setItem(KEY, JSON.stringify({
+        salary: els.salary.value, workdays: els.workdays.value,
+        start: els.start.value, end: els.end.value, multiplier: els.multiplier.value
       }));
     } catch (err) {}
   }
 
-  function applyLoaded(data) {
-    if (!data) return;
-    if (data.salary != null) els.salary.value = data.salary;
-    if (data.workdays != null) els.workdays.value = data.workdays;
-    if (data.start) els.start.value = data.start;
-    if (data.end) els.end.value = data.end;
-    if (data.lunchStart) els.lunchStart.value = data.lunchStart;
-    if (data.lunchEnd) els.lunchEnd.value = data.lunchEnd;
-    if (typeof data.deductLunch === 'boolean') els.deductLunch.checked = data.deductLunch;
-    if (data.payday != null) els.payday.value = data.payday;
-    if (data.multiplier && els.multiplier.querySelector('option[value="' + data.multiplier + '"]')) {
-      els.multiplier.value = data.multiplier;
-    }
-    if (data.dreamName) state.dreamName = String(data.dreamName).slice(0, 20);
-    if (Number(data.dreamPrice) > 0) state.dreamPrice = Number(data.dreamPrice);
-    if (typeof data.privacy === 'boolean') state.privacy = data.privacy;
-    if (typeof data.soundOn === 'boolean') state.soundOn = data.soundOn;
-  }
-
   function load() {
     try {
-      var v3 = JSON.parse(localStorage.getItem(KEY_V3) || 'null');
-      if (v3) {
-        applyLoaded(v3);
-        syncToolbarButtons();
-        return;
-      }
-      var v2 = JSON.parse(localStorage.getItem(KEY_V2) || 'null');
-      if (v2) {
-        applyLoaded(v2);
-        syncToolbarButtons();
-        save();
-      }
+      var data = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!data) return;
+      if (data.salary != null) els.salary.value = data.salary;
+      if (data.workdays != null) els.workdays.value = data.workdays;
+      if (data.start) els.start.value = data.start;
+      if (data.end) els.end.value = data.end;
+      if (data.multiplier && els.multiplier.querySelector('option[value="' + data.multiplier + '"]')) els.multiplier.value = data.multiplier;
     } catch (err) {}
   }
 
-  /* ---- 事件绑定 ---- */
-  ['salary', 'workdays', 'start', 'end', 'lunchStart', 'lunchEnd', 'deductLunch', 'payday', 'multiplier'].forEach(function (id) {
+  ['salary', 'workdays', 'start', 'end', 'multiplier'].forEach(function (id) {
     els[id].addEventListener('change', function () {
       save();
       shown = 0;
@@ -1503,94 +740,11 @@
       render();
     });
   });
-
   els.autoSave.addEventListener('change', save);
 
   els.hero.addEventListener('click', function () {
     rotateMood();
     if (!isLite()) burstSparks(10);
-  });
-
-  els.privacyBtn.addEventListener('click', function () {
-    state.privacy = !state.privacy;
-    syncToolbarButtons();
-    save();
-    render();
-  });
-
-  els.soundBtn.addEventListener('click', function () {
-    state.soundOn = !state.soundOn;
-    syncToolbarButtons();
-    save();
-    if (state.soundOn && window.ncBuiltinPlayBeep) window.ncBuiltinPlayBeep('chime');
-  });
-
-  els.dreamEditBtn.addEventListener('click', function () {
-    var opening = els.dreamForm.hidden;
-    els.dreamForm.hidden = !opening;
-    if (opening) {
-      els.dreamNameInput.value = state.dreamName;
-      els.dreamPriceInput.value = String(state.dreamPrice);
-      els.dreamNameInput.focus();
-    }
-  });
-
-  els.dreamSaveBtn.addEventListener('click', function () {
-    var name = (els.dreamNameInput.value || '').trim();
-    var price = Math.max(1, Number(els.dreamPriceInput.value) || 0);
-    if (name) state.dreamName = name;
-    if (price > 0) state.dreamPrice = price;
-    els.dreamForm.hidden = true;
-    save();
-    render();
-    showToast('已更新心愿目标');
-  });
-
-  Array.prototype.forEach.call(els.momentPresets.querySelectorAll('.chip-btn'), function (btn) {
-    btn.addEventListener('click', function () {
-      Array.prototype.forEach.call(els.momentPresets.querySelectorAll('.chip-btn'), function (b) {
-        b.classList.toggle('is-active', b === btn);
-      });
-      state.momentLabel = btn.getAttribute('data-moment') || '☕ 带薪时刻';
-      render();
-    });
-  });
-
-  els.momentToggle.addEventListener('click', function () {
-    if (state.momentRunning) {
-      state.momentBaseSec += (Date.now() - state.momentStartTs) / 1000;
-      state.momentRunning = false;
-    } else {
-      state.momentStartTs = Date.now();
-      state.momentRunning = true;
-    }
-    render();
-  });
-
-  els.momentReset.addEventListener('click', function () {
-    state.momentRunning = false;
-    state.momentBaseSec = 0;
-    state.momentStartTs = 0;
-    render();
-  });
-
-  els.copyReportBtn.addEventListener('click', function () {
-    if (!latestSnapshot) return;
-    var s = latestSnapshot;
-    var unlockedLabels = MILESTONES.filter(function (m) { return s.earned >= m.amount; }).map(function (m) { return m.label; });
-    var lines = [
-      '📊 今日搬砖战报（' + new Date().toLocaleDateString('zh-CN') + '）',
-      '• 完成进度：' + (s.ratio * 100).toFixed(1) + '%（' + s.phase.label + '）',
-      '• 今日战绩：' + (state.privacy ? '已安全脱敏 ✨' : ('¥' + s.earned.toFixed(2))),
-      '• 已解锁成就：' + (unlockedLabels.length ? unlockedLabels.join(' / ') : '正在冲刺冰美式 ☕'),
-      '• 心愿单：' + state.dreamName + ' 已攒够 ' + Math.min(100, (s.earned / Math.max(1, state.dreamPrice) * 100)).toFixed(1) + '%',
-      '• 距发薪日：还有 ' + s.pStat.daysLeft + ' 天'
-    ];
-    if (window.ncBuiltinCopy) {
-      window.ncBuiltinCopy(lines.join('\n')).then(function (ok) {
-        showToast(ok ? (state.privacy ? '已复制脱敏今日战报' : '已复制今日战报') : '复制失败');
-      });
-    }
   });
 
   buildMilestones();

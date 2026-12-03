@@ -1,17 +1,37 @@
 /* ==========================================================================
- * materials.css — 4 档静谧材质（Quiet Translucent Materials）
- * 只定义材质，不定义布局；Lite / 无障碍降透明 / 高对比 / 无 backdrop-filter 统一回退为实色。
- * 约定：禁止玻璃叠玻璃；遮罩负责景深模糊，厚面板保持实色。
+ * materials.css — v8 材质工具类（Quiet Glass）
+ * 只定义"材质"，不定义布局；由 components / 模块按需套用。
+ * 约束：Safari 需要 -webkit-；Lite 下全部转实色；禁止玻璃叠玻璃。
  * ========================================================================== */
 
-/* ---------- 1. Chrome（静态导轨 / 状态栏） ---------- */
-.nc-material-chrome {
-    background-color: var(--nc-material-chrome-bg);
-    border-color: var(--nc-border);
-    box-shadow: inset 0 1px 0 var(--nc-material-edge);
+/* ---------- 浮层：菜单 / 下拉 / Toast / 小面板（Apple Liquid Glass 镜面双高光） ---------- */
+.nc-material-float {
+    background-color: var(--nc-material-float-bg);
+    background-image:
+        radial-gradient(130% 90% at 16% 0%, rgba(255, 255, 255, 0.12), transparent 54%),
+        var(--nc-material-sheen);
+    -webkit-backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
+    backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
+    border: 1px solid var(--nc-elev-border);
+    border-top-color: var(--nc-material-rim);
+    box-shadow:
+        var(--nc-shadow-float),
+        inset 0 1px 0 var(--nc-material-specular),
+        inset 0 0 0 1px var(--nc-material-inner-ring),
+        inset 0 -1px 0 var(--nc-material-bottom-shade);
 }
 
-/* ---------- 2. Topbar（工作区吸顶毛玻璃顶栏，内容从下方自然滚过） ---------- */
+/* ---------- 页头 / 导轨 / 状态栏：静态 chrome ---------- */
+.nc-material-chrome {
+    background-color: var(--nc-material-chrome-bg);
+    background-image: var(--nc-material-sheen);
+    border-color: var(--nc-border);
+    box-shadow:
+        inset 0 1px 0 var(--nc-material-edge),
+        inset 0 -1px 0 var(--nc-material-bottom-shade);
+}
+
+/* ---------- 工作区统一毛玻璃顶栏（笔记本 / nChat / 创意工坊共用） ---------- */
 .nc-material-topbar {
     background-color: var(--nc-glass-bg);
     -webkit-backdrop-filter: var(--nc-glass-blur);
@@ -20,43 +40,72 @@
     box-shadow: inset 0 1px 0 var(--nc-glass-highlight);
 }
 
-/* ---------- 3. Float（浮层：菜单 / 下拉 / Toast / 移动悬浮 Tab Bar） ---------- */
-.nc-material-float {
-    background-color: var(--nc-material-float-bg);
-    -webkit-backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
-    backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
-    border: 1px solid var(--nc-elev-border);
-    border-top-color: var(--nc-material-rim);
-    box-shadow:
-        var(--nc-shadow-float),
-        inset 0 1px 0 var(--nc-material-specular);
-}
-
-/* ---------- 4. Sheet & Modal（厚实面板：不叠模糊，避免玻璃叠玻璃） ---------- */
-.nc-material-sheet,
-.nc-modal {
+/* ---------- 模态 / 设置面板：厚材质（不叠模糊，保留镜面高光环） ---------- */
+.nc-material-sheet {
     background-color: var(--nc-material-sheet-bg);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    background-image: var(--nc-material-sheen);
     border: 1px solid var(--nc-elev-border);
     border-top-color: var(--nc-material-rim);
     box-shadow:
         var(--nc-shadow-sheet),
-        inset 0 1px 0 var(--nc-material-specular);
+        inset 0 1px 0 var(--nc-material-specular),
+        inset 0 0 0 1px var(--nc-material-inner-ring),
+        inset 0 -1px 0 var(--nc-material-bottom-shade);
 }
 
+/* 确认框：小面积苹果拟态玻璃，高光折射与景深更清晰 */
 .nc-modal {
     background-color: var(--nc-material-modal-bg);
+    background-image:
+        radial-gradient(130% 95% at 18% 0%, rgba(255, 255, 255, 0.14), transparent 56%),
+        var(--nc-material-sheen);
+    border-top-color: var(--nc-material-rim);
+    box-shadow:
+        var(--nc-shadow-sheet),
+        inset 0 1px 0 var(--nc-material-specular),
+        inset 0 0 0 1px var(--nc-material-inner-ring),
+        inset 0 -1px 0 var(--nc-material-bottom-shade);
 }
 
-/* ---------- 5. Scrim（遮罩：唯一承担景深模糊的层） ---------- */
+/* ---------- 遮罩：模糊由这一层负责，面板不要再叠 ---------- */
 .nc-material-scrim {
     background: var(--nc-material-scrim);
     -webkit-backdrop-filter: blur(var(--nc-blur-scrim)) saturate(120%);
     backdrop-filter: blur(var(--nc-blur-scrim)) saturate(120%);
 }
 
-/* ---------- 不支持 backdrop-filter 回退 ---------- */
+/* ---------- 液态玻璃：静态高光边缘（L1） ---------- */
+.nc-liquid {
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--nc-radius-xl);
+    background:
+        linear-gradient(150deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .02) 42%, rgba(255, 255, 255, .08));
+    border: 1px solid var(--nc-material-edge);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .35),
+        inset 0 -1px 0 rgba(0, 0, 0, .22),
+        0 10px 28px -14px rgba(0, 0, 0, .6);
+}
+
+.nc-liquid::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(120px 80px at var(--nc-liquid-x, 50%) var(--nc-liquid-y, 0%),
+            rgba(255, 255, 255, .32), transparent 68%);
+    opacity: .55;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.nc-liquid > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* ---------- 不支持 backdrop-filter：转实色 ---------- */
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     .nc-material-float,
     .nc-material-topbar,
@@ -64,6 +113,7 @@
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
         background-color: var(--nc-elevated);
+        background-image: none;
     }
 
     .nc-material-topbar {
@@ -75,14 +125,16 @@
     }
 }
 
-/* ---------- Lite：几何尺寸 0px 变化，全部转实色、零模糊、零投影 ---------- */
+/* ---------- Lite：严格保持几何布局不变，全部转实色、零模糊、零重阴影 ---------- */
 html[data-lite="true"] .nc-modal,
 html[data-lite="true"] .nc-material-float,
 html[data-lite="true"] .nc-material-scrim,
-html[data-lite="true"] .nc-material-sheet {
+html[data-lite="true"] .nc-material-sheet,
+html[data-lite="true"] .nc-liquid {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     background-color: var(--nc-elevated);
+    background-image: none;
     box-shadow: none;
     border-color: var(--nc-border-strong);
 }
@@ -95,24 +147,18 @@ html[data-lite="true"] .nc-material-chrome,
 html[data-lite="true"] .nc-material-topbar {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
-    background-color: var(--nc-surface);
+    background: var(--nc-surface);
+    background-image: none;
     box-shadow: none;
 }
 
-/* ---------- 辅助功能降透明度 / 高对比度 ---------- */
-@media (prefers-reduced-transparency: reduce) {
-    .nc-material-float,
-    .nc-material-sheet,
-    .nc-material-topbar,
-    .nc-material-chrome,
-    .nc-modal {
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-        background-color: var(--nc-elevated);
-    }
+html[data-lite="true"] .nc-liquid::before {
+    display: none;
+}
 
-    .nc-material-topbar {
-        background-color: var(--nc-surface);
+@media (hover: none) {
+    .nc-liquid::before {
+        display: none;
     }
 }
 
@@ -120,15 +166,38 @@ html[data-lite="true"] .nc-material-topbar {
     .nc-material-float,
     .nc-material-sheet,
     .nc-material-chrome,
+    .nc-material-topbar {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background-color: var(--nc-elevated);
+        background-image: none;
+        border-color: var(--nc-border-strong);
+    }
+
+    .nc-material-scrim {
+        background: rgba(0, 0, 0, .72);
+    }
+}
+
+/* 系统要求降低透明度时，玻璃转为实色，文字优先 */
+@media (prefers-reduced-transparency: reduce) {
+    .nc-material-float,
+    .nc-material-sheet,
     .nc-material-topbar,
     .nc-modal {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
         background-color: var(--nc-elevated);
-        border-color: var(--nc-border-strong);
+        background-image: none;
     }
+}
 
-    .nc-material-scrim {
-        background: rgba(0, 0, 0, 0.72);
+/* 系统要求更高对比度时，确认框也转实色，避免径向高光抢文字 */
+@media (prefers-contrast: more) {
+    .nc-modal {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background-color: var(--nc-elevated);
+        background-image: none;
     }
 }

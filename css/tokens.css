@@ -1,55 +1,48 @@
 /* ==========================================================================
- * tokens.css — nTools 设计令牌（唯一来源）
- * 方向：静谧原生工作台（iOS / macOS 系统级克制美学）
- * 兼容：Chromium 102+ / Safari 16+（不使用 :has / color-mix / @container）
+ * tokens.css — v4 设计令牌（唯一来源）
+ * 方向：Precision Workbench —— 石墨/纸面、发丝线、仪器蓝强调、铜色时间语义
+ * 目标环境：Chromium 102（不用 :has / dvh 强依赖 / color-mix 等新特性）
  * 主题：默认深色；html[data-theme="light"] 浅色；
- *       html[data-lite="true"] Lite 性能模式（纯效果减法，几何尺寸 0px 偏移）
+ *      html[data-lite="true"] = Lite 性能模式（标准模式的减法：去高级动效与页面特效）
  * ========================================================================== */
 
 :root {
-    /* ---------- 字体（严格双族：系统无衬线 + 等宽代码） ---------- */
-    --nc-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
-        "PingFang SC", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei",
-        "Helvetica Neue", Arial, sans-serif;
-    --nc-font-mono: "SF Mono", ui-monospace, "JetBrains Mono", "Fira Code", Consolas,
-        "Noto Sans Mono CJK SC", "DejaVu Sans Mono", monospace;
+    /* ---------- 字体 ---------- */
+    --nc-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans CJK SC",
+        "Source Han Sans SC", "WenQuanYi Micro Hei", "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    --nc-font-mono: "SF Mono", "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas,
+        "Noto Sans Mono CJK SC", "WenQuanYi Micro Hei Mono", "DejaVu Sans Mono", "Liberation Mono", ui-monospace, monospace;
     --nc-font-num: var(--nc-font-sans);
 
-    /* ---------- 字阶（展示 20px；正文严格 3 档 15 / 14 / 12px，兼容旧别名） ---------- */
-    --nc-fs-title: 20px;
-    --nc-fs-heading: 15px;
-    --nc-fs-body: 14px;
-    --nc-fs-caption: 12px;
-
-    --nc-fs-2xs: 12px;
+    --nc-fs-2xs: 11px;
     --nc-fs-xs: 12px;
     --nc-fs-sm: 13px;
     --nc-fs-md: 14px;
     --nc-fs-base: 14px;
     --nc-fs-lg: 15px;
-    --nc-fs-xl: 18px;
-    --nc-fs-2xl: 20px;
-    --nc-fs-3xl: 26px;
+    --nc-fs-xl: 20px;
+    --nc-fs-2xl: 24px;
+    --nc-fs-3xl: 30px;
 
-    --nc-lh-tight: 1.24;
-    --nc-lh-snug: 1.38;
+    --nc-lh-tight: 1.2;
+    --nc-lh-snug: 1.35;
     --nc-lh-normal: 1.55;
-    --nc-lh-reading: 1.64;
+    --nc-lh-reading: 1.62;
     --nc-lh-relaxed: 1.72;
 
-    /* 光学字距：大字收紧、正文中性、小字略放 */
+    /* 字号相关的字距（大字号收紧、小字号放开；不写一个万能值） */
     --nc-track-display: -0.022em;
-    --nc-track-title: -0.012em;
-    --nc-track-ui: 0em;
-    --nc-track-meta: 0.01em;
+    --nc-track-title: -0.014em;
+    --nc-track-ui: 0.002em;
+    --nc-track-meta: 0.012em;
 
     /* ---------- 安全区（viewport-fit=cover） ---------- */
     --nc-safe-top: env(safe-area-inset-top, 0px);
     --nc-safe-right: env(safe-area-inset-right, 0px);
     --nc-safe-bottom: env(safe-area-inset-bottom, 0px);
     --nc-safe-left: env(safe-area-inset-left, 0px);
-    --nc-mobile-tabbar-h: 60px;
-    --nc-mobile-tabbar-gap: 10px;
+    --nc-mobile-tabbar-h: 62px;
+    --nc-mobile-tabbar-gap: 8px;
     --nc-mobile-tabbar-inset: calc(var(--nc-mobile-tabbar-h) + var(--nc-mobile-tabbar-gap) + var(--nc-safe-bottom));
 
     /* ---------- 间距（4px 栅格） ---------- */
@@ -64,44 +57,44 @@
     --nc-space-10: 40px;
     --nc-space-12: 48px;
 
-    /* ---------- 圆角层级 ---------- */
-    --nc-radius-2xs: 3px;
-    --nc-radius-xs: 5px;
-    --nc-radius-sm: 7px;
-    --nc-radius-md: 10px;
-    --nc-radius-lg: 13px;
+    /* ---------- 圆角（层级化，不只有一个半径） ---------- */
+    --nc-radius-2xs: 2px;
+    --nc-radius-xs: 4px;
+    --nc-radius-sm: 6px;
+    --nc-radius-md: 9px;
+    --nc-radius-lg: 12px;
     --nc-radius-xl: 16px;
-    --nc-radius-2xl: 22px;
+    --nc-radius-2xl: 20px;
     --nc-radius-pill: 999px;
 
-    /* 工作区统一几何尺寸 */
-    --nc-reading-width: 820px;
+    /* 阅读版心：笔记正文与聊天消息共用的**内容**宽度（左右留白由各自容器控制） */
+    --nc-reading-width: 896px;
+
+    /* 工作区统一顶栏与侧栏尺寸（笔记本 / nChat / 创意工坊 / 设置共用） */
     --nc-topbar-h: 52px;
     --nc-topbar-h-mobile: 48px;
-    --nc-sidebar-w: 256px;
+    --nc-sidebar-w: 260px;
 
-    /* ---------- 动效曲线与时长（iOS / Emil Kowalski 规范） ---------- */
-    --nc-ease: cubic-bezier(0.23, 1, 0.32, 1);
-    --nc-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    /* ---------- 动效（iOS / Emil Kowalski 减速曲线规范） ---------- */
+    --nc-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --nc-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     --nc-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-    --nc-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
-    --nc-ease-drawer: var(--nc-ease-sheet);
-    --nc-ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
-    --nc-ease-emphasized: var(--nc-ease-out);
-    --nc-ease-exit: var(--nc-ease-out);
+    --nc-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --nc-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+    --nc-ease-emphasized: cubic-bezier(0.2, 0.9, 0.25, 1);
+    --nc-ease-exit: cubic-bezier(0.4, 0, 1, 1);
 
     --nc-dur-press: 90ms;
-    --nc-dur-fast: 140ms;
-    --nc-dur: 180ms;
-    --nc-dur-base: 200ms;
+    --nc-dur-fast: 120ms;
+    --nc-dur: 160ms;
     --nc-dur-slow: 220ms;
-    --nc-dur-page: 0ms;
-    --nc-dur-panel: 280ms;
-    --nc-dur-sheet: 280ms;
+    --nc-dur-page: 120ms;
+    --nc-dur-panel: 320ms;
     --nc-dur-tip: 125ms;
-    --nc-dur-exit: 150ms;
+    --nc-dur-exit: 120ms;
     --nc-dur-scrim: 180ms;
 
+    /* 按压反馈：只做 3% 缩放，按下即时、释放快速回弹 */
     --nc-press-scale: 0.97;
 
     /* 控件高度（触控目标） */
@@ -119,221 +112,223 @@
     --nc-z-toast: 1100;
     --nc-z-tooltip: 1150;
 
-    /* ---------- 深色：中性石墨（无蓝紫偏色、无环境光斑） ---------- */
-    --nc-bg: #0d0f12;
-    --nc-bg-soft: #111419;
-    --nc-surface: #15181e;
-    --nc-surface-2: #1c2028;
-    --nc-surface-3: #242934;
-    --nc-surface-hover: #212630;
-    --nc-elevated: #1a1e26;
-    --nc-input-bg: rgba(9, 11, 15, 0.62);
-    --nc-border: rgba(255, 255, 255, 0.08);
-    --nc-border-strong: rgba(255, 255, 255, 0.15);
-    --nc-border-faint: rgba(255, 255, 255, 0.045);
-    --nc-text: #f2f4f8;
-    --nc-text-2: #9ba5b4;
-    --nc-text-3: #7d8898;
-    --nc-text-invert: #0d0f12;
-    --nc-text-on-accent: #ffffff;
-    --nc-switch-knob: #ffffff;
+    /* ---------- 深色：石墨 ---------- */
+    --nc-bg: #0b0e13;
+    --nc-bg-soft: #0f141b;
+    --nc-surface: #131922;
+    --nc-surface-2: #18212c;
+    --nc-surface-3: #1e2936;
+    --nc-surface-hover: #1b2531;
+    --nc-elevated: #161d28;
+    --nc-input-bg: rgba(8, 11, 16, 0.55);
+    --nc-border: rgba(255, 255, 255, 0.075);
+    --nc-border-strong: rgba(255, 255, 255, 0.14);
+    --nc-border-faint: rgba(255, 255, 255, 0.035);
+    --nc-text: #edf1f7;
+    --nc-text-2: #9aa7b8;
+    --nc-text-3: #8b98a8;
+    --nc-text-invert: #0b0e13;
+    --nc-text-on-accent: var(--nc-text-invert);
+    --nc-switch-knob: #0b0e13;
+    --nc-accent: #6ea8fe;
+    --nc-accent-hover: #8cbcff;
+    --nc-accent-soft: rgba(110, 168, 254, 0.13);
+    --nc-accent-faint: rgba(110, 168, 254, 0.06);
+    --nc-accent-ring: rgba(110, 168, 254, 0.3);
+    --nc-accent-2: #a78bfa;
+    --nc-gradient-accent: linear-gradient(135deg, #6ea8fe 0%, #a78bfa 100%);
+    --nc-gradient-accent-soft: linear-gradient(135deg, rgba(110, 168, 254, 0.15), rgba(167, 139, 250, 0.12));
+    --nc-time: #d8b06a;
+    --nc-time-soft: rgba(216, 176, 106, 0.12);
+    --nc-success: #45d6a0;
+    --nc-success-soft: rgba(69, 214, 160, 0.12);
+    --nc-warning: #e8b45a;
+    --nc-warning-soft: rgba(232, 180, 90, 0.12);
+    --nc-danger: #ff7a72;
+    --nc-danger-soft: rgba(255, 122, 114, 0.12);
+    --nc-danger-ring: rgba(255, 122, 114, 0.28);
+    --nc-priority-low: #6ea8fe;
+    --nc-priority-normal: #828fa0;
+    --nc-priority-high: #e8a45a;
+    --nc-priority-urgent: #ff7a72;
+    --nc-priority-low-soft: rgba(110, 168, 254, 0.14);
+    --nc-priority-normal-soft: rgba(130, 143, 160, 0.12);
+    --nc-priority-high-soft: rgba(232, 164, 90, 0.16);
+    --nc-priority-urgent-soft: rgba(255, 122, 114, 0.18);
 
-    /* 单一纯净 iOS 系统蓝 */
-    --nc-accent: #409cff;
-    --nc-accent-hover: #64b0ff;
-    --nc-accent-soft: rgba(64, 156, 255, 0.14);
-    --nc-accent-faint: rgba(64, 156, 255, 0.07);
-    --nc-accent-ring: rgba(64, 156, 255, 0.34);
+    /* ---------- 材质 / 效果（标准模式：Apple Liquid Glass 拟态玻璃；Lite 会全部移除） ---------- */
+    --nc-glass: rgba(18, 24, 34, 0.62);
+    --nc-glass-bg: rgba(18, 24, 34, 0.56);
+    --nc-glass-blur: saturate(180%) blur(20px);
+    --nc-glass-panel: rgba(24, 31, 44, 0.70);
+    --nc-glass-panel-blur: saturate(180%) blur(22px);
+    --nc-scrim-blur: saturate(135%) blur(8px);
+    --nc-glass-highlight: rgba(255, 255, 255, 0.16);
+    --nc-overlay: rgba(4, 6, 10, 0.58);
 
-    /* 语义色 */
-    --nc-time: #dca854;
-    --nc-time-soft: rgba(220, 168, 84, 0.13);
-    --nc-success: #34c789;
-    --nc-success-soft: rgba(52, 199, 137, 0.13);
-    --nc-warning: #e5a93c;
-    --nc-warning-soft: rgba(229, 169, 60, 0.13);
-    --nc-danger: #ff6961;
-    --nc-danger-soft: rgba(255, 105, 97, 0.13);
-    --nc-danger-ring: rgba(255, 105, 97, 0.30);
-
-    --nc-priority-low: #409cff;
-    --nc-priority-normal: #7d8898;
-    --nc-priority-high: #e5a93c;
-    --nc-priority-urgent: #ff6961;
-    --nc-priority-low-soft: rgba(64, 156, 255, 0.14);
-    --nc-priority-normal-soft: rgba(125, 136, 152, 0.13);
-    --nc-priority-high-soft: rgba(229, 169, 60, 0.15);
-    --nc-priority-urgent-soft: rgba(255, 105, 97, 0.16);
-
-    /* ---------- 静谧材质令牌（标准模式；Lite 下集中清零） ---------- */
-    --nc-glass: rgba(21, 24, 30, 0.74);
-    --nc-glass-bg: rgba(21, 24, 30, 0.74);
-    --nc-glass-blur: saturate(160%) blur(16px);
-    --nc-glass-panel: rgba(26, 30, 38, 0.88);
-    --nc-glass-panel-blur: saturate(170%) blur(20px);
-    --nc-scrim-blur: saturate(120%) blur(6px);
-    --nc-glass-highlight: rgba(255, 255, 255, 0.08);
-    --nc-overlay: rgba(4, 6, 9, 0.56);
-
-    --nc-material-chrome-bg: rgba(19, 22, 28, 0.78);
-    --nc-material-float-bg: rgba(26, 30, 38, 0.82);
-    --nc-material-sheet-bg: #161a22;
-    --nc-material-modal-bg: #1a1e26;
+    /* ---------- 材质档位（Apple Liquid Glass：高饱和通透 + 双层镜面边缘高光） ---------- */
+    --nc-material-chrome-bg: rgba(16, 22, 31, 0.76);
+    --nc-material-float-bg: rgba(24, 31, 44, 0.66);
+    --nc-material-sheet-bg: rgba(19, 26, 36, 0.80);
+    --nc-material-modal-bg: rgba(26, 34, 48, 0.68);
     --nc-material-scrim: var(--nc-overlay);
-    --nc-material-edge: rgba(255, 255, 255, 0.09);
-    --nc-material-rim: rgba(255, 255, 255, 0.15);
-    --nc-material-specular: rgba(255, 255, 255, 0.12);
-    --nc-material-inner-ring: transparent;
-    --nc-material-bottom-shade: rgba(0, 0, 0, 0.22);
-    --nc-material-sheen: none;
-    --nc-material-saturate: 170%;
-    --nc-blur-chrome: 16px;
+    --nc-material-edge: rgba(255, 255, 255, 0.14);
+    --nc-material-rim: rgba(255, 255, 255, 0.28);
+    --nc-material-specular: rgba(255, 255, 255, 0.24);
+    --nc-material-inner-ring: rgba(255, 255, 255, 0.08);
+    --nc-material-bottom-shade: rgba(0, 0, 0, 0.24);
+    --nc-material-sheen: linear-gradient(148deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 44%, rgba(255, 255, 255, 0.05) 100%);
+    --nc-material-saturate: 180%;
+    --nc-blur-chrome: 14px;
     --nc-blur-float: 20px;
-    --nc-blur-sheet: 0px;
-    --nc-blur-scrim: 6px;
+    --nc-blur-sheet: 0px; /* 面板由 scrim 提供模糊，避免玻璃叠玻璃 */
+    --nc-blur-scrim: 8px;
     --nc-elev-border: var(--nc-border-strong);
-
-    --nc-ambient: none;
-    --nc-brand-bg: var(--nc-accent);
+    --nc-shadow-float: var(--nc-shadow-2);
+    --nc-shadow-sheet: var(--nc-shadow-3);
+    --nc-ambient:
+        radial-gradient(960px 540px at 84% -12%, rgba(110, 168, 254, 0.11), transparent 62%),
+        radial-gradient(780px 460px at 2% 108%, rgba(216, 176, 106, 0.06), transparent 60%),
+        linear-gradient(180deg, #0b0e13 0%, #0b0e13 100%);
+    --nc-grid: none;
+    --nc-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 42%);
+    --nc-brand-bg: var(--nc-gradient-accent);
     --nc-brand-fg: #ffffff;
+    --nc-brand-shadow: 0 4px 14px -6px rgba(110, 168, 254, 0.5);
+    --nc-hover-lift: translateY(-1px);
     --nc-enter-y: 6px;
     --nc-enter-scale: 0.985;
 
-    --nc-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.24);
-    --nc-shadow-2: 0 12px 32px -12px rgba(0, 0, 0, 0.56), 0 2px 6px -2px rgba(0, 0, 0, 0.32);
-    --nc-shadow-3: 0 24px 64px -20px rgba(0, 0, 0, 0.68), 0 6px 18px -6px rgba(0, 0, 0, 0.36);
-    --nc-shadow-float: var(--nc-shadow-2);
-    --nc-shadow-sheet: var(--nc-shadow-3);
-    --nc-shadow-accent: 0 4px 14px -6px rgba(64, 156, 255, 0.45);
+    --nc-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.22);
+    --nc-shadow-2: 0 14px 36px -18px rgba(0, 0, 0, 0.6), 0 2px 8px -3px rgba(0, 0, 0, 0.35);
+    --nc-shadow-3: 0 32px 80px -28px rgba(0, 0, 0, 0.72), 0 8px 22px -8px rgba(0, 0, 0, 0.4);
+    --nc-shadow-accent: 0 6px 20px -8px rgba(110, 168, 254, 0.5);
 
-    --nc-bg-page: var(--nc-bg);
-    --nc-code-bg: rgba(0, 0, 0, 0.34);
-    --nc-code-border: rgba(255, 255, 255, 0.08);
-    --nc-scrollbar: rgba(255, 255, 255, 0.14);
-    --nc-scrollbar-hover: rgba(255, 255, 255, 0.26);
+    --nc-bg-page: var(--nc-ambient);
+    --nc-code-bg: rgba(3, 5, 9, 0.5);
+    --nc-code-border: rgba(255, 255, 255, 0.09);
+    --nc-scrollbar: rgba(255, 255, 255, 0.13);
+    --nc-scrollbar-hover: rgba(255, 255, 255, 0.24);
     --nc-focus-ring: 0 0 0 3px var(--nc-accent-ring);
+    --nc-mask-fade: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.5));
 
-    /* 工具提示 */
-    --nc-tip-bg: #20252f;
-    --nc-tip-fg: #f2f4f8;
-    --nc-tip-border: rgba(255, 255, 255, 0.12);
-    --nc-tip-shadow: 0 8px 22px -10px rgba(0, 0, 0, 0.65), 0 2px 6px -2px rgba(0, 0, 0, 0.35);
+    /* 工具提示：深色浮层在两种主题下都保持稳定对比（不跟随页面底色） */
+    --nc-tip-bg: #1f2734;
+    --nc-tip-fg: #eef3fa;
+    --nc-tip-border: rgba(255, 255, 255, 0.14);
+    --nc-tip-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.72), 0 2px 6px -2px rgba(0, 0, 0, 0.42);
 
     /* 数字排版 */
     --nc-num-feat: "tnum" 1, "lnum" 1;
 }
 
-/* ---------- 浅色：画廊冷白纸面 ---------- */
+/* ---------- 浅色：冷纸面 ---------- */
 html[data-theme="light"] {
-    --nc-bg: #f5f6f8;
-    --nc-bg-soft: #eff1f4;
+    --nc-bg: #f4f5f7;
+    --nc-bg-soft: #eef0f3;
     --nc-surface: #ffffff;
-    --nc-surface-2: #f4f5f7;
-    --nc-surface-3: #e9ecf1;
-    --nc-surface-hover: #eef0f4;
+    --nc-surface-2: #f7f8fa;
+    --nc-surface-3: #edeff3;
+    --nc-surface-hover: #eef1f5;
     --nc-elevated: #ffffff;
-    --nc-input-bg: rgba(255, 255, 255, 0.92);
-    --nc-border: rgba(15, 23, 42, 0.085);
-    --nc-border-strong: rgba(15, 23, 42, 0.16);
-    --nc-border-faint: rgba(15, 23, 42, 0.048);
-    --nc-text: #111418;
-    --nc-text-2: #525c6b;
-    --nc-text-3: #687385;
+    --nc-input-bg: rgba(255, 255, 255, 0.86);
+    --nc-border: rgba(20, 24, 32, 0.09);
+    --nc-border-strong: rgba(20, 24, 32, 0.17);
+    --nc-border-faint: rgba(20, 24, 32, 0.05);
+    --nc-text: #15181d;
+    --nc-text-2: #56616f;
+    --nc-text-3: #5c6a7a;
     --nc-text-invert: #ffffff;
-    --nc-text-on-accent: #ffffff;
+    --nc-text-on-accent: var(--nc-text-invert);
     --nc-switch-knob: #ffffff;
+    --nc-accent: #2a63c8;
+    --nc-accent-hover: #255cc0;
+    --nc-accent-soft: rgba(47, 111, 219, 0.1);
+    --nc-accent-faint: rgba(47, 111, 219, 0.05);
+    --nc-accent-ring: rgba(47, 111, 219, 0.24);
+    --nc-accent-2: #7c5cf5;
+    --nc-gradient-accent: linear-gradient(135deg, #2f6fdb 0%, #7c5cf5 100%);
+    --nc-gradient-accent-soft: linear-gradient(135deg, rgba(47, 111, 219, 0.12), rgba(124, 92, 245, 0.1));
+    --nc-time: #8a5c12;
+    --nc-time-soft: rgba(138, 92, 18, 0.1);
+    --nc-success: #0b7a54;
+    --nc-success-soft: rgba(11, 122, 84, 0.1);
+    --nc-warning: #8a5c12;
+    --nc-warning-soft: rgba(168, 114, 27, 0.1);
+    --nc-danger: #c53b3b;
+    --nc-danger-soft: rgba(197, 59, 59, 0.09);
+    --nc-danger-ring: rgba(197, 59, 59, 0.24);
+    --nc-priority-low: #2f6fdb;
+    --nc-priority-normal: #5f6c7b;
+    --nc-priority-high: #8a5c12;
+    --nc-priority-urgent: #c53b3b;
+    --nc-priority-low-soft: rgba(47, 111, 219, 0.10);
+    --nc-priority-normal-soft: rgba(95, 108, 123, 0.08);
+    --nc-priority-high-soft: rgba(138, 92, 18, 0.12);
+    --nc-priority-urgent-soft: rgba(197, 59, 59, 0.12);
 
-    --nc-accent: #007aff;
-    --nc-accent-hover: #0066d6;
-    --nc-accent-soft: rgba(0, 122, 255, 0.10);
-    --nc-accent-faint: rgba(0, 122, 255, 0.05);
-    --nc-accent-ring: rgba(0, 122, 255, 0.24);
-
-    --nc-time: #9a6510;
-    --nc-time-soft: rgba(154, 101, 16, 0.10);
-    --nc-success: #168a5a;
-    --nc-success-soft: rgba(22, 138, 90, 0.10);
-    --nc-warning: #9a6510;
-    --nc-warning-soft: rgba(154, 101, 16, 0.10);
-    --nc-danger: #d9383a;
-    --nc-danger-soft: rgba(217, 56, 58, 0.09);
-    --nc-danger-ring: rgba(217, 56, 58, 0.24);
-
-    --nc-priority-low: #007aff;
-    --nc-priority-normal: #687385;
-    --nc-priority-high: #9a6510;
-    --nc-priority-urgent: #d9383a;
-    --nc-priority-low-soft: rgba(0, 122, 255, 0.10);
-    --nc-priority-normal-soft: rgba(104, 115, 133, 0.09);
-    --nc-priority-high-soft: rgba(154, 101, 16, 0.11);
-    --nc-priority-urgent-soft: rgba(217, 56, 58, 0.11);
-
-    --nc-glass: rgba(255, 255, 255, 0.78);
-    --nc-glass-bg: rgba(255, 255, 255, 0.78);
-    --nc-glass-blur: saturate(165%) blur(16px);
-    --nc-glass-panel: rgba(255, 255, 255, 0.90);
+    --nc-glass: rgba(255, 255, 255, 0.70);
+    --nc-glass-bg: rgba(255, 255, 255, 0.64);
+    --nc-glass-blur: saturate(175%) blur(18px);
+    --nc-glass-panel: rgba(255, 255, 255, 0.80);
     --nc-glass-panel-blur: saturate(175%) blur(20px);
-    --nc-scrim-blur: saturate(120%) blur(6px);
-    --nc-glass-highlight: rgba(255, 255, 255, 0.85);
-    --nc-overlay: rgba(15, 23, 42, 0.26);
+    --nc-scrim-blur: saturate(125%) blur(8px);
+    --nc-glass-highlight: rgba(255, 255, 255, 0.92);
+    --nc-overlay: rgba(15, 18, 24, 0.28);
 
-    --nc-material-chrome-bg: rgba(250, 251, 253, 0.84);
-    --nc-material-float-bg: rgba(255, 255, 255, 0.86);
-    --nc-material-sheet-bg: #ffffff;
-    --nc-material-modal-bg: #ffffff;
+    --nc-material-chrome-bg: rgba(252, 253, 255, 0.82);
+    --nc-material-float-bg: rgba(255, 255, 255, 0.74);
+    --nc-material-sheet-bg: rgba(252, 253, 255, 0.86);
+    --nc-material-modal-bg: rgba(255, 255, 255, 0.78);
     --nc-material-scrim: var(--nc-overlay);
-    --nc-material-edge: rgba(255, 255, 255, 0.9);
-    --nc-material-rim: rgba(255, 255, 255, 0.96);
-    --nc-material-specular: rgba(255, 255, 255, 0.9);
-    --nc-material-inner-ring: transparent;
-    --nc-material-bottom-shade: rgba(15, 23, 42, 0.06);
-    --nc-material-sheen: none;
-    --nc-material-saturate: 170%;
+    --nc-material-edge: rgba(255, 255, 255, 0.92);
+    --nc-material-rim: rgba(255, 255, 255, 0.98);
+    --nc-material-specular: rgba(255, 255, 255, 0.95);
+    --nc-material-inner-ring: rgba(255, 255, 255, 0.65);
+    --nc-material-bottom-shade: rgba(16, 24, 40, 0.08);
+    --nc-material-sheen: linear-gradient(148deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.16) 46%, rgba(255, 255, 255, 0.34) 100%);
+    --nc-material-saturate: 175%;
     --nc-elev-border: var(--nc-border);
-
-    --nc-ambient: none;
-    --nc-brand-bg: var(--nc-accent);
+    --nc-ambient:
+        radial-gradient(960px 540px at 84% -12%, rgba(42, 99, 200, 0.08), transparent 62%),
+        radial-gradient(780px 460px at 2% 108%, rgba(138, 92, 18, 0.05), transparent 60%),
+        linear-gradient(180deg, #f4f5f7 0%, #f4f5f7 100%);
+    --nc-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.65), transparent 46%);
+    --nc-brand-bg: var(--nc-gradient-accent);
     --nc-brand-fg: #ffffff;
+    --nc-brand-shadow: 0 4px 14px -6px rgba(47, 111, 219, 0.4);
 
-    --nc-shadow-1: 0 1px 2px rgba(15, 23, 42, 0.05);
-    --nc-shadow-2: 0 12px 30px -14px rgba(15, 23, 42, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.06);
-    --nc-shadow-3: 0 24px 60px -22px rgba(15, 23, 42, 0.22), 0 6px 18px -6px rgba(15, 23, 42, 0.10);
-    --nc-shadow-float: var(--nc-shadow-2);
-    --nc-shadow-sheet: var(--nc-shadow-3);
-    --nc-shadow-accent: 0 4px 14px -6px rgba(0, 122, 255, 0.34);
+    --nc-shadow-1: 0 1px 2px rgba(16, 20, 28, 0.05);
+    --nc-shadow-2: 0 14px 36px -20px rgba(16, 20, 28, 0.22), 0 2px 8px -3px rgba(16, 20, 28, 0.07);
+    --nc-shadow-3: 0 32px 80px -30px rgba(16, 20, 28, 0.3), 0 8px 22px -10px rgba(16, 20, 28, 0.12);
+    --nc-shadow-accent: 0 6px 20px -8px rgba(47, 111, 219, 0.4);
 
-    --nc-bg-page: var(--nc-bg);
-    --nc-code-bg: rgba(15, 23, 42, 0.05);
-    --nc-code-border: rgba(15, 23, 42, 0.12);
-    --nc-scrollbar: rgba(15, 23, 42, 0.16);
-    --nc-scrollbar-hover: rgba(15, 23, 42, 0.28);
+    --nc-bg-page: var(--nc-ambient);
+    --nc-code-bg: rgba(20, 24, 32, 0.065);
+    --nc-code-border: rgba(20, 24, 32, 0.14);
+    --nc-scrollbar: rgba(20, 24, 32, 0.16);
+    --nc-scrollbar-hover: rgba(20, 24, 32, 0.28);
     --nc-focus-ring: 0 0 0 3px var(--nc-accent-ring);
-
-    --nc-tip-bg: #1e232c;
-    --nc-tip-fg: #f5f7fa;
-    --nc-tip-border: rgba(255, 255, 255, 0.12);
-    --nc-tip-shadow: 0 8px 22px -10px rgba(15, 23, 42, 0.35), 0 2px 6px -2px rgba(15, 23, 42, 0.16);
 }
 
-/* ==========================================================================
- * Lite 性能模式：标准模式的纯效果减法（几何尺寸与布局 0px 偏移）
- * 去掉模糊、阴影、位移/缩放动效与装饰效果；保留 80–120ms 颜色/边框即时反馈
- * 与核心功能性状态指示（spinner / typing / caret）。
- * ========================================================================== */
+/* ---------- Lite 性能模式：标准模式的减法 ----------
+ * 只去掉高级动效与页面特效：ambient、网格、玻璃/模糊、渐变、阴影、悬浮位移、
+ * 进入位移/缩放、以及非必要的动画时长；布局、字阶、颜色语义、即时反馈全部保留。
+ * ------------------------------------------------------------------------- */
 html[data-lite="true"] {
+    /* 无模糊时加深遮罩，补偿“推后一层”的层次感（几何与色相不变） */
     --nc-overlay: rgba(4, 6, 10, 0.72);
 
+    /* Lite 不再把所有过渡归零：保留按压/淡入/颜色反馈，只去掉重动效 */
     --nc-dur-press: 80ms;
-    --nc-dur-fast: 110ms;
-    --nc-dur: 120ms;
-    --nc-dur-base: 120ms;
-    --nc-dur-slow: 120ms;
+    --nc-dur-fast: 120ms;
+    --nc-dur: 140ms;
+    --nc-dur-slow: 140ms;
     --nc-dur-page: 0ms;
-    --nc-dur-panel: 0ms;
-    --nc-dur-sheet: 0ms;
+    --nc-dur-panel: 120ms;
     --nc-dur-tip: 0ms;
     --nc-dur-exit: 100ms;
-    --nc-dur-scrim: 100ms;
+    --nc-dur-scrim: 120ms;
 
     --nc-glass: var(--nc-surface);
     --nc-glass-bg: var(--nc-surface);
@@ -342,7 +337,6 @@ html[data-lite="true"] {
     --nc-glass-panel-blur: none;
     --nc-scrim-blur: none;
     --nc-glass-highlight: transparent;
-
     --nc-material-chrome-bg: var(--nc-surface);
     --nc-material-float-bg: var(--nc-elevated);
     --nc-material-sheet-bg: var(--nc-bg-soft);
@@ -359,26 +353,29 @@ html[data-lite="true"] {
     --nc-blur-sheet: 0px;
     --nc-blur-scrim: 0px;
     --nc-elev-border: var(--nc-border-strong);
-
+    --nc-shadow-float: none;
+    --nc-shadow-sheet: none;
     --nc-ambient: none;
+    --nc-grid: none;
+    --nc-sheen: none;
+    --nc-brand-bg: var(--nc-accent);
+    --nc-brand-shadow: none;
+    --nc-hover-lift: none;
     --nc-enter-y: 0px;
     --nc-enter-scale: 1;
-    --nc-press-scale: 1;
 
     --nc-shadow-1: none;
     --nc-shadow-2: none;
     --nc-shadow-3: none;
-    --nc-shadow-float: none;
-    --nc-shadow-sheet: none;
     --nc-shadow-accent: none;
     --nc-tip-shadow: none;
+
     --nc-bg-page: var(--nc-bg);
 }
 
-html[data-theme="light"][data-lite="true"] {
-    --nc-overlay: rgba(15, 23, 42, 0.42);
-}
-
+/* Lite：关闭高开销动效（位移/缩放/装饰性循环、骨架闪烁），
+ * 但保留“正在发生”的功能性指示（加载 spinner、流式光标、输入中三点）：
+ * 它们是 transform/opacity 合成动画，单价极低，缺失反而让状态不可读。 */
 html[data-lite="true"] *,
 html[data-lite="true"] *::before,
 html[data-lite="true"] *::after {
@@ -387,7 +384,6 @@ html[data-lite="true"] *::after {
     scroll-behavior: auto !important;
 }
 
-/* 功能性加载指示保留合成动画，防止误判卡死 */
 html[data-lite="true"] .nc-spinner,
 html[data-lite="true"] .nc-btn.is-loading::after,
 html[data-lite="true"] .nc-loading__spinner,
@@ -408,27 +404,34 @@ html[data-lite="true"] .chat-msg.is-streaming .chat-caret {
     animation-iteration-count: infinite !important;
 }
 
+html[data-lite="true"] .nc-skeleton {
+    animation: none !important;
+    background: var(--nc-surface-3);
+}
+
 @media (hover: hover) and (pointer: fine) {
     html[data-lite="true"] .nc-btn--primary:hover {
         filter: none;
     }
 }
 
-/* ---------- 系统减少动效：保留温和透明度过渡，移除位移动效 ---------- */
+html[data-theme="light"][data-lite="true"] {
+    --nc-overlay: rgba(15, 18, 24, 0.42);
+}
+
+/* ---------- 系统级减少动效：保留可读的淡入，去掉位移 ---------- */
 @media (prefers-reduced-motion: reduce) {
     :root {
         --nc-dur-press: 80ms;
         --nc-dur-fast: 120ms;
         --nc-dur: 120ms;
-        --nc-dur-base: 120ms;
         --nc-dur-slow: 120ms;
         --nc-dur-page: 0ms;
         --nc-dur-panel: 120ms;
-        --nc-dur-sheet: 120ms;
         --nc-dur-tip: 0ms;
         --nc-enter-y: 0px;
         --nc-enter-scale: 1;
-        --nc-press-scale: 1;
+        --nc-hover-lift: none;
     }
 
     *,
@@ -439,6 +442,7 @@ html[data-lite="true"] .chat-msg.is-streaming .chat-caret {
         scroll-behavior: auto !important;
     }
 
+    /* 功能性指示保留，避免“看起来卡死” */
     .nc-spinner,
     .nc-btn.is-loading::after,
     .nc-loading__spinner,
@@ -450,33 +454,27 @@ html[data-lite="true"] .chat-msg.is-streaming .chat-caret {
     }
 }
 
-/* ---------- 系统辅助功能：降低透明度 / 提高对比度 ---------- */
+/* ==========================================================================
+ * 系统辅助功能：降低透明度 / 提高对比度
+ * 通过重定义玻璃 token，让导轨、页头、聊天栏等所有 chrome 一起回退，
+ * 避免只处理 .nc-material-* 而漏掉旧 .nc-glass 组件。
+ * ========================================================================== */
 @media (prefers-reduced-transparency: reduce) {
     :root {
-        --nc-glass: var(--nc-surface);
         --nc-glass-bg: var(--nc-surface);
         --nc-glass-blur: none;
         --nc-glass-highlight: transparent;
         --nc-glass-panel: var(--nc-elevated);
         --nc-glass-panel-blur: none;
-        --nc-material-chrome-bg: var(--nc-surface);
-        --nc-material-float-bg: var(--nc-elevated);
-        --nc-blur-chrome: 0px;
-        --nc-blur-float: 0px;
     }
 }
 
 @media (prefers-contrast: more) {
     :root {
-        --nc-glass: var(--nc-surface);
         --nc-glass-bg: var(--nc-surface);
         --nc-glass-blur: none;
         --nc-glass-highlight: var(--nc-border-strong);
         --nc-glass-panel: var(--nc-elevated);
         --nc-glass-panel-blur: none;
-        --nc-material-chrome-bg: var(--nc-surface);
-        --nc-material-float-bg: var(--nc-elevated);
-        --nc-blur-chrome: 0px;
-        --nc-blur-float: 0px;
     }
 }

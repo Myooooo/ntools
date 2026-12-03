@@ -2,31 +2,56 @@
 <html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>倒数日</title>
 <link rel="stylesheet" href="../../../css/tokens.css">
 <link rel="stylesheet" href="_shared.css">
 <style>
-  body{max-width:760px}
+  :root{--bg:#0b0e13;--panel:#131922;--text:#edf1f7;--text2:#9aa7b8;--line:rgba(255,255,255,.1);
+    --accent:#6ea8fe;--warn:#e8b45a;--soft:rgba(110,168,254,.14);--hero:linear-gradient(135deg,#5b8cff,#8b5cf6)}
+  html[data-theme="light"]{--bg:#f4f5f7;--panel:#fff;--text:#15181d;--text2:#56616f;--line:rgba(0,0,0,.1);
+    --accent:#2a63c8;--warn:#8a5c12;--soft:rgba(47,111,219,.1);--hero:linear-gradient(135deg,#2a63c8,#7c5cf5)}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  body{padding:20px 22px 26px;max-width:760px;margin:0 auto}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .title{font-size:16px;font-weight:650}
   .form{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
   .form input{width:auto}
   .form #name{flex:1 1 240px;min-width:0}
   .form #date{flex:0 0 180px}
   .form button{flex:0 0 auto}
+  input{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:inherit;font-size:12.5px}
+  input:focus{outline:none;border-color:var(--accent)}
+  button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;padding:8px 14px;font:inherit;font-size:12.5px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);border-color:transparent;color:#fff;font-weight:600}
   .list{display:flex;flex-direction:column;gap:10px}
   .item{position:relative;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
-  .item.today{background:var(--accent);border-color:transparent;color:var(--nc-text-on-accent)}
+  .item.today{background:var(--hero);border-color:transparent;color:var(--nc-text-on-accent)}
   .days{font-size:32px;font-weight:750;min-width:86px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
   .days small{font-size:12px;font-weight:500;margin-left:3px;opacity:.85}
   .meta{flex:1;min-width:0}
   .name{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .date{font-size:11.5px;color:var(--text2);margin-top:2px}
-  .item.today .date,.item.today .del{color:var(--nc-text-on-accent);opacity:.78}
+  .item.today .date{color:var(--nc-text-on-accent);opacity:.72}
+  .item.today .del{color:var(--nc-text-on-accent);opacity:.72}
   .del{border:0;background:transparent;color:var(--text2);cursor:pointer;font-size:15px;padding:2px 6px;border-radius:6px}
-  @media (hover: hover) and (pointer: fine){.del:hover{color:var(--text);background:var(--soft)}}
+  .del:hover{color:var(--text);background:var(--soft)}
   .empty{padding:26px;text-align:center;color:var(--text2);font-size:12.5px}
+  .hint{margin-top:14px;font-size:11.5px;color:var(--text2);line-height:1.6}
+
+  /* v8：跟随主应用令牌 */
+  :root,html[data-theme="light"]{
+    --bg:var(--nc-bg);--panel:var(--nc-surface);--text:var(--nc-text);
+    --text2:var(--nc-text-2);--line:var(--nc-border);--accent:var(--nc-accent);
+    --ok:var(--nc-success);--bad:var(--nc-danger);--warn:var(--nc-warning);
+    --soft:var(--nc-accent-soft);
+    --hero:linear-gradient(135deg,var(--nc-accent),var(--nc-accent-2));
+  }
+  html,body{font-family:var(--nc-font-sans)}
 </style>
-<script src="../../../js/nc-select.js"></script>
+<link rel="stylesheet" href="_controls.css">
 <script src="_shared.js"></script>
 </head>
 <body>

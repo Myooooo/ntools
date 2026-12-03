@@ -4,7 +4,7 @@
  */
 'use strict';
 
-var CACHE_VERSION = 'ntools-v10.0.0';
+var CACHE_VERSION = 'ntools-v9.9.0';
 var CACHE_NAME = CACHE_VERSION;
 var CORE_ASSETS = [
     './css/base.css',
@@ -36,12 +36,11 @@ var CORE_ASSETS = [
     './css/katex.min.css',
     './css/mail.css',
     './css/materials.css',
-    './css/notes.css',
+    './css/rail.css',
     './css/settings.css',
-    './css/shell.css',
     './css/timeline.css',
-    './css/todo.css',
     './css/tokens.css',
+    './css/tools.css',
     './css/workshop.css',
     './img/apple-touch-icon.png',
     './img/favicon.svg',
@@ -68,11 +67,11 @@ var CORE_ASSETS = [
     './js/mail/email-manager.html',
     './js/mail/mail-app.js',
     './js/mail/mail-icons.js',
+    './js/mail/mail-select.js',
     './js/markdown-enhance.js',
     './js/marked.min.js',
     './js/message-view.js',
     './js/modules.js',
-    './js/nc-select.js',
     './js/notes-db.js',
     './js/notes-editor.js',
     './js/notes-index.js',
@@ -101,7 +100,6 @@ var CORE_ASSETS = [
     './js/settings-store.js',
     './js/settings-view.js',
     './js/settings-workshop.js',
-    './js/sheet-gesture.js',
     './js/sse.js',
     './js/storage.js',
     './js/theme-boot.js',
@@ -122,6 +120,7 @@ var CORE_ASSETS = [
     './js/workshop-db.js',
     './js/workshop-store.js',
     './js/workshop-view.js',
+    './js/workshop/builtin/_controls.css',
     './js/workshop/builtin/_shared.css',
     './js/workshop/builtin/_shared.js',
     './js/workshop/builtin/calculator-engine.js',

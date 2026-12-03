@@ -29,7 +29,7 @@
         document.documentElement.setAttribute('data-theme', next);
         document.documentElement.style.colorScheme = next;
         var themeMeta = document.querySelector('meta[name="theme-color"]');
-        if (themeMeta) themeMeta.setAttribute('content', next === 'light' ? '#f5f6f8' : '#0d0f12');
+        if (themeMeta) themeMeta.setAttribute('content', next === 'light' ? '#f4f5f7' : '#0b0e13');
         events.emit(NC.eventNames.themeChanged, { theme: next });
         return next;
     }

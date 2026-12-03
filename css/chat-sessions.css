@@ -16,6 +16,10 @@
     overflow: hidden;
     border-right: 1px solid var(--nc-border);
     background: var(--nc-surface);
+    transition:
+        width var(--nc-dur-panel) var(--nc-ease-drawer),
+        flex-basis var(--nc-dur-panel) var(--nc-ease-drawer),
+        border-color var(--nc-dur) var(--nc-ease);
 }
 
 .chat-app.is-sessions-collapsed .chat-sessions {
@@ -93,6 +97,7 @@
     outline: none;
     transition:
         border-color var(--nc-dur-fast) var(--nc-ease),
+        box-shadow var(--nc-dur-fast) var(--nc-ease),
         background-color var(--nc-dur-fast) var(--nc-ease);
 }
 

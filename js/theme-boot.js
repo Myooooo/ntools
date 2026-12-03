@@ -31,5 +31,5 @@
     root.style.colorScheme = theme;
 
     var themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f5f6f8' : '#0d0f12');
+    if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f4f5f7' : '#0b0e13');
 })();

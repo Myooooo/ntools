@@ -1025,17 +1025,6 @@
                     } catch (err) { /* ignore */ }
                 }, 280);
             });
-            if (NC.sheetGesture && typeof NC.sheetGesture.attach === 'function') {
-                NC.sheetGesture.attach(panel, {
-                    direction: 'down',
-                    handleSelector: '.settings-sheet__head',
-                    isEnabled: function () {
-                        return global.matchMedia ? global.matchMedia('(max-width: 768px)').matches : false;
-                    },
-                    isOpen: function () { return !!open; },
-                    onClose: close
-                });
-            }
         }
         built = true;
     }

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>邮箱维护工具</title>
 <link rel="stylesheet" href="../../css/tokens.css">
 <link rel="stylesheet" href="../../css/mail.css">
@@ -114,11 +114,18 @@
 
     <!-- 悬浮操作栏 -->
     <div class="float-bar" id="floating-action-bar">
-      <span class="float-count">已勾选 <strong id="float-selected-count">0</strong> 项</span>
+      <span class="float-count"><span class="pulse"></span>已勾选 <strong id="float-selected-count">0</strong> 项</span>
       <span class="float-divider"></span>
       <button class="btn btn-primary" onclick="openRecipientModal()"><i data-icon="copy" data-w="13" data-h="13"></i>生成收件人列表</button>
       <button class="btn btn-muted" onclick="clearAllSelection()">取消选择</button>
     </div>
+  </div>
+
+  <!-- 启动加载层 -->
+  <div class="boot-mask" id="boot-mask">
+    <div class="boot-logo"><i data-icon="mail" data-w="28" data-h="28"></i></div>
+    <div class="boot-ring"></div>
+    <div class="boot-text">正在加载数据，请稍候…</div>
   </div>
 
   <!-- ==================== 模态框 ==================== -->
@@ -420,7 +427,7 @@
   <script defer src="mail-icons.js"></script>
 
   <!-- ==================== 核心业务逻辑 ==================== -->
-  <script defer src="../../js/nc-select.js"></script>
+  <script defer src="mail-select.js"></script>
   <script defer src="mail-app.js"></script>
 </body>
 </html>

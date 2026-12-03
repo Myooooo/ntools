@@ -298,28 +298,20 @@
 
     var THEME_PALETTES = {
         dark: {
-            bg: '#0d0f12', panel: '#15181e', panel2: '#1c2028',
-            text: '#f2f4f8', text2: '#9ba5b4', text3: '#7d8898',
-            line: 'rgba(255,255,255,.08)', lineStrong: 'rgba(255,255,255,.15)',
-            accent: '#409cff', accentSoft: 'rgba(64,156,255,.14)', accentRing: 'rgba(64,156,255,.34)',
-            onAccent: '#ffffff',
-            ok: '#34c789', okSoft: 'rgba(52,199,137,.13)',
-            warn: '#e5a93c', warnSoft: 'rgba(229,169,60,.13)',
-            danger: '#ff6961', dangerSoft: 'rgba(255,105,97,.13)'
+            bg: '#0b0e13', panel: '#131922', panel2: '#18212c',
+            text: '#edf1f7', text2: '#9aa7b8', text3: '#8b98a8',
+            line: 'rgba(255,255,255,.075)', lineStrong: 'rgba(255,255,255,.14)',
+            accent: '#6ea8fe', accentSoft: 'rgba(110,168,254,.13)'
         },
         light: {
-            bg: '#f5f6f8', panel: '#ffffff', panel2: '#f0f2f6',
-            text: '#111418', text2: '#525c6b', text3: '#687385',
-            line: 'rgba(15,23,42,.085)', lineStrong: 'rgba(15,23,42,.16)',
-            accent: '#007aff', accentSoft: 'rgba(0,122,255,.10)', accentRing: 'rgba(0,122,255,.24)',
-            onAccent: '#ffffff',
-            ok: '#168a5a', okSoft: 'rgba(22,138,90,.10)',
-            warn: '#9a6510', warnSoft: 'rgba(154,101,16,.10)',
-            danger: '#d9383a', dangerSoft: 'rgba(217,56,58,.09)'
+            bg: '#f4f5f7', panel: '#ffffff', panel2: '#f7f8fa',
+            text: '#15181d', text2: '#56616f', text3: '#5c6a7a',
+            line: 'rgba(20,24,32,.09)', lineStrong: 'rgba(20,24,32,.17)',
+            accent: '#2a63c8', accentSoft: 'rgba(47,111,219,.1)'
         }
     };
 
-    /** 沙箱文档里统一注入的主题、排版与动效令牌（跟随主应用深/浅色与 Lite） */
+    /** 沙箱文档里统一注入的主题变量（跟随主应用深/浅色） */
     function themeCss(theme) {
         var dark = theme !== 'light';
         var vars = dark ? THEME_PALETTES.dark : THEME_PALETTES.light;
@@ -327,29 +319,10 @@
             '--ws-bg:' + vars.bg + ';--ws-panel:' + vars.panel + ';--ws-panel-2:' + vars.panel2 + ';' +
             '--ws-text:' + vars.text + ';--ws-text-2:' + vars.text2 + ';--ws-text-3:' + vars.text3 + ';' +
             '--ws-line:' + vars.line + ';--ws-line-strong:' + vars.lineStrong + ';' +
-            '--ws-accent:' + vars.accent + ';--ws-accent-soft:' + vars.accentSoft + ';--ws-accent-ring:' + vars.accentRing + ';' +
-            '--ws-on-accent:' + vars.onAccent + ';' +
-            '--ws-ok:' + vars.ok + ';--ws-ok-soft:' + vars.okSoft + ';' +
-            '--ws-warn:' + vars.warn + ';--ws-warn-soft:' + vars.warnSoft + ';' +
-            '--ws-danger:' + vars.danger + ';--ws-danger-soft:' + vars.dangerSoft + ';' +
-            '--ws-radius:13px;--ws-radius-sm:9px;' +
-            '--ws-fs-title:20px;--ws-fs-heading:15px;--ws-fs-body:14px;--ws-fs-caption:12px;' +
-            '--ws-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;' +
-            '--nc-ease-out:cubic-bezier(0.23,1,0.32,1);--nc-ease-in-out:cubic-bezier(0.77,0,0.175,1);' +
-            '--nc-ease-sheet:cubic-bezier(0.32,0.72,0,1);--nc-ease-spring:cubic-bezier(0.34,1.32,0.64,1);' +
-            '--nc-dur-press:90ms;--nc-dur-fast:140ms;--nc-dur:180ms;--nc-dur-panel:280ms;}' +
-            '*,*::before,*::after{box-sizing:border-box;}' +
-            'html,body{margin:0;padding:0;background:var(--ws-bg);color:var(--ws-text);font-size:var(--ws-fs-body);line-height:1.55;' +
-            "font-family:var(--nc-font-sans,-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI','PingFang SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif);-webkit-font-smoothing:antialiased;}" +
-            '.ws-card{background:var(--ws-panel);border:1px solid var(--ws-line);border-radius:var(--ws-radius);padding:16px;}' +
-            '.ws-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 14px;border:1px solid var(--ws-line);border-radius:var(--ws-radius-sm);background:var(--ws-panel);color:var(--ws-text);font:inherit;font-size:13px;cursor:pointer;transition:background-color var(--nc-dur-fast) var(--nc-ease-out),border-color var(--nc-dur-fast) var(--nc-ease-out),transform var(--nc-dur-press) var(--nc-ease-out);}' +
-            '.ws-btn:active{transform:scale(0.97);}.ws-btn--primary{background:var(--ws-accent);border-color:transparent;color:var(--ws-on-accent);font-weight:600;}' +
-            '.ws-input{width:100%;min-height:36px;padding:0 10px;border:1px solid var(--ws-line);border-radius:var(--ws-radius-sm);background:var(--ws-panel-2);color:var(--ws-text);font:inherit;font-size:14px;outline:none;transition:border-color var(--nc-dur-fast) var(--nc-ease-out);}' +
-            '.ws-input:focus{border-color:var(--ws-accent);box-shadow:0 0 0 3px var(--ws-accent-soft);}' +
-            '.ws-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--ws-accent-soft);color:var(--ws-accent);font-size:12px;}' +
-            '@media(hover:hover) and (pointer:fine){.ws-btn:hover{border-color:var(--ws-line-strong);background:var(--ws-panel-2);}.ws-btn--primary:hover{filter:brightness(1.06);}}' +
-            'html[data-lite="true"] *,html[data-lite="true"] *::before,html[data-lite="true"] *::after{animation:none !important;transition:none !important;box-shadow:none !important;}' +
-            '@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms !important;transition-duration:0.001ms !important;}}';
+            '--ws-accent:' + vars.accent + ';--ws-accent-soft:' + vars.accentSoft + ';' +
+            '--ws-radius:12px;--ws-radius-sm:8px;}' +
+            'html,body{margin:0;padding:0;background:var(--ws-bg);color:var(--ws-text);' +
+            "font-family:var(--nc-font-sans,-apple-system,'Segoe UI','PingFang SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif);}";
     }
 
     /** 高度 / 错误回传桥（注入到每个沙箱文档末尾） */
@@ -487,7 +460,7 @@
                 ? '4. 可以访问 http/https 接口，但必须处理失败与超时。'
                 : '4. 不得发起任何网络请求（fetch/XHR/WebSocket 一律禁止）。',
             '5. 不要使用 top.location、parent、window.open、WebSocket；不要写 <meta http-equiv="Content-Security-Policy">、<base>、<script src> 或 <iframe>。',
-            '6. 宿主已预注入 nTools 设计与动效令牌及基础类，请直接复用以减少冗余 CSS 并保持原生质感：颜色(--ws-bg/--ws-panel/--ws-panel-2/--ws-text/--ws-text-2/--ws-text-3/--ws-line/--ws-line-strong/--ws-accent/--ws-accent-soft/--ws-on-accent/--ws-ok/--ws-warn/--ws-danger)、字号与圆角(--ws-fs-title/--ws-fs-heading/--ws-fs-body/--ws-fs-caption/--ws-mono/--ws-radius/--ws-radius-sm)、动效(--nc-ease-out/--nc-ease-sheet/--nc-ease-spring/--nc-dur-press/--nc-dur-fast/--nc-dur)、复用类(.ws-card/.ws-btn/.ws-btn--primary/.ws-input/.ws-badge)。禁止蓝紫渐变、装饰性脉冲、transition:all、未包裹 @media(hover:hover) 的 :hover；页面需自适应桌面与移动端(≤640px)并尊重 html[data-lite="true"]，禁止自动播放声音。',
+            '6. 页面要自适应宽度 ≥ 720px，跟随深/浅色（可用 CSS 变量 --ws-bg/--ws-panel/--ws-text/--ws-accent），不要自动播放声音。',
             '7. 数据只放在内存或 sessionStorage；沙箱内 localStorage/sessionStorage 为内存垫片（刷新重置），不要使用 IndexedDB、caches、serviceWorker。',
             '8. 需求不完整时先给一个可用的最小版本，不要反问。',
             '9. 所有 const/let/class 必须先声明后使用；不要写顶层立即调用却引用后面才声明变量的代码。',

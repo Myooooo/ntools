@@ -124,18 +124,6 @@
             syncDrawer(store.getUi());
             if (window.innerWidth <= 768) render({ reason: 'resize' });
         }, 180));
-        if (NC.sheetGesture && typeof NC.sheetGesture.attach === 'function' && els.detail) {
-            NC.sheetGesture.attach(els.detail, {
-                direction: 'right',
-                isEnabled: function () {
-                    return isMobileDetail() || store.getDoc().settings.viewMode === 'timeline';
-                },
-                isOpen: function () {
-                    return els.detail && els.detail.classList.contains('is-open');
-                },
-                onClose: function () { closeDetailAnimated(); }
-            });
-        }
         return true;
     }
 

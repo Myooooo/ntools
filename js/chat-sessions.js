@@ -347,17 +347,6 @@
             });
         }
         refresh();
-        if (NC.sheetGesture && typeof NC.sheetGesture.attach === 'function') {
-            var chatSide = document.getElementById('chat-sessions');
-            if (chatSide) {
-                NC.sheetGesture.attach(chatSide, {
-                    direction: 'left',
-                    isEnabled: function () { return isMobile(); },
-                    isOpen: function () { return !!(app() && app().classList.contains('is-sessions-open')); },
-                    onClose: closeMobile
-                });
-            }
-        }
         initialized = true;
         return true;
     }
