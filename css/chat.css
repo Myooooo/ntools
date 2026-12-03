@@ -59,7 +59,7 @@
 }
 
 .chat-toolbar--embed ~ .chat-main {
-    padding-top: calc(52px + var(--nc-space-5));
+    padding-top: calc(var(--nc-topbar-h) + var(--nc-space-5));
 }
 
 .chat-list {
@@ -94,7 +94,7 @@
     justify-content: space-between;
     gap: var(--nc-space-3);
     flex: 0 0 auto;
-    height: 52px;
+    height: var(--nc-topbar-h);
     padding: 0 var(--nc-space-4);
     background: var(--nc-glass-bg);
     -webkit-backdrop-filter: var(--nc-glass-blur);
@@ -179,7 +179,7 @@
 .chat-menu {
     position: absolute;
     z-index: var(--nc-z-dropdown);
-    top: calc(52px + 6px);
+    top: calc(var(--nc-topbar-h) + 6px);
     right: var(--nc-space-3);
     min-width: 196px;
     max-width: 300px;
@@ -1990,22 +1990,22 @@ html[data-theme="light"] .chat-msg--user .chat-versions {
 
 @media (max-width: 768px) {
     .chat-toolbar--embed {
-        height: 46px;
-        padding: 0 var(--nc-space-2);
+        height: var(--nc-topbar-h-mobile);
+        padding: 0 var(--nc-space-3);
         gap: var(--nc-space-2);
     }
 
     .chat-toolbar--embed ~ .chat-main {
-        padding-top: calc(46px + var(--nc-space-3));
+        padding-top: calc(var(--nc-topbar-h-mobile) + var(--nc-space-3));
     }
 
     .chat-menu {
-        top: calc(46px + 6px);
+        top: calc(var(--nc-topbar-h-mobile) + 6px);
         right: var(--nc-space-2);
     }
 
     .chat-embed-guide {
-        margin-top: 46px;
+        margin-top: var(--nc-topbar-h-mobile);
         padding: 7px var(--nc-space-3);
     }
 
@@ -2092,15 +2092,15 @@ html[data-theme="light"] .chat-msg--user .chat-versions {
 
 @media (max-width: 420px) {
     .chat-toolbar--embed {
-        height: 44px;
+        height: var(--nc-topbar-h-mobile);
     }
 
     .chat-toolbar--embed ~ .chat-main {
-        padding-top: calc(44px + var(--nc-space-3));
+        padding-top: calc(var(--nc-topbar-h-mobile) + var(--nc-space-3));
     }
 
     .chat-embed-guide {
-        margin-top: 44px;
+        margin-top: var(--nc-topbar-h-mobile);
     }
 
     .chat-msg--user .chat-msg__bubble {

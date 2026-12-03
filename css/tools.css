@@ -471,9 +471,9 @@
 /* ---------- 左：笔记栏 ---------- */
 .notes-side {
     display: flex;
-    flex: 0 0 260px;
+    flex: 0 0 var(--nc-sidebar-w);
     flex-direction: column;
-    width: 260px;
+    width: var(--nc-sidebar-w);
     min-height: 0;
     min-width: 0;
     overflow: hidden;
@@ -496,7 +496,9 @@
     flex: 0 0 auto;
     align-items: center;
     gap: 6px;
-    padding: 10px 10px 8px;
+    height: var(--nc-topbar-h);
+    padding: 0 10px;
+    border-bottom: 1px solid var(--nc-border-faint);
 }
 
 .notes-side__head .nc-btn--primary {
@@ -753,13 +755,20 @@
     flex: 0 0 auto;
     align-items: center;
     gap: 8px;
-    height: 56px;
-    padding: 0 12px 0 20px;
-    border-bottom: 1px solid var(--nc-border);
+    height: var(--nc-topbar-h);
+    padding: 0 var(--nc-space-4);
+    border-bottom: 1px solid var(--nc-border-faint);
     background: var(--nc-glass-bg);
     -webkit-backdrop-filter: var(--nc-glass-blur);
     backdrop-filter: var(--nc-glass-blur);
     box-shadow: inset 0 1px 0 var(--nc-glass-highlight);
+}
+
+html[data-lite="true"] .notes-head {
+    background: var(--nc-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
 }
 
 .notes-title-wrap {
@@ -5201,11 +5210,18 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
 }
 
 
-/* v8.4：笔记页头与 nChat / 工坊工具栏同高同字阶 */
+/* 移动端笔记页头与 nChat / 工坊工具栏统一高度 */
+@media (max-width: 768px) {
+    .notes-head,
+    .notes-side__head {
+        height: var(--nc-topbar-h-mobile);
+    }
+}
+
 @media (max-width: 560px) {
     .notes-head {
-        height: 56px;
-        padding-left: 12px;
+        height: var(--nc-topbar-h-mobile);
+        padding: 0 var(--nc-space-3);
     }
 
     .notes-title {

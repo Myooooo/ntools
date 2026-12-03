@@ -21,14 +21,14 @@
 /* ---------- 左：列表 ---------- */
 .ws-side {
     display: flex;
-    flex: 0 0 240px;
+    flex: 0 0 var(--nc-sidebar-w);
     flex-direction: column;
-    width: 240px;
+    width: var(--nc-sidebar-w);
     min-height: 0;
     min-width: 0;
     overflow: hidden;
     border-right: 1px solid var(--nc-border);
-    background: var(--nc-surface-2);
+    background: var(--nc-surface);
     transition:
         width var(--nc-dur-panel) var(--nc-ease-drawer),
         flex-basis var(--nc-dur-panel) var(--nc-ease-drawer),
@@ -46,8 +46,9 @@
     flex: 0 0 auto;
     align-items: center;
     gap: 6px;
-    height: 56px;
-    padding: 0 8px;
+    height: var(--nc-topbar-h);
+    padding: 0 10px;
+    border-bottom: 1px solid var(--nc-border-faint);
 }
 
 #ws-new-btn {
@@ -336,9 +337,20 @@ html[data-lite="true"] .ws-group__chevron {
     flex: 0 0 auto;
     align-items: center;
     gap: 8px;
-    height: 56px;
-    padding: 0 10px 0 14px;
+    height: var(--nc-topbar-h);
+    padding: 0 var(--nc-space-4);
     border-bottom: 1px solid var(--nc-border-faint);
+    background: var(--nc-glass-bg);
+    -webkit-backdrop-filter: var(--nc-glass-blur);
+    backdrop-filter: var(--nc-glass-blur);
+    box-shadow: inset 0 1px 0 var(--nc-glass-highlight);
+}
+
+html[data-lite="true"] .ws-head {
+    background: var(--nc-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
 }
 
 .ws-head__toggle {
@@ -561,13 +573,24 @@ html[data-lite="true"] .ws-chat {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    height: 56px;
-    padding: 0 8px 0 14px;
+    height: var(--nc-topbar-h);
+    padding: 0 10px 0 14px;
     border-bottom: 1px solid var(--nc-border-faint);
+    background: var(--nc-glass-bg);
+    -webkit-backdrop-filter: var(--nc-glass-blur);
+    backdrop-filter: var(--nc-glass-blur);
+    box-shadow: inset 0 1px 0 var(--nc-glass-highlight);
     color: var(--nc-text);
     font-size: var(--nc-fs-md);
     font-weight: 600;
     white-space: nowrap;
+}
+
+html[data-lite="true"] .ws-chat__head {
+    background: var(--nc-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
 }
 
 .ws-chat__log {
@@ -726,10 +749,17 @@ html[data-lite="true"] .ws-loading {
     }
 }
 
+@media (max-width: 768px) {
+    .ws-head,
+    .ws-side__head {
+        height: var(--nc-topbar-h-mobile);
+    }
+}
+
 @media (max-width: 560px) {
     .ws-head {
-        height: 48px;
-        padding: 0 8px;
+        height: var(--nc-topbar-h-mobile);
+        padding: 0 var(--nc-space-3);
         gap: 4px;
     }
 
@@ -825,8 +855,8 @@ html[data-lite="true"] .ws-loading {
     }
 }
 
-@media (max-width: 720px) {
-    .ws-chat__head { height: 48px; }
+@media (max-width: 768px) {
+    .ws-chat__head { height: var(--nc-topbar-h-mobile); }
 }
 
 /* ---------- 生成页运行错误 ---------- */

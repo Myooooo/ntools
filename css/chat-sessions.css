@@ -9,9 +9,9 @@
 
 .chat-sessions {
     display: flex;
-    flex: 0 0 260px;
+    flex: 0 0 var(--nc-sidebar-w);
     flex-direction: column;
-    width: 260px;
+    width: var(--nc-sidebar-w);
     min-height: 0;
     overflow: hidden;
     border-right: 1px solid var(--nc-border);
@@ -31,18 +31,28 @@
 .chat-new-session {
     display: flex;
     align-items: center;
-    gap: 7px;
+    justify-content: center;
+    gap: 6px;
     flex: 0 0 auto;
     height: 34px;
-    margin: 12px 12px 8px;
-    padding: 0 10px;
+    margin: 9px 10px;
+    padding: 0 12px;
     border: 1px solid var(--nc-border);
     border-radius: var(--nc-radius-md);
     background: var(--nc-surface-2);
-    color: var(--nc-text-2);
+    color: var(--nc-text);
     font-size: var(--nc-fs-md);
-    text-align: left;
-    transition: background-color var(--nc-dur-fast) var(--nc-ease), color var(--nc-dur-fast) var(--nc-ease), border-color var(--nc-dur-fast) var(--nc-ease);
+    font-weight: 500;
+    text-align: center;
+    transition:
+        background-color var(--nc-dur-fast) var(--nc-ease),
+        color var(--nc-dur-fast) var(--nc-ease),
+        border-color var(--nc-dur-fast) var(--nc-ease),
+        transform var(--nc-dur-press) var(--nc-ease-out);
+}
+
+.chat-new-session:active {
+    transform: scale(var(--nc-press-scale, 0.97));
 }
 
 @media (hover: hover) and (pointer: fine) {
