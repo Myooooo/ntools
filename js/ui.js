@@ -311,16 +311,23 @@
         item.appendChild(text);
 
         var timer = null;
+        var hovered = false;
+        function onVisibilityChange() {
+            if (document.hidden) clearTimeout(timer);
+            else if (!hovered) startTimer();
+        }
         function dismiss() {
             if (!item.parentNode) return;
             clearTimeout(timer);
+            document.removeEventListener('visibilitychange', onVisibilityChange);
             item.classList.add('is-leaving');
             setTimeout(function () {
                 if (item.parentNode) item.parentNode.removeChild(item);
-            }, 180);
+            }, 150);
         }
         function startTimer() {
-            if (duration > 0) timer = setTimeout(dismiss, duration);
+            clearTimeout(timer);
+            if (duration > 0 && !document.hidden) timer = setTimeout(dismiss, duration);
         }
 
         if (opts.action && typeof opts.action.onClick === 'function') {
@@ -343,8 +350,9 @@
         closeBtn.addEventListener('click', dismiss);
         item.appendChild(closeBtn);
 
-        item.addEventListener('mouseenter', function () { clearTimeout(timer); });
-        item.addEventListener('mouseleave', startTimer);
+        item.addEventListener('mouseenter', function () { hovered = true; clearTimeout(timer); });
+        item.addEventListener('mouseleave', function () { hovered = false; startTimer(); });
+        document.addEventListener('visibilitychange', onVisibilityChange);
 
         /* 限制同屏 Toast 数量（最多 4 条），避免连续操作时堆积遮挡视口 */
         var activeToasts = container.querySelectorAll('.nc-toast:not(.is-leaving)');
@@ -1288,7 +1296,12 @@
         }
         indicator.style.opacity = '1';
         indicator.style.width = btn.offsetWidth + 'px';
-        indicator.style.transform = 'translateX(' + btn.offsetLeft + 'px)';
+        indicator.style.transform = 'translate3d(' + btn.offsetLeft + 'px, 0, 0)';
+        if (seg.getAttribute('data-seg-ready') !== '1' && btn.offsetWidth > 0) {
+            (global.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(function () {
+                seg.setAttribute('data-seg-ready', '1');
+            });
+        }
     }
 
     function flushSegs() {

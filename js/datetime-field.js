@@ -92,7 +92,7 @@
     function ensurePop() {
         if (popEl && document.documentElement.contains(popEl)) return popEl;
         popEl = util.e('div', {
-            class: 'nc-dt__pop',
+            class: 'nc-dt__pop nc-material-float',
             role: 'dialog',
             'aria-modal': 'false',
             'aria-label': '选择日期与时间'
@@ -135,7 +135,8 @@
         popEl.style.left = Math.round(left) + 'px';
         popEl.style.top = Math.round(top) + 'px';
         popEl.setAttribute('data-placement', above ? 'above' : 'below');
-        popEl.style.transformOrigin = above ? '50% 100%' : '50% 0';
+        var originX = Math.max(16, Math.min(width - 16, Math.round((rect.left + rect.width / 2) - left)));
+        popEl.style.transformOrigin = originX + 'px ' + (above ? '100%' : '0');
     }
 
     function bindGlobal() {

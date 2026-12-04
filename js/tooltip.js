@@ -23,8 +23,8 @@
     var NC = global.NC = global.NC || {};
 
     var TIP_ID = 'nc-tip';
-    var SHOW_DELAY = 550;
-    var WARM_WINDOW = 900;
+    var SHOW_DELAY = 420;
+    var WARM_WINDOW = 1000;
     var VIEWPORT_MARGIN = 8;
     var GAP = 8;
 
@@ -217,7 +217,7 @@
         tipEl.setAttribute('data-placement', placement);
     }
 
-    function show(anchor, viaPointer) {
+    function show(anchor, viaPointer, instant) {
         if (!anchor || !document.documentElement.contains(anchor)) return;
         var text = textOf(anchor);
         if (!text) return;
@@ -237,6 +237,8 @@
         savedDescribedBy = anchor.getAttribute('aria-describedby');
 
         tipEl.textContent = text;
+        if (instant) tipEl.setAttribute('data-instant', '');
+        else tipEl.removeAttribute('data-instant');
         tipEl.classList.remove('is-open');
         tipEl.setAttribute('aria-hidden', 'false');
         // visibility:hidden 仍可测量尺寸，先定位再触发过渡
@@ -272,9 +274,13 @@
         if (current === anchor) return;
         var warm = (now() - lastHiddenAt) < WARM_WINDOW;
         var delay = warm ? 0 : SHOW_DELAY;
+        if (delay === 0) {
+            show(anchor, viaPointer, true);
+            return;
+        }
         showTimer = setTimeout(function () {
             showTimer = null;
-            show(anchor, viaPointer);
+            show(anchor, viaPointer, false);
         }, delay);
     }
 

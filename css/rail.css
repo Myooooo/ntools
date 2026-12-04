@@ -1,16 +1,13 @@
 /* ==========================================================================
- * rail.css — v4.1 可收起侧边栏
- * 展开：196px 文字导航；收起：68px 仅图标，底部只保留设置按钮。
- * 标准模式宽度与内容淡出过渡；Light/reduced-motion 即时。
+ * rail.css — v10 可收起侧边导航轨（桌面 192px / 图标态 64px）
+ * 原则：hover 全量能力门控；Lite/reduced-motion 瞬切零过渡；移动端不裁切悬浮底栏。
  * ========================================================================== */
 
 .tools-rail {
-    width: 196px;
-    transition:
-        width var(--nc-dur-panel) var(--nc-ease-drawer),
-        flex-basis var(--nc-dur-panel) var(--nc-ease-drawer),
-        background-color var(--nc-dur) var(--nc-ease);
+    width: 192px;
+    flex: 0 0 192px;
     overflow: hidden;
+    transition: background-color var(--nc-dur) var(--nc-ease);
 }
 
 .tools-rail__brand {
@@ -34,31 +31,28 @@
     border-radius: var(--nc-radius-sm);
     color: var(--nc-text-3);
     opacity: 0;
-    transition: opacity var(--nc-dur-fast) var(--nc-ease), background-color var(--nc-dur-fast) var(--nc-ease), color var(--nc-dur-fast) var(--nc-ease);
+    transition:
+        opacity var(--nc-dur-fast) var(--nc-ease),
+        background-color var(--nc-dur-fast) var(--nc-ease),
+        color var(--nc-dur-fast) var(--nc-ease),
+        transform var(--nc-dur-fast) var(--nc-ease-out);
 }
 
 .tools-rail__toggle:focus-visible {
     opacity: 1;
 }
 
-@media (hover: hover) and (pointer: fine) {
-    /* 展开态悬停整条导轨才显示右上角收起按钮；收起态只由 logo 区域触发 */
-    .tools-app:not(.is-rail-collapsed) .tools-rail:hover .tools-rail__toggle {
-        opacity: 1;
-    }
-
-    .tools-rail__toggle:hover {
-        color: var(--nc-text);
-        background: var(--nc-surface-2);
-    }
-}
-
 .tools-rail__toggle .nc-icon {
-    transition: transform var(--nc-dur-panel) var(--nc-ease-out);
+    transition: transform var(--nc-dur-slow) var(--nc-ease-out);
 }
 
 .tools-app.is-rail-collapsed .tools-rail__toggle .nc-icon {
     transform: rotate(180deg);
+}
+
+.tools-nav {
+    overflow-x: hidden;
+    overflow-y: auto;
 }
 
 .tools-brand__name,
@@ -74,12 +68,20 @@
         color var(--nc-dur-fast) var(--nc-ease);
 }
 
-/* ---------- 收起状态（桌面 >= 901px 才生效；移动端仍是顶部栏） ---------- */
+/* ---------- 桌面端折叠与展开（≥901px） ---------- */
 @media (min-width: 901px) {
+    .tools-app:not(.is-rail-collapsed) .tools-rail__toggle {
+        opacity: 0.42;
+    }
+
+    .tools-app:not(.is-rail-collapsed) .tools-rail__toggle:focus-visible {
+        opacity: 1;
+    }
+
     .tools-app.is-rail-collapsed .tools-rail {
-        width: 68px;
+        width: 64px;
         min-width: 0;
-        flex: 0 0 68px;
+        flex: 0 0 64px;
     }
 
     .tools-app.is-rail-collapsed .tools-brand__name,
@@ -92,12 +94,10 @@
     }
 
     .tools-app.is-rail-collapsed .tools-rail__brand {
-        position: relative;
         justify-content: center;
         padding: 0;
     }
 
-    /* 收起后：logo 居中；悬浮时 logo 让位给“展开”按钮，点击展开 */
     .tools-app.is-rail-collapsed .tools-brand__mark {
         pointer-events: none;
         transition:
@@ -106,35 +106,28 @@
     }
 
     .tools-app.is-rail-collapsed .tools-rail__toggle {
-        position: absolute;
         left: 50%;
+        right: auto;
         top: 50%;
-        margin: 0;
         width: 30px;
         height: 30px;
-        transform: translate(-50%, -50%) scale(0.82);
+        transform: translate(-50%, -50%) scale(0.86);
         opacity: 0;
         pointer-events: none;
         z-index: 2;
     }
 
-    .tools-app.is-rail-collapsed .tools-rail__brand:hover .tools-brand__mark,
     .tools-app.is-rail-collapsed .tools-rail__brand:focus-within .tools-brand__mark {
         opacity: 0;
-        transform: scale(0.82);
+        transform: scale(0.86);
     }
 
-    .tools-app.is-rail-collapsed .tools-rail__brand:hover .tools-rail__toggle,
     .tools-app.is-rail-collapsed .tools-rail__brand:focus-within .tools-rail__toggle {
         opacity: 1;
         transform: translate(-50%, -50%) scale(1);
         pointer-events: auto;
         color: var(--nc-text);
         background: var(--nc-surface-2);
-    }
-
-    .tools-app.is-rail-collapsed .tools-rail__toggle .nc-icon {
-        transform: rotate(180deg);
     }
 
     .tools-app.is-rail-collapsed .tools-nav {
@@ -147,7 +140,16 @@
         justify-content: center;
         padding: 0;
         gap: 0;
+        overflow: hidden;
         border-radius: var(--nc-radius-md);
+    }
+
+    .tools-app.is-rail-collapsed .tools-nav__item.is-active::before {
+        display: none;
+    }
+
+    .tools-app.is-rail-collapsed .tools-nav__item:focus-visible {
+        outline-offset: 2px;
     }
 
     .tools-app.is-rail-collapsed .tools-nav__badge {
@@ -161,7 +163,6 @@
         line-height: 15px;
     }
 
-    /* 收起后底部只显示设置按钮 */
     .tools-app.is-rail-collapsed .tools-rail__foot #theme-toggle-btn,
     .tools-app.is-rail-collapsed .tools-rail__foot #app-menu-btn,
     .tools-app.is-rail-collapsed .tools-rail__version {
@@ -172,29 +173,64 @@
         justify-content: center;
         padding: 12px 0 14px;
     }
+
+    .tools-app:not(.is-rail-collapsed) .tools-rail__foot {
+        border-top: 1px solid var(--nc-border-faint);
+    }
 }
 
-/* 移动端隐藏收起按钮（侧栏已变为顶部栏） */
-@media (max-width: 900px) {
+/* 精确指针 hover 全量门控 */
+@media (hover: hover) and (pointer: fine) {
+    .tools-app:not(.is-rail-collapsed) .tools-rail:hover .tools-rail__toggle {
+        opacity: 1;
+    }
+
+    .tools-rail__toggle:hover {
+        color: var(--nc-text);
+        background: var(--nc-surface-2);
+    }
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 901px) {
+    .tools-app.is-rail-collapsed .tools-rail__brand:hover .tools-brand__mark {
+        opacity: 0;
+        transform: scale(0.86);
+    }
+
+    .tools-app.is-rail-collapsed .tools-rail__brand:hover .tools-rail__toggle {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+        pointer-events: auto;
+        color: var(--nc-text);
+        background: var(--nc-surface-2);
+    }
+}
+
+/* 窄桌面与移动端隐藏折叠按钮 */
+@media (max-width: 1100px) {
     .tools-rail__toggle {
         display: none;
     }
 }
 
-/* 窄桌面（901–1100，含 1080p 左右分屏）：侧栏固定在图标态，不再提供展开按钮，
- * 把手动折叠留给宽屏（≥1101），避免窄窗口下出现"点了没反应"的按钮。 */
-@media (min-width: 901px) and (max-width: 1100px) {
-    .tools-rail__toggle {
-        display: none;
+/* 移动端确保不裁切底部悬浮胶囊 Tab Bar */
+@media (max-width: 768px) {
+    .tools-app .tools-rail {
+        overflow: visible;
+    }
+
+    .tools-nav {
+        overflow: hidden;
     }
 }
 
-/* Light/reduced-motion：不播放宽度与位移过渡 */
+/* Lite / 减少动效 */
 html[data-lite="true"] .tools-rail,
 html[data-lite="true"] .tools-rail__toggle,
 html[data-lite="true"] .tools-brand__name,
 html[data-lite="true"] .tools-nav__label,
-html[data-lite="true"] .tools-nav__item {
+html[data-lite="true"] .tools-nav__item,
+html[data-lite="true"] .tools-rail__toggle .nc-icon {
     transition: none !important;
 }
 
@@ -205,51 +241,6 @@ html[data-lite="true"] .tools-nav__item {
     .tools-nav__label,
     .tools-nav__item,
     .tools-rail__toggle .nc-icon {
-        transition: none;
-    }
-}
-
-/* v4.5：展开态给收起按钮一个低对比度提示，避免完全不可发现；收起态仍只在 logo 悬浮时出现 */
-@media (min-width: 901px) {
-    .tools-app:not(.is-rail-collapsed) .tools-rail__toggle {
-        opacity: 0.42;
-    }
-
-    .tools-app:not(.is-rail-collapsed) .tools-rail:hover .tools-rail__toggle,
-    .tools-app:not(.is-rail-collapsed) .tools-rail__toggle:focus-visible {
-        opacity: 1;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .tools-app:not(.is-rail-collapsed) .tools-rail__toggle {
-        transition: none;
-    }
-}
-
-/* v4.9：收起态导航不再出现横向滚动条；收起态去掉左侧蓝色竖条 */
-.tools-nav {
-    overflow-x: hidden;
-    overflow-y: auto;
-}
-
-@media (min-width: 901px) {
-    .tools-app.is-rail-collapsed .tools-nav__item {
-        overflow: hidden;
-    }
-
-    .tools-app.is-rail-collapsed .tools-nav__item.is-active::before {
-        display: none;
-    }
-}
-
-/* 移动端确保 rail.css 不覆盖 tools.css 的 overflow: visible，防止裁切或干扰悬浮底栏 */
-@media (max-width: 768px) {
-    .tools-app .tools-rail {
-        overflow: visible;
-    }
-
-    .tools-nav {
-        overflow: hidden;
+        transition: none !important;
     }
 }
