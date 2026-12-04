@@ -278,7 +278,7 @@
                     page.__ncTabTimer = setTimeout(function () {
                         page.__ncTabTimer = null;
                         page.classList.remove('is-tab-entering');
-                    }, 240);
+                    }, 150);
                 } else {
                     page.classList.remove('is-tab-entering');
                 }
@@ -289,6 +289,7 @@
         });
 
         if (updateHash) setHash(target);
+        syncMobileNavPill();
         if (target === 'email' && typeof emailFrameState.ensureLoaded === 'function') emailFrameState.ensureLoaded();
         if (target === 'nchat') initChat();
         if (target === 'md') initNotes();
@@ -1142,10 +1143,96 @@
     }
 
     /* ------------------------------------------------------------------ *
+     * 移动端悬浮底栏滑动胶囊 + 移动抽屉跟手滑动关闭
+     * ------------------------------------------------------------------ */
+    function syncMobileNavPill() {
+        var nav = document.querySelector('.tools-nav');
+        if (!nav) return;
+        var mobile = (global.innerWidth || 0) <= 768;
+        var pill = nav.querySelector('.tools-nav__pill');
+        if (!mobile) {
+            nav.classList.remove('has-pill');
+            if (pill) pill.style.opacity = '0';
+            return;
+        }
+        if (!pill) {
+            pill = document.createElement('span');
+            pill.className = 'tools-nav__pill';
+            pill.setAttribute('aria-hidden', 'true');
+            nav.insertBefore(pill, nav.firstChild);
+        }
+        var active = nav.querySelector('.tools-nav__item.is-active');
+        if (!active || active.offsetWidth <= 0) {
+            pill.style.opacity = '0';
+            return;
+        }
+        nav.classList.add('has-pill');
+        pill.style.opacity = '1';
+        pill.style.width = active.offsetWidth + 'px';
+        pill.style.transform = 'translate3d(' + active.offsetLeft + 'px, 0, 0)';
+        if (nav.getAttribute('data-pill-ready') !== '1') {
+            (global.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(function () {
+                nav.setAttribute('data-pill-ready', '1');
+            });
+        }
+    }
+
+    function bindMobileDrawers() {
+        if (!ui || typeof ui.bindDrawerSwipe !== 'function') return;
+        var pairs = [
+            {
+                drawer: '.notes-side',
+                dir: 'left',
+                isOpen: function () { var s = document.getElementById('notes-shell'); return !!(s && s.classList.contains('is-side-open')); },
+                scrim: 'notes-scrim'
+            },
+            {
+                drawer: '#chat-sessions',
+                dir: 'left',
+                isOpen: function () { var s = document.getElementById('chat-app'); return !!(s && s.classList.contains('is-sessions-open')); },
+                scrim: 'chat-sessions-scrim'
+            },
+            {
+                drawer: '.ws-side',
+                dir: 'left',
+                isOpen: function () { var s = document.getElementById('ws-shell'); return !!(s && s.classList.contains('is-side-open')); },
+                scrim: 'ws-scrim'
+            },
+            {
+                drawer: '#todo-detail',
+                dir: 'right',
+                isOpen: function () { var s = document.getElementById('todo-drawer-scrim'); return !!(s && !s.hidden); },
+                scrim: 'todo-drawer-scrim'
+            },
+            {
+                drawer: '#ws-chat',
+                dir: 'right',
+                isOpen: function () { var c = document.getElementById('ws-chat'); return !!(c && !c.hidden && !c.classList.contains('is-closed')); },
+                closeBtn: 'ws-chat-close'
+            }
+        ];
+        pairs.forEach(function (cfg) {
+            var el = document.querySelector(cfg.drawer);
+            if (!el) return;
+            ui.bindDrawerSwipe(el, {
+                direction: cfg.dir,
+                isOpen: cfg.isOpen,
+                onClose: function () {
+                    var trigger = cfg.closeBtn ? document.getElementById(cfg.closeBtn) : document.getElementById(cfg.scrim);
+                    if (trigger) trigger.click();
+                }
+            });
+        });
+    }
+
+    /* ------------------------------------------------------------------ *
      * 启动：defer 脚本在 DOM 解析完成后执行，直接初始化即可
      * ------------------------------------------------------------------ */
     try {
         init();
+        syncMobileNavPill();
+        bindMobileDrawers();
+        global.addEventListener('resize', syncMobileNavPill);
     } catch (err) {
         /* 组合根兜底：任何初始化异常都不能白屏 */
         var banner = document.getElementById('app-banner');

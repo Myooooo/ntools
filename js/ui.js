@@ -1403,6 +1403,145 @@
         }
     }
 
+    /* ------------------------------------------------------------------ *
+     * iOS 风格移动抽屉跟手滑动关闭（Apple Fluid Interfaces：1:1 追踪 +
+     * 指数速度投影 project() + 反向边界橡皮筋阻尼 rubberband()）
+     * 仅在触屏/窄屏且非 Lite、非 reduced-motion 下激活，绝不干扰纵向列表滚动。
+     * ------------------------------------------------------------------ */
+    function rubberband(overshoot, dimension, constant) {
+        var c = constant || 0.32;
+        var d = Math.max(120, dimension || 280);
+        return (overshoot * d * c) / (d + c * Math.abs(overshoot));
+    }
+
+    function projectVelocity(velocityPxPerSec, decelerationRate) {
+        var d = decelerationRate || 0.996;
+        return (velocityPxPerSec / 1000) * d / (1 - d);
+    }
+
+    function bindDrawerSwipe(drawer, options) {
+        if (!drawer || drawer.__ncSwipeBound) return null;
+        drawer.__ncSwipeBound = true;
+        var opts = options || {};
+        var dir = opts.direction === 'right' ? 'right' : 'left';
+        var isOpenFn = typeof opts.isOpen === 'function' ? opts.isOpen : function () { return true; };
+        var onClose = typeof opts.onClose === 'function' ? opts.onClose : function () {};
+        var maxViewport = opts.maxViewport || 1100;
+
+        var activeId = null;
+        var startX = 0;
+        var startY = 0;
+        var locked = null; // 'h' | 'v' | null
+        var currentOffset = 0;
+        var samples = [];
+
+        function motionBlocked() {
+            if (document.documentElement.getAttribute('data-lite') === 'true') return true;
+            if (util && util.prefersReducedMotion && util.prefersReducedMotion()) return true;
+            return (global.innerWidth || 0) > maxViewport;
+        }
+
+        function resetInline(animateBack) {
+            if (animateBack) {
+                drawer.style.transition = 'transform 220ms cubic-bezier(0.32, 0.72, 0, 1)';
+                drawer.style.transform = 'translate3d(0, 0, 0)';
+                setTimeout(function () {
+                    drawer.style.transition = '';
+                    drawer.style.transform = '';
+                }, 230);
+            } else {
+                drawer.style.transition = '';
+                drawer.style.transform = '';
+            }
+        }
+
+        function onPointerDown(event) {
+            if (activeId !== null) return;
+            if (event.pointerType !== 'touch') return;
+            if (motionBlocked() || !isOpenFn()) return;
+            if (event.target && event.target.closest && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+            activeId = event.pointerId;
+            startX = event.clientX;
+            startY = event.clientY;
+            locked = null;
+            currentOffset = 0;
+            samples = [{ x: event.clientX, t: Date.now() }];
+        }
+
+        function onPointerMove(event) {
+            if (event.pointerId !== activeId) return;
+            var dx = event.clientX - startX;
+            var dy = event.clientY - startY;
+            if (locked === null) {
+                if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+                if (Math.abs(dy) > Math.abs(dx) * 1.1) {
+                    locked = 'v';
+                    return;
+                }
+                locked = 'h';
+                drawer.style.transition = 'none';
+            }
+            if (locked !== 'h') return;
+
+            var width = drawer.offsetWidth || 280;
+            var towardClose = dir === 'left' ? -dx : dx;
+            if (towardClose >= 0) {
+                var clamped = Math.min(width, towardClose);
+                currentOffset = dir === 'left' ? -clamped : clamped;
+            } else {
+                var resisted = rubberband(towardClose, width, 0.28);
+                currentOffset = dir === 'left' ? -resisted : resisted;
+            }
+            drawer.style.transform = 'translate3d(' + currentOffset.toFixed(1) + 'px, 0, 0)';
+
+            var nowTs = Date.now();
+            samples.push({ x: event.clientX, t: nowTs });
+            if (samples.length > 5) samples.shift();
+        }
+
+        function finish(event) {
+            if (event.pointerId !== activeId) return;
+            activeId = null;
+            if (locked !== 'h') {
+                locked = null;
+                return;
+            }
+            locked = null;
+
+            var width = drawer.offsetWidth || 280;
+            var velocity = 0;
+            if (samples.length >= 2) {
+                var first = samples[0];
+                var last = samples[samples.length - 1];
+                var dt = Math.max(16, last.t - first.t);
+                velocity = ((last.x - first.x) / dt) * 1000;
+            }
+            var signedVel = dir === 'left' ? -velocity : velocity;
+            var towardClose = dir === 'left' ? -currentOffset : currentOffset;
+            var projected = towardClose + projectVelocity(signedVel, 0.996);
+
+            if (towardClose > width * 0.34 || (projected > width * 0.42 && signedVel > 180)) {
+                resetInline(false);
+                onClose();
+            } else {
+                resetInline(true);
+            }
+        }
+
+        drawer.addEventListener('pointerdown', onPointerDown, { passive: true });
+        drawer.addEventListener('pointermove', onPointerMove, { passive: true });
+        drawer.addEventListener('pointerup', finish, { passive: true });
+        drawer.addEventListener('pointercancel', finish, { passive: true });
+
+        return function unbind() {
+            drawer.__ncSwipeBound = false;
+            drawer.removeEventListener('pointerdown', onPointerDown);
+            drawer.removeEventListener('pointermove', onPointerMove);
+            drawer.removeEventListener('pointerup', finish);
+            drawer.removeEventListener('pointercancel', finish);
+        };
+    }
+
     NC.ui = {
         openModal: openModal,
         confirm: confirm,
@@ -1414,6 +1553,7 @@
         enhanceSelects: enhanceSelects,
         enhanceSegs: enhanceSegs,
         syncSeg: syncSeg,
+        bindDrawerSwipe: bindDrawerSwipe,
         closeSelect: closeActiveSelect,
         closeAllPopovers: closeAllPopovers,
         trapFocus: trapFocus,

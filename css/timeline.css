@@ -83,7 +83,7 @@ html:not([data-lite="true"]) .tl-head {
 }
 
 .tl-stat__value {
-    font-family: var(--nc-font-mono);
+    font-family: var(--nc-font-sans);
     font-size: var(--nc-fs-lg);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -216,7 +216,7 @@ html:not([data-lite="true"]) .tl-head {
 }
 
 .tl-legend__item.is-pinned { color: var(--nc-warning); }
-.tl-legend__item.is-recurring { color: var(--nc-accent-2); }
+.tl-legend__item.is-recurring { color: var(--nc-repeat); }
 .tl-legend__item.is-overdue { color: var(--nc-danger); }
 .tl-legend__item.is-down { color: var(--nc-text-3); }
 .tl-legend__item--range { color: var(--nc-text-3); }
@@ -478,7 +478,7 @@ html:not([data-lite="true"]) .tl-axis {
     z-index: 1;
     min-width: 44px;
     height: 36px;
-    padding: 3px 8px 3px 8px;
+    padding: 3px 8px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -488,19 +488,13 @@ html:not([data-lite="true"]) .tl-axis {
     color: var(--nc-text);
     background: var(--nc-surface-2);
     border: 1px solid var(--nc-border);
-    border-left: 2px solid var(--nc-priority-normal);
+    border-left: 3px solid var(--tl-list-color, var(--nc-border-strong));
     border-radius: var(--nc-radius-sm);
     cursor: pointer;
     pointer-events: auto;
-    transition: background-color var(--nc-dur-fast) var(--nc-ease),
-        border-color var(--nc-dur-fast) var(--nc-ease),
-        box-shadow var(--nc-dur-fast) var(--nc-ease);
-}
-
-/* 整块按优先级染色（浅色底）；左侧竖条留给「所属清单」的颜色 */
-.tl-task {
-    border-left-width: 3px;
-    border-left-color: var(--tl-list-color, var(--nc-border-strong));
+    transition:
+        background-color var(--nc-dur-fast) var(--nc-ease),
+        border-color var(--nc-dur-fast) var(--nc-ease);
 }
 
 .tl-task.is-prio-low { background: var(--nc-priority-low-soft); }
@@ -558,7 +552,7 @@ html:not([data-lite="true"]) .tl-axis {
     align-items: center;
     gap: 3px;
     min-width: 0;
-    font-size: 9.5px;
+    font-size: var(--nc-fs-2xs);
     line-height: 1.2;
     color: var(--nc-text-3);
     white-space: nowrap;
@@ -567,7 +561,7 @@ html:not([data-lite="true"]) .tl-axis {
 
 .tl-bar__start,
 .tl-bar__due {
-    font-family: var(--nc-font-mono);
+    font-family: var(--nc-font-sans);
     font-variant-numeric: tabular-nums;
 }
 
@@ -596,7 +590,7 @@ html:not([data-lite="true"]) .tl-axis {
     border-radius: 3px;
     background: var(--nc-surface-3);
     color: var(--nc-text-3);
-    font-size: 9.5px;
+    font-size: var(--nc-fs-2xs);
     line-height: 15px;
     white-space: nowrap;
     overflow: hidden;
@@ -638,7 +632,7 @@ html:not([data-lite="true"]) .tl-axis {
 
 .tl-bar.is-tiny .tl-bar__title {
     flex: 1 1 auto;
-    font-size: 10.5px;
+    font-size: var(--nc-fs-2xs);
     text-align: center;
 }
 
@@ -663,7 +657,7 @@ html:not([data-lite="true"]) .tl-axis {
 }
 
 .tl-task__flag.is-pin { color: var(--nc-warning); }
-.tl-task__flag.is-repeat { color: var(--nc-accent-2); }
+.tl-task__flag.is-repeat { color: var(--nc-repeat); }
 .tl-task__flag.is-overdue { color: var(--nc-danger); }
 
 .tl-task.is-pinned {
@@ -908,7 +902,7 @@ html:not([data-lite="true"]) .tl-agenda__head {
 .tl-agenda__time {
     flex: 0 0 auto;
     width: 46px;
-    font-family: var(--nc-font-mono);
+    font-family: var(--nc-font-sans);
     font-size: var(--nc-fs-xs);
     font-variant-numeric: tabular-nums;
     color: var(--nc-text-2);
