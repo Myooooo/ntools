@@ -4,7 +4,7 @@
  */
 'use strict';
 
-var CACHE_VERSION = 'ntools-v11.0.0';
+var CACHE_VERSION = 'ntools-v11.0.1';
 var CACHE_NAME = CACHE_VERSION;
 var CORE_ASSETS = [
     './css/base.css',

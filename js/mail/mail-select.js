@@ -11,6 +11,14 @@
     var POP_ID = 'mail-select-pop';
     var pop = null;
     var openState = null;
+    var closeTimer = 0;
+
+    function isInstant() {
+        if (document.documentElement.getAttribute('data-lite') === 'true') return true;
+        try {
+            return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        } catch (err) { return false; }
+    }
 
     function ensurePop() {
         if (pop && document.body.contains(pop)) return pop;
@@ -23,16 +31,28 @@
         return pop;
     }
 
-    function closePop() {
+    function closePop(immediate) {
         if (!openState) return;
         var state = openState;
         openState = null;
         state.trigger.setAttribute('aria-expanded', 'false');
         state.wrap.classList.remove('is-open');
-        if (pop) {
-            pop.classList.remove('is-open');
+        if (closeTimer) { clearTimeout(closeTimer); closeTimer = 0; }
+        if (!pop) return;
+        pop.classList.remove('is-open');
+        if (immediate || isInstant()) {
+            pop.classList.remove('is-closing');
             pop.hidden = true;
+            return;
         }
+        pop.classList.add('is-closing');
+        closeTimer = setTimeout(function () {
+            closeTimer = 0;
+            if (!openState && pop) {
+                pop.classList.remove('is-closing');
+                pop.hidden = true;
+            }
+        }, 125);
     }
 
     function position(state) {
@@ -89,12 +109,13 @@
 
     function open(state) {
         ensurePop();
-        if (openState && openState !== state) closePop();
+        if (closeTimer) { clearTimeout(closeTimer); closeTimer = 0; }
+        if (openState && openState !== state) closePop(true);
         openState = state;
         state.wrap.classList.add('is-open');
         state.trigger.setAttribute('aria-expanded', 'true');
         pop.hidden = false;
-        pop.classList.remove('is-open');
+        pop.classList.remove('is-open', 'is-closing');
         render(state);
         position(state);
         void pop.offsetWidth;
@@ -189,19 +210,118 @@
     }, true);
     document.addEventListener('keydown', function (event) {
         if (!openState) return;
-        if (event.key === 'Escape') { event.preventDefault(); closePop(); openState = null; }
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            var trig = openState.trigger;
+            closePop();
+            try { trig.focus(); } catch (err) { /* ignore */ }
+            return;
+        }
+        if (!pop) return;
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
+            var items = Array.prototype.slice.call(pop.querySelectorAll('.msel-opt:not(.is-disabled)'));
+            if (!items.length) return;
+            event.preventDefault();
+            var idx = items.indexOf(document.activeElement);
+            var next = idx;
+            if (event.key === 'ArrowDown') next = (idx + 1) % items.length;
+            else if (event.key === 'ArrowUp') next = idx <= 0 ? items.length - 1 : idx - 1;
+            else if (event.key === 'Home') next = 0;
+            else if (event.key === 'End') next = items.length - 1;
+            try { items[next].focus(); } catch (err) { /* ignore */ }
+        }
     }, true);
-    global.addEventListener('resize', function () { if (openState) position(openState); });
+    global.addEventListener('resize', function () {
+        if (openState) position(openState);
+        scheduleAllTabs();
+    });
     document.addEventListener('scroll', function () { if (openState) position(openState); }, true);
+
+    /* ------------------------------------------------------------------ *
+     * 分段 Tab 滑动指示器（与主应用 .nc-seg 行为完全一致）
+     * ------------------------------------------------------------------ */
+    var tabsPending = [];
+    var tabsRaf = 0;
+
+    function syncTabs(tabsEl) {
+        if (!tabsEl || !tabsEl.classList || !tabsEl.classList.contains('tabs')) return;
+        var active = tabsEl.querySelector('.tab.active');
+        var indicator = null;
+        var children = tabsEl.children;
+        for (var i = 0; i < children.length; i += 1) {
+            if (children[i].classList && children[i].classList.contains('tabs__indicator')) {
+                indicator = children[i];
+                break;
+            }
+        }
+        if (!indicator) {
+            indicator = document.createElement('span');
+            indicator.className = 'tabs__indicator';
+            indicator.setAttribute('aria-hidden', 'true');
+            tabsEl.insertBefore(indicator, tabsEl.firstChild);
+        }
+        if (!active || active.offsetWidth <= 0) {
+            indicator.style.opacity = '0';
+            return;
+        }
+        indicator.style.opacity = '1';
+        indicator.style.width = active.offsetWidth + 'px';
+        indicator.style.transform = 'translate3d(' + active.offsetLeft + 'px, 0, 0)';
+        if (tabsEl.getAttribute('data-seg-ready') !== '1') {
+            (global.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(function () {
+                tabsEl.setAttribute('data-seg-ready', '1');
+            });
+        }
+    }
+
+    function flushTabs() {
+        tabsRaf = 0;
+        var list = tabsPending;
+        tabsPending = [];
+        list.forEach(function (el) {
+            try { syncTabs(el); } catch (err) { /* ignore */ }
+        });
+    }
+
+    function scheduleTabs(tabsEl) {
+        if (!tabsEl) return;
+        if (tabsPending.indexOf(tabsEl) === -1) tabsPending.push(tabsEl);
+        if (tabsRaf) return;
+        tabsRaf = (global.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(flushTabs);
+    }
+
+    function scheduleAllTabs(root) {
+        var scope = root || document;
+        var list = scope.querySelectorAll ? scope.querySelectorAll('.tabs') : [];
+        Array.prototype.forEach.call(list, scheduleTabs);
+    }
+
+    document.addEventListener('click', function (event) {
+        var target = event.target;
+        if (!target || !target.closest) return;
+        var tab = target.closest('.tab');
+        if (tab && tab.parentNode && tab.parentNode.classList && tab.parentNode.classList.contains('tabs')) {
+            scheduleTabs(tab.parentNode);
+        }
+    }, true);
 
     function init() {
         enhanceAll(document);
+        scheduleAllTabs(document);
         if (global.MutationObserver) {
             new global.MutationObserver(function (mutations) {
                 for (var i = 0; i < mutations.length; i += 1) {
                     var m = mutations[i];
                     if (m.type === 'attributes') {
-                        if (m.target && m.target._mselState) sync(m.target._mselState);
+                        var t = m.target;
+                        if (t && t._mselState) sync(t._mselState);
+                        if (t && t.classList) {
+                            if (t.classList.contains('tab') && t.parentNode && t.parentNode.classList.contains('tabs')) {
+                                scheduleTabs(t.parentNode);
+                            } else if (t.classList.contains('modal-mask') && !t.classList.contains('closed')) {
+                                scheduleAllTabs(t);
+                            }
+                        }
                         continue;
                     }
                     var added = m.addedNodes;
@@ -210,6 +330,8 @@
                         if (node.nodeType !== 1) continue;
                         if (node.tagName === 'SELECT') enhance(node);
                         else enhanceAll(node);
+                        if (node.classList && node.classList.contains('tabs')) scheduleTabs(node);
+                        else if (node.querySelectorAll) scheduleAllTabs(node);
                     }
                 }
             }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled'] });

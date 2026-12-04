@@ -1582,6 +1582,23 @@
         };
     }
 
+    function pulseSwitch(el) {
+        if (!el || !el.classList) return;
+        if (document.documentElement.getAttribute('data-lite') === 'true') return;
+        if (util && typeof util.prefersReducedMotion === 'function' && util.prefersReducedMotion()) return;
+        if (el.__ncSwitchTimer) {
+            clearTimeout(el.__ncSwitchTimer);
+            el.__ncSwitchTimer = 0;
+        }
+        el.classList.remove('nc-view-switch');
+        void el.offsetWidth;
+        el.classList.add('nc-view-switch');
+        el.__ncSwitchTimer = setTimeout(function () {
+            el.__ncSwitchTimer = 0;
+            el.classList.remove('nc-view-switch');
+        }, 200);
+    }
+
     NC.ui = {
         openModal: openModal,
         confirm: confirm,
@@ -1597,6 +1614,7 @@
         onDomAdded: onDomAdded,
         enhanceSegs: enhanceSegs,
         syncSeg: syncSeg,
+        pulseSwitch: pulseSwitch,
         bindDrawerSwipe: bindDrawerSwipe,
         closeSelect: closeActiveSelect,
         closeAllPopovers: closeAllPopovers,

@@ -6,13 +6,15 @@
 @keyframes nc-page-enter-v { from { opacity: 0; transform: translate3d(0, var(--nc-tab-y, 8px), 0); } to { opacity: 1; transform: none; } }
 @keyframes nc-page-enter-h { from { opacity: 0; transform: translate3d(var(--nc-tab-x, 14px), 0, 0); } to { opacity: 1; transform: none; } }
 @keyframes nc-page-enter-fade { from { opacity: 0.45; } to { opacity: 1; } }
+@keyframes nc-view-switch-in { from { opacity: 0; transform: translate3d(0, 4px, 0); } to { opacity: 1; transform: none; } }
+.nc-view-switch { animation: nc-view-switch-in 160ms var(--nc-ease-out) both; }
 .tools-page.is-tab-entering { --nc-tab-y: 8px; animation: nc-page-enter-v var(--nc-dur-page) var(--nc-ease-out) both; }
 .tools-page.is-tab-entering[data-tab-dir="prev"] { --nc-tab-y: -8px; }
 @media (max-width: 768px) {
     .tools-page.is-tab-entering { --nc-tab-x: 14px; animation: nc-page-enter-h var(--nc-dur-page) var(--nc-ease-out) both; }
     .tools-page.is-tab-entering[data-tab-dir="prev"] { --nc-tab-x: -14px; }
 }
-html[data-lite="true"] .tools-page.is-tab-entering, html[data-lite="true"] .chat-toolbar--embed.is-switching::after {
+html[data-lite="true"] .tools-page.is-tab-entering, html[data-lite="true"] .chat-toolbar--embed.is-switching::after, html[data-lite="true"] .nc-view-switch {
     animation: none !important;
 }
 .nc-chip:active, .nc-menu__item:active, .nc-select-pop__option:active, .chat-msg__action:active, .chat-icon-btn:active, .chat-lightbox__close:active, .chat-jump:active, .nc-toast__close:active, .nc-toast__action:active, .todo-quick-chip:active, .todo-views__add:active, .todo-list-row__more:active, .todo-search__clear:active, .todo-composer__more:active, .todo-ai-btn:active, .chat-session-more:active, .notes-row__more:active, .notes-ac__item:active, .notes-palette__item:active, .chat-versions__btn:active, .chat-code__copy:active, .chat-file-chip__remove:active {
@@ -76,6 +78,7 @@ html[data-lite="true"] .nc-chip:active, html[data-lite="true"] .todo-quick-chip:
 }
 @media (prefers-reduced-motion: reduce) {
     .tools-page.is-tab-entering { animation: nc-page-enter-fade 140ms ease both; }
+    .nc-view-switch { animation: none !important; }
     .chat-toolbar--embed.is-switching::after { animation: none !important; }
     .nc-chip:active, .todo-quick-chip:active, .detail-close:active, .nc-menu__item:active, .nc-select-pop__option:active {
         transform: none !important; transition: none !important;

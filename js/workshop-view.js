@@ -34,7 +34,9 @@
         chatOpen: false,
         collapsedGroups: {},
         lastError: '',
-        lastAllowNetwork: null
+        lastAllowNetwork: null,
+        lastStageId: null,
+        pendingSwitchAnim: false
     };
 
     /* 草稿：未保存前只在内存里，点「保存」才落库 */
@@ -636,6 +638,10 @@
 
     function renderActive() {
         syncHeader();
+        var nextStageId = isDraftSelected() ? DRAFT_ID : (state.activeId || null);
+        var switched = !!(state.lastStageId && nextStageId && state.lastStageId !== nextStageId);
+        if (nextStageId) state.lastStageId = nextStageId;
+        state.pendingSwitchAnim = switched;
         if (isDraftSelected()) {
             if (draft.code) {
                 renderDraft();
@@ -643,6 +649,10 @@
                 clearFrame();
                 setEmptyText('描述你想要的工具', '用一句话描述，例如「做一个番茄钟，25 分钟专注、结束提示音」。');
                 setHidden(els.empty, false);
+                if (switched && els.stage && NC.ui && typeof NC.ui.pulseSwitch === 'function') {
+                    state.pendingSwitchAnim = false;
+                    NC.ui.pulseSwitch(els.stage);
+                }
             }
             return;
         }
@@ -651,6 +661,7 @@
             setEmptyText(DEFAULT_EMPTY_TITLE, DEFAULT_EMPTY_HINT);
             clearFrame();
             setHidden(els.empty, false);
+            state.pendingSwitchAnim = false;
             return;
         }
         if (item.kind === 'builtin') openBuiltin(item);
@@ -1881,6 +1892,12 @@
         if (els.frame) els.frame.addEventListener('load', function () {
             showSkeleton(false);
             syncFrameTheme(true);
+            if (state.pendingSwitchAnim) {
+                state.pendingSwitchAnim = false;
+                if (NC.ui && typeof NC.ui.pulseSwitch === 'function') {
+                    NC.ui.pulseSwitch(els.frame);
+                }
+            }
         });
         applySideCollapsed(readSideCollapsed());
         state.collapsedGroups = readCollapsedGroups();

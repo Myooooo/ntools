@@ -1173,6 +1173,7 @@
         getSessions: getSessions,
         getAllSessions: getAllSessions,
         getActiveSession: function () { return summaryOf(currentSession()); },
+        getActiveSessionId: function () { var s = currentSession(); return s ? s.id : null; },
         createSession: createSession,
         selectSession: selectSession,
         deleteSession: deleteSession,

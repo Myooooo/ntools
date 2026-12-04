@@ -719,12 +719,86 @@
         }
     }
 
-    function scrollToBottom(force) {
+    var smoothScrollRaf = 0;
+    var smoothScrollCleanup = null;
+
+    function cancelSmoothScroll() {
+        if (smoothScrollRaf && global.cancelAnimationFrame) {
+            global.cancelAnimationFrame(smoothScrollRaf);
+        }
+        smoothScrollRaf = 0;
+        if (typeof smoothScrollCleanup === 'function') {
+            var fn = smoothScrollCleanup;
+            smoothScrollCleanup = null;
+            fn();
+        }
+    }
+
+    function scrollToBottom(force, opts) {
         if (!container) return;
         if (!force && !autoFollow) return;
-        (global.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(function () {
+        cancelSmoothScroll();
+
+        var wantSmooth = !!(opts && opts.smooth)
+            && document.documentElement.getAttribute('data-lite') !== 'true'
+            && !(util && util.prefersReducedMotion && util.prefersReducedMotion())
+            && typeof global.requestAnimationFrame === 'function';
+
+        if (!wantSmooth) {
+            (global.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(function () {
+                container.scrollTop = container.scrollHeight;
+                updateFollow();
+            });
+            return;
+        }
+
+        var startTop = container.scrollTop;
+        var initialTarget = Math.max(0, container.scrollHeight - container.clientHeight);
+        var initialDist = initialTarget - startTop;
+        if (initialDist <= 2) {
             container.scrollTop = container.scrollHeight;
-        });
+            updateFollow();
+            return;
+        }
+
+        var duration = Math.max(220, Math.min(440, 200 + initialDist * 0.14));
+        var startTime = 0;
+
+        function onInterrupt() { cancelSmoothScroll(); }
+        function onKeyInterrupt(event) {
+            if (event.key === 'ArrowUp' || event.key === 'PageUp' || event.key === 'Home') {
+                cancelSmoothScroll();
+            }
+        }
+        container.addEventListener('wheel', onInterrupt, { passive: true });
+        container.addEventListener('touchstart', onInterrupt, { passive: true });
+        container.addEventListener('pointerdown', onInterrupt, { passive: true });
+        global.addEventListener('keydown', onKeyInterrupt);
+        smoothScrollCleanup = function () {
+            container.removeEventListener('wheel', onInterrupt);
+            container.removeEventListener('touchstart', onInterrupt);
+            container.removeEventListener('pointerdown', onInterrupt);
+            global.removeEventListener('keydown', onKeyInterrupt);
+        };
+
+        function step(now) {
+            if (!startTime) startTime = now;
+            var elapsed = now - startTime;
+            var t = Math.min(1, elapsed / duration);
+            /* 四次缓出：起势果断、落底丝滑柔和，流式新增内容时动态追踪最新底部 */
+            var eased = 1 - Math.pow(1 - t, 4);
+            var targetTop = Math.max(0, container.scrollHeight - container.clientHeight);
+            container.scrollTop = startTop + (targetTop - startTop) * eased;
+            if (t < 1) {
+                smoothScrollRaf = global.requestAnimationFrame(step);
+            } else {
+                cancelSmoothScroll();
+                container.scrollTop = container.scrollHeight;
+                updateFollow();
+            }
+        }
+
+        smoothScrollRaf = global.requestAnimationFrame(step);
     }
 
     /* ------------------------------------------------------------------ *

@@ -332,8 +332,10 @@
         }
         state.applying = false;
 
-        var changed = state.lastRenderedId !== (note ? note.id : null);
-        state.lastRenderedId = note ? note.id : null;
+        var prevId = state.lastRenderedId;
+        var nextId = note ? note.id : null;
+        var changed = prevId !== nextId;
+        state.lastRenderedId = nextId;
 
         applyMode();
         if (!has && els.preview) els.preview.textContent = '';
@@ -342,6 +344,9 @@
             pushNavHistory(note.id);
             restoreViewMemory(note.id);
             if (findState.open) refreshFindMatches(false);
+            if (prevId && els.body && NC.ui && typeof NC.ui.pulseSwitch === 'function') {
+                NC.ui.pulseSwitch(els.body);
+            }
         }
 
         if (!opts.contentOnly || changed) {

@@ -17,11 +17,7 @@
   .layout { grid-template-columns: 1fr; }
 }
 .cardtight { padding: 14px; }
-.tabs { display: flex; gap: 4px; margin: 12px 0 10px; border-bottom: 1px solid var(--ws-line); }
-.tabs button {
-  border: 0; background: transparent; color: var(--ws-text-2); font: inherit; font-size: 12.5px; padding: 7px 10px 8px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color var(--ws-dur-fast) var(--ws-ease-out), border-color var(--ws-dur-fast) var(--ws-ease-out);
-}
-.tabs button[aria-selected="true"] { color: var(--ws-text); border-bottom-color: var(--ws-accent); }
+.tabs { margin: 12px 0 10px; }
 .kv { display: flex; flex-direction: column; gap: 6px; }
 .kv-row { display: grid; grid-template-columns: 18px 1fr 1.4fr 28px; gap: 6px; align-items: center; }
 .kv-check { accent-color: var(--ws-accent); margin: 0; }
@@ -103,7 +99,7 @@ html[data-lite="true"] .saved-row { transition: none; }
         <button type="button" class="btn btn--ghost btn--icon" id="clear" title="清空请求">清空</button>
       </div>
 
-      <div class="tabs" role="tablist">
+      <div class="seg tabs" role="tablist">
         <button type="button" role="tab" id="tab-params" data-tab="params" aria-controls="pane-params" aria-selected="true" tabindex="0">参数</button>
         <button type="button" role="tab" id="tab-headers" data-tab="headers" aria-controls="pane-headers" aria-selected="false" tabindex="-1">请求头</button>
         <button type="button" role="tab" id="tab-body" data-tab="body" aria-controls="pane-body" aria-selected="false" tabindex="-1">Body</button>

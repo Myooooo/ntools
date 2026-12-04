@@ -336,9 +336,133 @@
         return Promise.resolve(fallback());
     };
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function () { enhanceAll(); });
-    } else {
+    /* ------------------------------------------------------------------ *
+     * 分段/Tab 滑动胶囊指示器（与主应用 .nc-seg 视觉与动效统一）
+     * ------------------------------------------------------------------ */
+    var segPending = [];
+    var segRaf = 0;
+
+    function findActiveSegBtn(seg) {
+        var children = seg.children;
+        for (var i = 0; i < children.length; i += 1) {
+            var child = children[i];
+            if (!child || child.tagName !== 'BUTTON') continue;
+            if (child.getAttribute('aria-pressed') === 'true' ||
+                child.getAttribute('aria-selected') === 'true' ||
+                child.classList.contains('is-active') ||
+                child.classList.contains('active')) {
+                return child;
+            }
+        }
+        return null;
+    }
+
+    function syncSeg(seg) {
+        if (!seg || !seg.classList || !seg.classList.contains('seg')) return;
+        var btn = findActiveSegBtn(seg);
+        var indicator = null;
+        var children = seg.children;
+        for (var i = 0; i < children.length; i += 1) {
+            if (children[i].classList && children[i].classList.contains('seg__indicator')) {
+                indicator = children[i];
+                break;
+            }
+        }
+        if (!indicator) {
+            indicator = document.createElement('span');
+            indicator.className = 'seg__indicator';
+            indicator.setAttribute('aria-hidden', 'true');
+            seg.insertBefore(indicator, seg.firstChild);
+        }
+        if (!btn || btn.offsetWidth <= 0) {
+            indicator.style.opacity = '0';
+            return;
+        }
+        indicator.style.opacity = '1';
+        indicator.style.width = btn.offsetWidth + 'px';
+        indicator.style.height = btn.offsetHeight + 'px';
+        indicator.style.transform = 'translate3d(' + btn.offsetLeft + 'px, ' + btn.offsetTop + 'px, 0)';
+        if (seg.getAttribute('data-seg-ready') !== '1') {
+            (window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(function () {
+                seg.setAttribute('data-seg-ready', '1');
+            });
+        }
+    }
+
+    function flushSegs() {
+        segRaf = 0;
+        var list = segPending;
+        segPending = [];
+        list.forEach(function (seg) {
+            try { syncSeg(seg); } catch (err) { /* ignore */ }
+        });
+    }
+
+    function scheduleSeg(seg) {
+        if (!seg) return;
+        if (segPending.indexOf(seg) === -1) segPending.push(seg);
+        if (segRaf) return;
+        segRaf = (window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(flushSegs);
+    }
+
+    function enhanceSegs(root) {
+        var scope = root || document;
+        if (!scope.querySelectorAll) return;
+        Array.prototype.forEach.call(scope.querySelectorAll('.seg'), scheduleSeg);
+    }
+
+    function initSegEnhancer() {
+        enhanceSegs(document);
+        document.addEventListener('click', function (event) {
+            var target = event.target;
+            if (!target || !target.closest) return;
+            var btn = target.closest('.seg > button');
+            if (btn && btn.parentNode) scheduleSeg(btn.parentNode);
+        }, true);
+        var resizeRaf = 0;
+        window.addEventListener('resize', function () {
+            if (resizeRaf) return;
+            resizeRaf = (window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(function () {
+                resizeRaf = 0;
+                enhanceSegs(document);
+            });
+        });
+        if (window.MutationObserver && document.body) {
+            new MutationObserver(function (mutations) {
+                for (var i = 0; i < mutations.length; i += 1) {
+                    var m = mutations[i];
+                    if (m.type === 'attributes') {
+                        var t = m.target;
+                        if (t && t.tagName === 'BUTTON' && t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('seg')) {
+                            scheduleSeg(t.parentNode);
+                        } else if (t && t.classList && t.classList.contains('seg')) {
+                            scheduleSeg(t);
+                        }
+                        continue;
+                    }
+                    if (m.target && m.target.classList && m.target.classList.contains('seg')) {
+                        scheduleSeg(m.target);
+                    }
+                }
+            }).observe(document.body, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ['aria-pressed', 'aria-selected', 'class', 'hidden']
+            });
+        }
+    }
+
+    window.ncBuiltinSyncSeg = syncSeg;
+
+    function bootBuiltinControls() {
         enhanceAll();
+        initSegEnhancer();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootBuiltinControls);
+    } else {
+        bootBuiltinControls();
     }
 })();

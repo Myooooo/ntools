@@ -8,17 +8,6 @@
 <link rel="stylesheet" href="_shared.css">
 <link rel="stylesheet" href="_controls.css">
 <style>
-.cats {
-  display: inline-flex; padding: 2px; gap: 2px; border: 1px solid var(--ws-line); border-radius: var(--nc-radius-md); background: var(--ws-panel-2); flex-wrap: wrap;
-}
-.cats button {
-  border: 0; background: transparent; color: var(--ws-text-2); padding: 5px 11px; border-radius: calc(var(--nc-radius-md) - 2px); font: inherit; font-size: var(--nc-fs-xs); font-weight: 500; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: background-color var(--ws-dur-fast) var(--ws-ease), color var(--ws-dur-fast) var(--ws-ease), transform var(--ws-dur-press) var(--ws-ease-out);
-}
-.cats button:active { transform: scale(var(--nc-press-scale)); }
-.cats button.on { background: var(--ws-panel); color: var(--ws-text); font-weight: 600; box-shadow: var(--ws-shadow); }
-@media (hover: hover) and (pointer: fine) {
-  .cats button:not(.on):hover { color: var(--ws-text); }
-}
 .row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: end; }
 .row .field { gap: 7px; }
 .swap { align-self: center; margin-top: 20px; width: 36px; min-height: 36px; padding: 0; font-size: 15px; }
@@ -28,13 +17,6 @@
 .result b { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .result span { font-size: var(--nc-fs-xs); color: var(--ws-text-2); }
 .quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-html[data-lite="true"] .cats button { transition: none; }
-html[data-lite="true"] .cats button:active { transform: none; }
-html[data-lite="true"] .cats button.on { box-shadow: inset 0 0 0 1px var(--ws-line-strong); }
-@media (prefers-reduced-motion: reduce) {
-  .cats button { transition: none; }
-  .cats button:active { transform: none; }
-}
 @media (max-width: 560px) {
   .row { grid-template-columns: 1fr; }
   .swap { margin-top: 0; justify-self: center; transform: rotate(90deg); }
@@ -45,7 +27,7 @@ html[data-lite="true"] .cats button.on { box-shadow: inset 0 0 0 1px var(--ws-li
 <body>
   <div class="head">
     <div class="title">单位换算</div>
-    <div class="cats" id="cats" role="group" aria-label="类别"></div>
+    <div class="seg" id="cats" role="group" aria-label="类别"></div>
   </div>
   <div class="panel">
     <div class="row">
@@ -106,16 +88,24 @@ html[data-lite="true"] .cats button.on { box-shadow: inset 0 0 0 1px var(--ws-li
     var s=n.toPrecision(8).replace(/\.?0+$/,'');
     return s;
   }
+  var catButtons=[];
   function renderCats(){
-    els.cats.textContent='';
-    DATA.forEach(function(c){
-      var b=document.createElement('button');b.type='button';b.textContent=c.label;
-      if(c.id===state.cat)b.classList.add('on');
-      b.addEventListener('click',function(){
-        state.cat=c.id;state.from=c.units[0].k;state.to=(c.units[1]||c.units[0]).k;renderStructure();compute();save();
+    if(!catButtons.length){
+      els.cats.textContent='';
+      DATA.forEach(function(c){
+        var b=document.createElement('button');b.type='button';b.textContent=c.label;b.setAttribute('data-cat',c.id);
+        b.addEventListener('click',function(){
+          if(state.cat===c.id)return;
+          state.cat=c.id;state.from=c.units[0].k;state.to=(c.units[1]||c.units[0]).k;renderStructure();compute();save();
+        });
+        els.cats.appendChild(b);
+        catButtons.push(b);
       });
-      els.cats.appendChild(b);
+    }
+    catButtons.forEach(function(b){
+      b.setAttribute('aria-pressed',b.getAttribute('data-cat')===state.cat?'true':'false');
     });
+    if(typeof window.ncBuiltinSyncSeg==='function')window.ncBuiltinSyncSeg(els.cats);
   }
   function fillUnits(){
     var c=cat();

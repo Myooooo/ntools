@@ -74,12 +74,36 @@
     /* ------------------------------------------------------------------ *
      * 首屏 / 会话切换
      * ------------------------------------------------------------------ */
+    var lastRenderedSessionId = null;
+
+    function activeSessionId() {
+        var st = chatStore();
+        if (!st) return null;
+        if (typeof st.getActiveSessionId === 'function') return st.getActiveSessionId();
+        if (typeof st.getState === 'function') {
+            var state = st.getState();
+            if (state && state.sessionId) return state.sessionId;
+        }
+        if (typeof st.getActiveSession === 'function') {
+            var active = st.getActiveSession();
+            if (active && active.id) return active.id;
+        }
+        return null;
+    }
+
     function renderConversation(emptyText) {
+        var activeId = activeSessionId();
+        var switched = !!(lastRenderedSessionId && activeId && lastRenderedSessionId !== activeId);
+        if (activeId) lastRenderedSessionId = activeId;
         var list = conversation().messages;
         messages().renderAll(list);
         messages().clearErrors();
         messages().setEmpty(list.length ? '' : (emptyText || WELCOME));
         messages().scrollToBottom(true);
+        if (switched && ui && typeof ui.pulseSwitch === 'function') {
+            var chatMain = document.getElementById('chat-container');
+            if (chatMain) ui.pulseSwitch(chatMain);
+        }
     }
 
     /* ------------------------------------------------------------------ *
@@ -829,7 +853,7 @@
         var jumpBtn = document.getElementById('jump-bottom-btn');
         if (jumpBtn) {
             jumpBtn.addEventListener('click', function () {
-                messages().scrollToBottom(true);
+                messages().scrollToBottom(true, { smooth: true });
                 jumpBtn.hidden = true;
             });
         }
