@@ -53,6 +53,10 @@
     var savedDescribedBy = null;
     var showTimer = null;
     var lastHiddenAt = 0;
+    var lastKeyNav = false;
+    var suppressUntilMove = false;
+    var lastPointerX = -1;
+    var lastPointerY = -1;
     var initialized = false;
     var bound = false;
 
@@ -285,11 +289,26 @@
     }
 
     function onPointerOver(event) {
+        if (suppressUntilMove) return;
         var anchor = fromSelector(event.target);
         if (!anchor || !eligible(anchor)) return;
         if (event.relatedTarget && anchor.contains(event.relatedTarget)) return;
         if (current === anchor) return;
         schedule(anchor, true);
+    }
+
+    function onPointerMove(event) {
+        if (suppressUntilMove) {
+            if (lastPointerX < 0 ||
+                Math.abs(event.clientX - lastPointerX) + Math.abs(event.clientY - lastPointerY) >= 4) {
+                suppressUntilMove = false;
+                lastPointerX = event.clientX;
+                lastPointerY = event.clientY;
+            }
+            return;
+        }
+        lastPointerX = event.clientX;
+        lastPointerY = event.clientY;
     }
 
     function onPointerOut(event) {
@@ -300,12 +319,20 @@
         else cancelTimer();
     }
 
-    function onPointerDown() {
-        // 点击说明用户已经知道这是什么：立即收起并恢复 title
+    function onPointerDown(event) {
+        // 点击说明用户已经知道这是什么：立即收起并恢复 title；
+        // 且在指针实际移动前抑制抽屉滑入/弹窗关闭触发的合成 pointerover。
+        lastKeyNav = false;
+        suppressUntilMove = true;
+        if (event && typeof event.clientX === 'number') {
+            lastPointerX = event.clientX;
+            lastPointerY = event.clientY;
+        }
         hide();
     }
 
     function onFocusIn(event) {
+        if (!lastKeyNav) return;
         var anchor = fromSelector(event.target);
         if (!anchor || !eligible(anchor)) return;
         if (current === anchor) return;
@@ -327,7 +354,17 @@
     }
 
     function onKeyDown(event) {
-        if (event.key === 'Escape' && current) hide();
+        var key = event.key;
+        if (key === 'Tab' || key === 'ArrowUp' || key === 'ArrowDown' ||
+            key === 'ArrowLeft' || key === 'ArrowRight' || key === 'Home' || key === 'End') {
+            lastKeyNav = true;
+            return;
+        }
+        lastKeyNav = false;
+        if (key === 'Escape') {
+            suppressUntilMove = true;
+            if (current) hide();
+        }
     }
 
     function onScroll() {
@@ -347,6 +384,7 @@
         bound = true;
         // capture：内部滚动容器也会触发，提示跟随指针位置失效时立即收起
         document.addEventListener('pointerover', onPointerOver, true);
+        document.addEventListener('pointermove', onPointerMove, true);
         document.addEventListener('pointerout', onPointerOut, true);
         document.addEventListener('pointerdown', onPointerDown, true);
         document.addEventListener('focusin', onFocusIn, true);

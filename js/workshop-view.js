@@ -780,14 +780,19 @@
         toast(nextPinned ? '已置顶' : '已取消置顶', 'success');
     }
 
+    function syncSideToggleBtn() {
+        if (!els.sideOpen) return;
+        var expanded = isNarrow() ? !!state.sideOpen : !state.sideCollapsed;
+        var label = expanded ? '收起工具列表' : '展开工具列表';
+        els.sideOpen.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        els.sideOpen.setAttribute('aria-label', label);
+        els.sideOpen.setAttribute('title', label);
+    }
+
     function applySideCollapsed(collapsed) {
         state.sideCollapsed = collapsed === true;
         if (els.shell) els.shell.classList.toggle('is-side-collapsed', state.sideCollapsed);
-        if (els.sideOpen) els.sideOpen.setAttribute('aria-expanded', state.sideCollapsed ? 'false' : 'true');
-        if (els.sideOpen) {
-            els.sideOpen.setAttribute('aria-label', state.sideCollapsed ? '展开工具列表' : '收起工具列表');
-            els.sideOpen.setAttribute('title', state.sideCollapsed ? '展开工具列表' : '收起工具列表');
-        }
+        syncSideToggleBtn();
         NC.prefs.set('ntools.workshop.side', state.sideCollapsed ? '1' : '0');
     }
 
@@ -808,7 +813,7 @@
         state.sideOpen = typeof force === 'boolean' ? force : !state.sideOpen;
         if (els.shell) els.shell.classList.toggle('is-side-open', state.sideOpen);
         if (els.scrim) els.scrim.hidden = !state.sideOpen;
-        if (els.sideOpen) els.sideOpen.setAttribute('aria-expanded', state.sideOpen ? 'true' : 'false');
+        syncSideToggleBtn();
         if (state.sideOpen) {
             sideRelease = NC.ui.trapFocus(els.side);
         } else if (sideRelease) {
@@ -1772,6 +1777,7 @@
                 });
             }
         }
+        global.addEventListener('resize', syncSideToggleBtn);
         global.addEventListener('beforeunload', function (event) {
             if (!hasUnsavedDraft()) return;
             event.preventDefault();
