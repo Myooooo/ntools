@@ -1217,14 +1217,15 @@
         if (els.sideClose) els.sideClose.addEventListener('click', function () { toggleSide(false); });
         if (els.scrim) els.scrim.addEventListener('click', function () { toggleSide(false); toggleInfo(false); });
         var lastEffectiveMode = effectiveMode();
-        global.addEventListener('resize', util.debounce(function () {
+        var onResize = function () {
             applySideState();
             var nextMode = effectiveMode();
             if (nextMode !== lastEffectiveMode) {
                 lastEffectiveMode = nextMode;
                 applyMode();
             }
-        }, 120));
+        };
+        global.addEventListener('resize', (NC.util && NC.util.debounce) ? NC.util.debounce(onResize, 120) : onResize);
 
         if (els.preview) {
             /* 分屏同步滚动：预览区 -> 编辑区 */

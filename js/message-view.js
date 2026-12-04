@@ -72,13 +72,22 @@
         return clean || util.escapeHtml(source);
     }
 
-    /** 净化一段 HTML（复用 NC.mdEnhance.sanitizeHtml） */
+    /** 净化一段 HTML（优先复用 NC.mdEnhance.sanitizeHtml，降级直调 DOMPurify） */
+    var FORBID_TAGS = ['style', 'form', 'iframe', 'object', 'embed', 'video', 'audio', 'input', 'button', 'select', 'textarea'];
     function sanitizeHtml(html) {
         if (NC.mdEnhance && typeof NC.mdEnhance.sanitizeHtml === 'function') {
-            return NC.mdEnhance.sanitizeHtml(html, {
-                forbidTags: ['style', 'form', 'iframe', 'object', 'embed', 'video', 'audio', 'input', 'button', 'select', 'textarea']
-            });
+            return NC.mdEnhance.sanitizeHtml(html, { forbidTags: FORBID_TAGS });
         }
+        try {
+            if (global.DOMPurify && typeof global.DOMPurify.sanitize === 'function') {
+                return global.DOMPurify.sanitize(html, {
+                    USE_PROFILES: { html: true },
+                    ADD_ATTR: ['target', 'rel'],
+                    FORBID_TAGS: FORBID_TAGS,
+                    FORBID_ATTR: ['style']
+                });
+            }
+        } catch (err) { /* fail-closed */ }
         return util.escapeHtml(html);
     }
 
