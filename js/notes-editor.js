@@ -41,6 +41,10 @@
         }
 
         return {
+            has: function (noteId) {
+                var entry = map[noteId];
+                return !!(entry && entry.stack.length > 0);
+            },
             init: function (noteId, text, selStart, selEnd) {
                 var entry = ensure(noteId);
                 if (!entry) return;
@@ -54,6 +58,13 @@
                         entry.stack = [snapshot(text, selStart, selEnd)];
                         entry.index = 0;
                         entry.lastAt = 0;
+                    }
+                }
+                /* LRU 限额：防止切换大量长笔记导致撤销栈无限占用内存 */
+                var keys = Object.keys(map);
+                if (keys.length > 24) {
+                    for (var i = 0; i < keys.length && Object.keys(map).length > 24; i += 1) {
+                        if (keys[i] !== noteId) delete map[keys[i]];
                     }
                 }
             },
@@ -538,9 +549,9 @@
             return getNoteId();
         }
 
-        function ensureHistorySynced() {
+        function ensureHistoryInitialized() {
             var id = currentId();
-            if (!id || !textarea) return;
+            if (!id || !textarea || history.has(id)) return;
             history.init(id, textarea.value, textarea.selectionStart || 0, textarea.selectionEnd || 0);
         }
 
@@ -550,7 +561,7 @@
             var eo = editOpts || {};
             var id = currentId();
             if (id && !eo.skipHistory) {
-                ensureHistorySynced();
+                ensureHistoryInitialized();
             }
             var scrollTop = textarea.scrollTop;
             var scrollLeft = textarea.scrollLeft;
@@ -609,7 +620,7 @@
             if (!textarea || isReadOnly()) return false;
             var id = currentId();
             if (!id) return false;
-            ensureHistorySynced();
+            ensureHistoryInitialized();
             var prev = history.undo(id);
             if (!prev) return false;
             applyEdit(prev.text, prev.selStart, prev.selEnd, { skipHistory: true, fromHistory: true });
@@ -687,7 +698,9 @@
                 }
                 var id = currentId();
                 if (id) {
-                    ensureHistorySynced();
+                    if (!history.has(id)) {
+                        history.init(id, '', 0, 0);
+                    }
                     history.record(id, textarea.value, textarea.selectionStart || 0, textarea.selectionEnd || 0, { force: false });
                 }
                 onChange(textarea.value, {});

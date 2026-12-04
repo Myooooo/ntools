@@ -464,8 +464,12 @@
      * 只写脏会话，而不是每次 clear + 全量重写整个库（写放大 + 双窗口互相覆盖）。
      */
     function sessionSig(session) {
+        var list = session.messages || [];
+        var last = list.length ? list[list.length - 1] : null;
+        var lastLen = last && typeof last.content === 'string' ? last.content.length : (last && Array.isArray(last.content) ? last.content.length : 0);
         return (session.updatedAt || 0) + '|' +
-            (session.messages ? session.messages.length : 0) + '|' +
+            list.length + '|' +
+            (last ? (last.id + ':' + (last.updatedAt || 0) + ':' + lastLen) : '') + '|' +
             (session.selectedRootId || '') + '|' +
             (session.title || '');
     }
@@ -491,10 +495,15 @@
         if (!ready || !db) return Promise.resolve(false);
 
         var toPut = [];
+        var putSigs = [];
         var seen = Object.create(null);
         state.sessions.forEach(function (session) {
             seen[session.id] = true;
-            if (savedSig[session.id] !== sessionSig(session)) toPut.push(session);
+            var sig = sessionSig(session);
+            if (savedSig[session.id] !== sig) {
+                toPut.push(session);
+                putSigs.push({ session: session, id: session.id, sig: sig });
+            }
         });
         var toDelete = Object.keys(savedSig).filter(function (id) { return !seen[id]; });
         var active = clone(state.activeByEndpoint);
@@ -510,8 +519,13 @@
                 return Promise.all(toDelete.map(function (id) { return db.deleteSession(id); }));
             });
         }).then(function () {
-            toPut.forEach(function (session) { savedSig[session.id] = sessionSig(session); });
+            var dirtyAgain = false;
+            putSigs.forEach(function (item) {
+                savedSig[item.id] = item.sig;
+                if (sessionSig(item.session) !== item.sig) dirtyAgain = true;
+            });
             toDelete.forEach(function (id) { delete savedSig[id]; });
+            if (dirtyAgain) scheduleSave();
             return db.setMeta('activeByEndpoint', active);
         }).then(function () {
             lastSig = '';
@@ -729,7 +743,23 @@
             parentMessage.updatedAt = Date.now();
         }
         session.messages.push(message);
-        if (session.messages.length > MAX_MESSAGES) session.messages = session.messages.slice(-MAX_MESSAGES);
+        if (session.messages.length > MAX_MESSAGES) {
+            session.messages = session.messages.slice(-MAX_MESSAGES);
+            var kept = Object.create(null);
+            for (var k = 0; k < session.messages.length; k += 1) kept[session.messages[k].id] = true;
+            for (var j = 0; j < session.messages.length; j += 1) {
+                if (session.messages[j].parentId && !kept[session.messages[j].parentId]) {
+                    session.messages[j].parentId = null;
+                }
+            }
+            if (!session.selectedRootId || !kept[session.selectedRootId]) {
+                var newRoot = null;
+                for (var r = 0; r < session.messages.length; r += 1) {
+                    if (!session.messages[r].parentId) { newRoot = session.messages[r]; break; }
+                }
+                session.selectedRootId = newRoot ? newRoot.id : null;
+            }
+        }
         session.updatedAt = Date.now();
         if (!session.title || session.title === '新对话') {
             session.title = deriveTitle(session.messages, session.title);
@@ -766,33 +796,44 @@
     function remove(id) {
         var session = currentSession();
         if (!session) return { ok: false };
+        var target = findMessage(id);
+        if (!target) return { ok: false };
+        var parent = target.parentId || null;
         var removed = Object.create(null);
         removed[id] = true;
-        // 收集子树：反复扫描父链
-        var changed = true;
-        while (changed) {
-            changed = false;
-            session.messages.forEach(function (message) {
-                if (message.parentId && removed[message.parentId] && !removed[message.id]) {
-                    removed[message.id] = true;
-                    changed = true;
-                }
-            });
+        // 收集子树：按 parentId 邻接表 BFS，O(M) 替代 O(M^2)
+        var byParent = Object.create(null);
+        for (var i = 0; i < session.messages.length; i += 1) {
+            var m = session.messages[i];
+            if (!m.parentId) continue;
+            if (!byParent[m.parentId]) byParent[m.parentId] = [];
+            byParent[m.parentId].push(m.id);
         }
-        var parent = null;
-        session.messages.forEach(function (message) { if (removed[message.id]) parent = message.parentId || parent; });
+        var queue = [id];
+        for (var q = 0; q < queue.length; q += 1) {
+            var kids = byParent[queue[q]];
+            if (!kids) continue;
+            for (var c = 0; c < kids.length; c += 1) {
+                if (!removed[kids[c]]) {
+                    removed[kids[c]] = true;
+                    queue.push(kids[c]);
+                }
+            }
+        }
         var before = session.messages.length;
         session.messages = session.messages.filter(function (message) { return !removed[message.id]; });
         if (parent) {
             var parentMessage = null;
-            session.messages.forEach(function (message) { if (message.id === parent) parentMessage = message; });
+            for (var p = 0; p < session.messages.length; p += 1) {
+                if (session.messages[p].id === parent) { parentMessage = session.messages[p]; break; }
+            }
             if (parentMessage) {
                 var siblings = session.messages.filter(function (message) { return message.parentId === parent; });
                 parentMessage.selectedChildId = siblings.length ? siblings[siblings.length - 1].id : null;
             }
         } else {
             var roots = session.messages.filter(function (message) { return !message.parentId; });
-            if (roots.length) session.selectedRootId = roots[roots.length - 1].id;
+            session.selectedRootId = roots.length ? roots[roots.length - 1].id : null;
         }
         if (session.messages.length === before) return { ok: false };
         session.updatedAt = Date.now();
@@ -984,7 +1025,7 @@
         currentSessionId = state.activeByEndpoint[currentConfigId] || (incoming[0] ? incoming[0].id : null);
         if (currentSessionId) currentConfigId = (currentSession() || {}).endpointId || currentConfigId;
         var job = useLocal || !db
-            ? Promise.resolve(true)
+            ? Promise.resolve(persistLocal())
             : db.replaceAllSessions(state.sessions).then(function () {
                 return db.setMeta('activeByEndpoint', clone(state.activeByEndpoint));
             });

@@ -5,7 +5,7 @@
 
   /* ---------- 启动加载层 ---------- */
   .boot-mask {
-    position: fixed; inset: 0; z-index: 100;
+    position: fixed; inset: 0; z-index: 1300;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
     background: var(--bg-app);
     transition: opacity .12s ease;
@@ -153,7 +153,7 @@
     display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px;
     width: 100%; max-width: 1360px; margin: 0 auto; padding: 16px 24px;
   }
-  @media (max-width: 960px) {
+  @media (max-width: 768px) {
     .app-shell { height: auto; overflow: visible; }
     .main { grid-template-columns: 1fr; }
     .sidebar-stack { max-height: none; overflow: visible; }
@@ -289,7 +289,7 @@
   /* 下拉菜单 */
   .dropdown { position: relative; }
   .dropdown-menu {
-    position: absolute; right: 0; top: calc(100% + 4px); min-width: 200px; z-index: 50;
+    position: absolute; right: 0; top: calc(100% + 4px); min-width: 200px; z-index: 45;
     background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md);
     box-shadow: var(--shadow-lg); padding: 4px; display: none;
   }
@@ -492,7 +492,7 @@
   /* ---------- Toast（底部居中，与主应用同向） ---------- */
   .toast-wrap {
     position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); left: 50%;
-    transform: translateX(-50%); z-index: 80;
+    transform: translateX(-50%); z-index: 1250;
     display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none;
   }
   .toast {
@@ -601,7 +601,7 @@
    * ========================================================================== */
 
   /* ---------- 全高双栏骨架 ---------- */
-  @media (min-width: 961px) {
+  @media (min-width: 769px) {
     .main {
       display: grid;
       grid-template-columns: 248px minmax(0, 1fr);

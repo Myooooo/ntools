@@ -178,7 +178,20 @@
         return todayEnd > now ? todayEnd : now + 5 * 60000;
     }
 
+    var extrasBound = false;
+
+    function syncSelectUi(el) {
+        if (!el) return;
+        if (ui && typeof ui.syncSelect === 'function') {
+            ui.syncSelect(el);
+        } else {
+            try { el.dispatchEvent(new Event('change', { bubbles: false })); } catch (err) { /* ignore */ }
+        }
+    }
+
     function bindComposerExtras() {
+        if (extrasBound) return;
+        extrasBound = true;
         if (els.quickDue) {
             els.quickDue.addEventListener('click', function (event) {
                 var chip = event.target.closest ? event.target.closest('[data-quick-kind]') : null;
@@ -445,13 +458,13 @@
         if (els.newTitle) els.newTitle.value = snap ? snap.title : '';
         if (els.newNotes) els.newNotes.value = snap ? snap.notes : '';
         if (els.newDue) els.newDue.value = snap ? snap.due : '';
-        if (els.newPriority) els.newPriority.value = (snap && snap.priority) || 'normal';
-        if (els.newList && snap && snap.listId) els.newList.value = snap.listId;
+        if (els.newPriority) { els.newPriority.value = (snap && snap.priority) || 'normal'; syncSelectUi(els.newPriority); }
+        if (els.newList && snap && snap.listId) { els.newList.value = snap.listId; syncSelectUi(els.newList); }
         composerTags = (snap && Array.isArray(snap.tags)) ? snap.tags.slice() : [];
         if (els.newTagsInput) els.newTagsInput.value = snap ? snap.rawTags : '';
         renderComposerTags();
         composerRecurrence = snap ? snap.recurrence : null;
-        if (els.newRecurrence) els.newRecurrence.value = composerRecurrence || '';
+        if (els.newRecurrence) { els.newRecurrence.value = composerRecurrence || ''; syncSelectUi(els.newRecurrence); }
         syncQuickActiveFromDue();
         setDraftActive(false);
         if (els.newTitle) els.newTitle.focus();
@@ -469,11 +482,15 @@
         if (els.newDue) els.newDue.value = util.isFiniteNum(data.due) ? util.toDateTimeInputValue(data.due) : '';
         if (els.newPriority && data.priority && ['low', 'normal', 'high', 'urgent'].indexOf(data.priority) > -1) {
             els.newPriority.value = data.priority;
+            syncSelectUi(els.newPriority);
         }
         /* 循环：AI 可能省略或返回非法值，一律按白名单处理，避免残留上一次草稿的重复设置 */
         var recurrenceFreq = draftRecurrenceFreq(data.recurrence);
         composerRecurrence = recurrenceFreq || null;
-        if (els.newRecurrence) els.newRecurrence.value = recurrenceFreq;
+        if (els.newRecurrence) {
+            els.newRecurrence.value = recurrenceFreq;
+            syncSelectUi(els.newRecurrence);
+        }
         if (recurrenceFreq && els.newDue && !els.newDue.value) {
             els.newDue.value = util.toDateTimeInputValue(defaultDueForRecurrence());
         }
@@ -486,7 +503,10 @@
         if (els.newList && data.listName) {
             var target = String(data.listName).trim().toLowerCase();
             Array.prototype.forEach.call(els.newList.options, function (option) {
-                if (String(option.textContent).trim().toLowerCase() === target) els.newList.value = option.value;
+                if (String(option.textContent).trim().toLowerCase() === target) {
+                    els.newList.value = option.value;
+                    syncSelectUi(els.newList);
+                }
             });
         }
         syncQuickActiveFromDue();
@@ -515,7 +535,7 @@
             preAiSnapshot = null;
             longTextHinted = false;
             composerRecurrence = null;
-            if (els.newRecurrence) els.newRecurrence.value = '';
+            if (els.newRecurrence) { els.newRecurrence.value = ''; syncSelectUi(els.newRecurrence); }
         }
 
         return {

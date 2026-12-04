@@ -545,7 +545,7 @@
                 ensureNotesReady(function (notesStore) {
                     if (!notesStore) { toast('笔记模块加载失败', 'error'); return; }
                     var current = 0;
-                    try { current = notesStore.quickSwitch('').length; } catch (err) { current = 0; }
+                    try { current = (notesStore.listSummaries ? notesStore.listSummaries() : notesStore.quickSwitch('')).length; } catch (err) { current = 0; }
                     ui.confirm('将导入 ' + parsed.doc.notes.length + ' 篇笔记（当前 ' + current + ' 篇），覆盖现有笔记。导入前会自动快照。', {
                         title: '导入笔记', confirmText: '覆盖导入', danger: true
                     }).then(function (ok) {

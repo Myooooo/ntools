@@ -177,10 +177,16 @@
                 name: 'noteWikiLink',
                 level: 'inline',
                 start: function (src) {
-                    var i = src.indexOf('[[');
-                    return i < 0 ? undefined : i;
+                    if (NC._markedWikiMode !== 'notes') return undefined;
+                    var a = src.indexOf('[[');
+                    var b = src.indexOf('![[');
+                    if (a < 0 && b < 0) return undefined;
+                    if (a < 0) return b;
+                    if (b < 0) return a;
+                    return Math.min(a, b);
                 },
                 tokenizer: function (src) {
+                    if (NC._markedWikiMode !== 'notes') return undefined;
                     var match = /^(!?)\[\[([^\[\]\n]{1,300})\]\]/.exec(src);
                     if (!match) return undefined;
                     var inner = match[2];
@@ -272,10 +278,12 @@
         }
         try {
             ensureMarkedExtensions();
+            NC._markedWikiMode = 'notes';
             if (global.marked && global.marked.setOptions) {
                 global.marked.setOptions({ gfm: true, breaks: true });
             }
             var html = global.marked ? global.marked.parse(source) : escapeHtml(source);
+            NC._markedWikiMode = null;
             if (global.DOMPurify && typeof global.DOMPurify.sanitize === 'function') {
                 html = global.DOMPurify.sanitize(html, {
                     USE_PROFILES: { html: true },
@@ -322,6 +330,9 @@
             }
         } catch (err) {
             host.textContent = '渲染失败：' + (err && err.message ? err.message : String(err));
+        } finally {
+            NC._markedWikiMode = null;
+            activeStoreRef = null;
         }
     }
 

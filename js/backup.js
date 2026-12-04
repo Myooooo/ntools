@@ -54,7 +54,9 @@
     function nowTs() { return Date.now(); }
 
     function readCfg() {
-        var cfg = util.parseJSON(global.localStorage.getItem(CFG_KEY), null);
+        var raw = null;
+        try { raw = global.localStorage.getItem(CFG_KEY); } catch (err) { raw = null; }
+        var cfg = util.parseJSON(raw, null);
         var out = {
             intervalHours: DEFAULT_INTERVAL_HOURS,
             enabled: true,
@@ -623,7 +625,12 @@
             }, function () { return null; });
         })).then(function () {
             if (list.length) {
-                return NC.notesDb.setMeta('files', list).then(function () { return list.length; }, function () { return list.length; });
+                return NC.notesDb.setMeta('files', list).then(function () {
+                    if (NC.store && NC.store.notes && typeof NC.store.notes.reloadFileIndex === 'function') {
+                        NC.store.notes.reloadFileIndex(list);
+                    }
+                    return list.length;
+                }, function () { return list.length; });
             }
             return 0;
         });

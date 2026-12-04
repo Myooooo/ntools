@@ -1498,8 +1498,9 @@
         if (!host || !task) return;
         var notesStore = NC.store && NC.store.notes;
         var hits = [];
-        if (notesStore && notesStore.quickSwitch && notesStore.getNote) {
-            notesStore.quickSwitch('').forEach(function (item) {
+        if (notesStore && (notesStore.listSummaries || notesStore.quickSwitch) && notesStore.getNote) {
+            var noteList = notesStore.listSummaries ? notesStore.listSummaries() : notesStore.quickSwitch('');
+            noteList.forEach(function (item) {
                 var note = notesStore.getNote(item.id);
                 if (note && !note.deletedAt && String(note.content || '').indexOf('todo:' + task.id) > -1) hits.push(note);
             });

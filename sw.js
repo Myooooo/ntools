@@ -4,7 +4,7 @@
  */
 'use strict';
 
-var CACHE_VERSION = 'ntools-v10.0.5';
+var CACHE_VERSION = 'ntools-v11.0.0-a';
 var CACHE_NAME = CACHE_VERSION;
 var CORE_ASSETS = [
     './css/base.css',
@@ -147,7 +147,10 @@ self.addEventListener('install', function (event) {
         caches.open(CACHE_NAME)
             .then(function (cache) {
                 return Promise.all(CORE_ASSETS.map(function (url) {
-                    return cache.add(new Request(url, { cache: 'reload' }));
+                    return cache.add(new Request(url, { cache: 'reload' })).catch(function () {
+                        /* 单个非关键静态资源 404 不阻断整个 SW 安装；ntools.html 必须成功 */
+                        if (url === './ntools.html') throw new Error('core shell missing');
+                    });
                 }));
             })
     );
@@ -184,7 +187,7 @@ self.addEventListener('fetch', function (event) {
                 .then(function (response) {
                     if (response && response.ok && response.type === 'basic') {
                         var copy = response.clone();
-                        caches.open(CACHE_NAME).then(function (cache) { cache.put(request, copy); });
+                        event.waitUntil(caches.open(CACHE_NAME).then(function (cache) { return cache.put(request, copy); }));
                     }
                     return response;
                 })

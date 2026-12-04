@@ -5229,6 +5229,28 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
         z-index: 5;
     }
 
+    .notes-toolbar {
+        margin-top: var(--nc-topbar-h-mobile);
+    }
+
+    .notes-toolbar:not([hidden]) ~ .notes-body .notes-editor,
+    .notes-toolbar:not([hidden]) ~ .notes-body .notes-preview {
+        padding-top: 16px;
+    }
+
+    .notes-findbar {
+        top: calc(var(--nc-topbar-h-mobile) + 8px);
+    }
+
+    .notes-scrim {
+        z-index: 25;
+    }
+
+    .notes-side,
+    .notes-info {
+        z-index: 26;
+    }
+
     .notes-body {
         padding-top: 0;
     }
@@ -5239,7 +5261,7 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
         padding-bottom: calc(var(--nc-mobile-tabbar-inset) + 24px);
     }
 
-    .notes-list {
+    .notes-tree {
         padding-bottom: calc(var(--nc-mobile-tabbar-inset) + 16px);
     }
 
@@ -5878,6 +5900,10 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
 
     .notes-nav-btns {
         display: none;
+    }
+
+    .notes-body.is-split {
+        flex-direction: column;
     }
 }
 

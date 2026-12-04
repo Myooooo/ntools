@@ -780,7 +780,7 @@
      * 若算出的时间 <= now，继续前移直到未来（上限 1000 次防御）。
      * @returns {number|null} 下一次到期 epoch ms；无循环/超过 until 时返回 null
      * ------------------------------------------------------------------ */
-    function advanceRecurrenceOnce(ts, recurrence) {
+    function advanceRecurrenceOnce(ts, recurrence, anchorDay) {
         var date = new Date(ts);
         var interval = isNum(recurrence.interval) ? clip(recurrence.interval, 1, 99) : 1;
         if (recurrence.freq === 'daily') {
@@ -792,7 +792,7 @@
             return date.getTime();
         }
         if (recurrence.freq === 'monthly') {
-            var day = date.getDate();
+            var day = isNum(anchorDay) ? anchorDay : date.getDate();
             date.setDate(1);
             date.setMonth(date.getMonth() + interval);
             var monthDays = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
@@ -800,7 +800,7 @@
             return date.getTime();
         }
         if (recurrence.freq === 'yearly') {
-            var dayY = date.getDate();
+            var dayY = isNum(anchorDay) ? anchorDay : date.getDate();
             date.setDate(1);
             date.setFullYear(date.getFullYear() + interval);
             var yearDays = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
@@ -815,10 +815,11 @@
         var nowTs = isNum(now) ? now : nowTsDefault();
         var base = isNum(baseDue) ? baseDue : nowTs;
         var until = isNum(recurrence.until) ? recurrence.until : null;
-        var next = advanceRecurrenceOnce(base, recurrence);
+        var anchorDay = new Date(base).getDate();
+        var next = advanceRecurrenceOnce(base, recurrence, anchorDay);
         var guard = 0;
         while (next != null && next <= nowTs && guard < 1000) {
-            next = advanceRecurrenceOnce(next, recurrence);
+            next = advanceRecurrenceOnce(next, recurrence, anchorDay);
             guard++;
         }
         if (next == null) return null;

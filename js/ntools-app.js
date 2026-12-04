@@ -460,7 +460,10 @@
         }
         chatBundlePromise = CHAT_SCRIPTS.reduce(function (chain, src) {
             return chain.then(function () { return util.loadScript(src); });
-        }, Promise.resolve());
+        }, Promise.resolve()).catch(function (err) {
+            chatBundlePromise = null;
+            throw err;
+        });
         return chatBundlePromise;
     }
 
@@ -585,15 +588,18 @@
         el.hidden = false;
     }
 
+    var chatBooting = false;
+
     function initChat() {
-        if (chatInited) return;
-        if (chatBundlePromise && !isChatReady()) return;   // 正在加载，避免重复进入
+        if (chatInited || chatBooting) return;
 
         function isChatReady() {
             return !!(NC.chatEmbed && typeof NC.chatEmbed.init === 'function');
         }
 
         function boot() {
+            chatBooting = false;
+            if (chatInited) return;
             try {
                 var ok = NC.chatEmbed.init();
                 if (ok !== false) {
@@ -611,15 +617,18 @@
             boot();
             return;
         }
+        chatBooting = true;
         setChatBoot('正在加载聊天模块…');
         loadChatBundle().then(function () {
             setChatBoot(null);
             if (isChatReady()) {
                 boot();
             } else {
+                chatBooting = false;
                 showBanner('聊天模块未加载（js/chat-embed.js），其它工具仍可使用。', { persistent: true });
             }
         }).catch(function () {
+            chatBooting = false;
             chatBundlePromise = null;   // 允许下次切回 nChat 时重试
             setChatBoot(null);
             showBanner('聊天模块加载失败，其它工具仍可使用。可刷新页面重试。', { persistent: true });

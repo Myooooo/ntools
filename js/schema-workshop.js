@@ -124,17 +124,17 @@
         var cssText = cssBlocks.filter(Boolean).join('\n\n').trim();
         var jsText = jsBlocks.filter(Boolean).join('\n\n').trim();
         if (cssText) {
-            var styleTag = '<style>\n' + cssText.replace(/<\/style>/gi, '<\\/style>') + '\n</style>';
+            var styleTag = '<style>\n' + cssText.replace(/<\/style(?=\s|>)/gi, '<\\/style') + '\n</style>';
             if (/<\/head>/i.test(doc)) {
-                doc = doc.replace(/<\/head>/i, styleTag + '\n</head>');
+                doc = doc.replace(/<\/head>/i, function () { return styleTag + '\n</head>'; });
             } else if (/<head[^>]*>/i.test(doc)) {
-                doc = doc.replace(/<head([^>]*)>/i, '<head$1>\n' + styleTag);
+                doc = doc.replace(/<head([^>]*)>/i, function (m, attrs) { return '<head' + (attrs || '') + '>\n' + styleTag; });
             } else {
                 doc = styleTag + '\n' + doc;
             }
         }
         if (jsText) {
-            var safeJs = jsText.replace(/<\/script>/gi, '<\\/script>');
+            var safeJs = jsText.replace(/<\/script(?=\s|>)/gi, '<\\/script');
             var scriptTag = '<script>\n' + safeJs + '\n</script>';
             if (/<\/body>/i.test(doc)) {
                 var idx = doc.toLowerCase().lastIndexOf('</body>');
@@ -476,9 +476,9 @@
                 return '<html' + a + '>';
             });
             if (/<head[^>]*>/i.test(doc)) {
-                doc = doc.replace(/<head([^>]*)>/i, '<head$1>' + csp + viewport + theme + early);
+                doc = doc.replace(/<head([^>]*)>/i, function (m, attrs) { return '<head' + (attrs || '') + '>' + csp + viewport + theme + early; });
             } else {
-                doc = doc.replace(/<html([^>]*)>/i, '<html$1><head>' + csp + viewport + theme + early + '</head>');
+                doc = doc.replace(/<html([^>]*)>/i, function (m, attrs) { return '<html' + (attrs || '') + '><head>' + csp + viewport + theme + early + '</head>'; });
             }
             doc = injectTailBridge(doc, bridge);
             return '<!DOCTYPE html>' + doc;

@@ -175,7 +175,7 @@
             prev.appendChild(icons.el('chevron-left', 16));
             var next = util.e('button', { type: 'button', class: 'nc-dt__nav', 'aria-label': '下个月' });
             next.appendChild(icons.el('chevron-right', 16));
-            var label = util.e('div', { class: 'nc-dt__label', text: draft.y + '年 ' + (draft.mo + 1) + '月' });
+            var label = util.e('div', { class: 'nc-dt__label', text: state.viewYear + '年 ' + (state.viewMonth + 1) + '月' });
             prev.addEventListener('click', function () {
                 state.viewMonth -= 1;
                 if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear -= 1; }

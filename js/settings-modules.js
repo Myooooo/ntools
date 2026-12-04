@@ -86,7 +86,7 @@
         var engine = '尚未加载';
         try {
             if (ready) {
-                count = notesStore.quickSwitch('').length;
+                count = (notesStore.listSummaries ? notesStore.listSummaries() : notesStore.quickSwitch('')).length;
                 folders = (notesStore.getFolders() || []).length;
                 var st = notesStore.saveState ? notesStore.saveState() : {};
                 engine = st.mode === 'idb' ? 'IndexedDB' : 'localStorage 降级';

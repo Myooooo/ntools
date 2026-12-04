@@ -545,7 +545,7 @@
     }
 
     function getState() { ensure(); return snapshot(); }
-    function getProfiles() { return snapshot().profiles; }
+    function getProfiles() { ensure(); return snapshot().profiles; }
     function getProfile(id) {
         ensure();
         var profile = findProfile(id);
@@ -705,6 +705,7 @@
     }
 
     function importAll(raw, options) {
+        ensure();
         var data = (typeof raw === 'string') ? util.parseJSON(raw, null) : raw;
         if (!data || typeof data !== 'object') {
             return { ok: false, imported: 0, rejected: 0, message: '文件格式无效' };

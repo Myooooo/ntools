@@ -379,13 +379,15 @@
     function pad2(n) { return n < 10 ? '0' + n : String(n); }
 
     function startOfDay(ts) {
-        var d = new Date(ts || Date.now());
+        var d = new Date(typeof ts === 'number' && isFinite(ts) ? ts : Date.now());
         d.setHours(0, 0, 0, 0);
         return d.getTime();
     }
 
     function endOfDay(ts) {
-        return startOfDay(ts) + 86400000 - 1;
+        var d = new Date(startOfDay(ts));
+        d.setDate(d.getDate() + 1);
+        return d.getTime() - 1;
     }
 
     function dayDiff(fromTs, toTs) {

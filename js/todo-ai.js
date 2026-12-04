@@ -228,7 +228,7 @@
             var minute = match[5] == null ? 0 : parseInt(match[5], 10);
             if (hour > 23 || minute > 59) return null;
             var local = localTimestamp(parseInt(match[1], 10), parseInt(match[2], 10), parseInt(match[3], 10), hour, minute);
-            if (local != null) return local;
+            return local != null ? local : null;
         }
         var parsed = Date.parse(text);
         return isFinite(parsed) ? parsed : null;
@@ -911,7 +911,7 @@
         /* Ctrl/Cmd + Enter 快捷识别 */
         if (refs.textarea) {
             refs.textarea.addEventListener('keydown', function (event) {
-                if ((event.ctrlKey || event.metaKey) && (event.key === 'Enter' || event.key === 'N' || event.key === 'n')) {
+                if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
                     event.preventDefault();
                     var instance2 = openInstance;
                     if (instance2) {

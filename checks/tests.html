@@ -2147,7 +2147,7 @@
         }, ['NC.view.messages']);
         t('security', 'refs：renderMarkdown 禁止 style/iframe 且补齐外链 rel', function () {
             var host = document.createElement('div');
-            NC.refs.renderMarkdown(host, '<style>body{display:none}</style><iframe src="https://evil.test"></iframe><p style="color:red">[外链](https://example.com)</p>');
+            NC.refs.renderMarkdown(host, '<style>body{display:none}</style><iframe src="https://evil.test"></iframe><p style="color:red">段落</p>\n\n[外链](https://example.com)');
             eq(host.querySelectorAll('style, iframe').length, 0, '应剔除 style 与 iframe');
             var p = host.querySelector('p');
             assert(!p || !p.getAttribute('style'), '应剔除内联 style 属性');
@@ -2343,6 +2343,75 @@
             s.undo(res.token);
             assert(s.getTask('t-over').due < now, '撤销后应恢复原到期时间');
         }, ['NC.store.todo']);
+
+        /* ================= v11 Phase A：P0/P1 防回归单测 ================= */
+        t('phaseA', 'notesEditor：正常打字后 Ctrl+Z 撤销不被 init 清空', function () {
+            var ta = document.createElement('textarea');
+            document.body.appendChild(ta);
+            var nid = 'n-undo-test';
+            var ctrl = NC.notesEditor.create({
+                textarea: ta,
+                getNoteId: function () { return nid; },
+                isReadOnly: function () { return false; }
+            });
+            ctrl.syncFromNote(nid, 'hello');
+            ta.value = 'hello world';
+            ta.selectionStart = ta.selectionEnd = 11;
+            ta.dispatchEvent(new Event('input', { bubbles: true }));
+            assert(ctrl.undo(), '正常输入后 undo 必须返回 true');
+            eq(ta.value, 'hello', '撤销后应回到初始文本');
+            assert(ctrl.redo(), 'redo 应恢复输入文本');
+            eq(ta.value, 'hello world');
+            document.body.removeChild(ta);
+        }, ['NC.notesEditor']);
+
+        t('phaseA', 'schema-workshop：wrapHtml 与 extractHtml 拼装不展开 $& / $1', function () {
+            var reply = '```html\n<!DOCTYPE html><html><head><title>t</title></head><body><div>hi</div></body></html>\n```\n```css\n.a{content:"$& $1"}\n```\n```js\nvar x = "$&";\n```';
+            var extracted = NC.schema.workshop.extractHtml(reply);
+            assert(extracted && extracted.code && extracted.code.indexOf('content:"$& $1"') > -1, 'CSS 中的 $& $1 不得被 String.replace 展开');
+            var wrapped = NC.schema.workshop.wrapHtml(extracted.code, { theme: 'dark' });
+            assert(wrapped.indexOf('content:"$& $1"') > -1, 'wrapHtml 不得破坏原文档中的 $&');
+        }, ['NC.schema.workshop']);
+
+        t('phaseA', 'schema-todo：每月 31 号循环跨过 2 月后回到 3 月 31 号', function () {
+            var jan31 = new Date(2026, 0, 31, 10, 0).getTime();
+            var mar1 = new Date(2026, 2, 1, 10, 0).getTime();
+            var next = NC.schema.todo.nextRecurrenceDue({ freq: 'monthly', interval: 1 }, jan31, mar1);
+            var d = new Date(next);
+            eq(d.getMonth(), 2, '应为 3 月');
+            eq(d.getDate(), 31, '应保持 31 号锚点而不是退化到 28 号');
+        }, ['NC.schema.todo']);
+
+        t('phaseA', 'todo-ai：非法日历日期 2026-02-30 不得静默滚成 3 月 2 日', function () {
+            eq(NC.todoAi.normalizeDue('2026-02-30'), null, '2026-02-30 应被拒绝为 null');
+            eq(NC.todoAi.normalizeDue('2026-02-28 17:30') > 0, true, '合法日期应正常解析');
+        }, ['NC.todoAi']);
+
+        t('phaseA', 'schema-notes：行首 #tag 触发补全 & 多行 HTML 注释屏蔽', function () {
+            var ctx = NC.schema.notes.linkContextAt('#work', 5);
+            assert(ctx && ctx.type === 'tag' && ctx.query === 'work', '行首 #tag 应触发标签补全');
+            var masked = NC.schema.notes.maskCode('a\n<!--\n# Title\n[[Link]]\n-->\nb');
+            eq(masked.length, 'a\n<!--\n# Title\n[[Link]]\n-->\nb'.length, 'maskCode 必须保持字符串等长');
+            eq(NC.schema.notes.extractHeadings('a\n<!--\n# Hidden\n-->\n# Real').length, 1, '注释内标题应被屏蔽');
+        }, ['NC.schema.notes']);
+
+        t('phaseA', 'sse：超过 10000 行流式事件不截断且 O(N) 完整解析', function () {
+            var lines = [];
+            for (var i = 0; i < 10500; i += 1) lines.push('data: x\n\n');
+            lines.push('data: [DONE]\n\n');
+            var res = NC.sse.parseSSE(lines.join(''));
+            eq(res.events.length, 10500, '应完整解析全部 10500 条事件');
+            eq(res.done, true);
+        }, ['NC.sse']);
+
+        t('phaseA', 'core：startOfDay(0) 与 DST 安全的 endOfDay', function () {
+            var s0 = NC.util.startOfDay(0);
+            eq(new Date(s0).getHours(), 0);
+            assert(s0 < 86400000 && s0 > -86400000, 'startOfDay(0) 应处理 1970-01-01 而非回退到今天');
+            var e = NC.util.endOfDay(new Date(2026, 2, 8, 12, 0).getTime());
+            eq(new Date(e).getHours(), 23);
+            eq(new Date(e).getMinutes(), 59);
+        }, ['NC.util']);
     }
 
     /* ------------------------------------------------------------------ *

@@ -376,7 +376,7 @@
         if (el.systemPromptBtn) {
             el.systemPromptBtn.addEventListener('click', function () {
                 if (!promptSheet) {
-                    ui.toast('系统提示词面板未加载', 'warn');
+                    ui.toast('系统提示词面板未加载', { type: 'warn' });
                     return;
                 }
                 promptSheet.open(currentProfileId);
@@ -562,7 +562,7 @@
                 return;
             } catch (err) { /* fallback */ }
         }
-        ui.toast('全局设置面板尚未就绪，请刷新页面重试', 'warn');
+        ui.toast('全局设置面板尚未就绪，请刷新页面重试', { type: 'warn' });
     }
 
     /* ------------------------------------------------------------------ *

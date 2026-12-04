@@ -210,7 +210,7 @@
       } else {
         const bad = result.dropped.groups + result.dropped.emails;
         if (bad || result.dropped.dupes) {
-          showToast('加载时忽略 ' + bad + ' 条非法记录、合并 ' + result.dropped.dupes + ' 条重复邮箱', 'warn');
+          showToast('加载时忽略 ' + bad + ' 条非法记录、合并 ' + result.dropped.dupes + ' 条重复邮箱', 'warning');
         }
       }
       announceReady();
@@ -696,26 +696,24 @@
       }
 
       // 组视图：仅调整该分组成员顺序，其他分组内顺序不受影响
-      const gid = state.currentGroupId;
-      const memberIds = getFilteredEmails().map(e => e.id);
-      if (memberIds.indexOf(draggedId) === -1 || memberIds.indexOf(targetId) === -1) return;
+      const memberSet = new Set(getFilteredEmails().map(e => e.id));
+      if (!memberSet.has(draggedId) || !memberSet.has(targetId)) return;
 
       const oldOrder = state.emails.map(e => e.id);
-      // 提取当前分组成员的现有顺序（按全局顺序读取即可保持稳定性）
       const order = [];
-      oldOrder.forEach(id => { if (memberIds.includes(id)) order.push(id); });
+      for (let i = 0; i < oldOrder.length; i += 1) {
+        if (memberSet.has(oldOrder[i])) order.push(oldOrder[i]);
+      }
       const fromPos = order.indexOf(draggedId);
-      const toPos = order.indexOf(targetId);
-      if (fromPos === -1 || toPos === -1) return;
+      if (fromPos === -1) return;
       order.splice(fromPos, 1);
+      const toPos = order.indexOf(targetId);
+      if (toPos === -1) return;
       order.splice(toPos + (position === 'after' ? 1 : 0), 0, draggedId);
 
       // 写回全局顺序：保持非当前分组记录位置不变，仅重排当前分组成员
-      const memQueue = order.slice();
-      const finalOrder = oldOrder.map(id => {
-        if (!memberIds.includes(id)) return id;
-        return memQueue.shift();
-      });
+      let memIdx = 0;
+      const finalOrder = oldOrder.map(id => (memberSet.has(id) ? order[memIdx++] : id));
 
       // 应用排序到 state.emails
       const byId = new Map(state.emails.map(e => [e.id, e]));
@@ -1053,8 +1051,13 @@
         showToast('请至少选择一个所属分组', 'warning');
         return;
       }
+      const normEmail = email.toLowerCase();
+      if (state.emails.some((item, i) => i !== idx && String(item.email || '').toLowerCase() === normEmail)) {
+        showToast('该邮箱地址已存在，请勿重复保存', 'warning');
+        return;
+      }
 
-      state.emails[idx].email = email;
+      state.emails[idx].email = normEmail;
       state.emails[idx].description = description;
       state.emails[idx].groupIds = groupIds.slice();
       state.emails[idx].notes = notes;
@@ -1212,13 +1215,13 @@
     function parseEmailText(text) {
       const results = [];
       const itemRegex = /(?:"([^"]*)"|([^<;,\n\r]+))?\s*<\s*([^>\s]+)\s*>/g;
-      let m;
-      while ((m = itemRegex.exec(text)) !== null) {
-        results.push({ desc: m[1] || m[2] || '', email: m[3] });
-      }
+      const remainder = String(text || '').replace(itemRegex, function (raw, quoted, plain, addr) {
+        results.push({ desc: quoted || plain || '', email: addr });
+        return ' ';
+      });
       const bareRegex = /(?:^|[;,\s])([A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,})(?=[;,\s]|$)/g;
       let b;
-      while ((b = bareRegex.exec(text)) !== null) {
+      while ((b = bareRegex.exec(remainder)) !== null) {
         results.push({ desc: '', email: b[1] });
       }
       return results;
@@ -1656,6 +1659,7 @@
             <span class="ms-label">${escapeHtml(g.name)}</span>
           </button>`;
       }).join('');
+      if (typeof renderIcons === 'function') renderIcons(menuEl);
     }
 
     // 弹窗命名约定: importMs→import-ms* ; editMs(单条添加)→edit-ms* ; editMs2(编辑弹窗)→edit-ms-2*

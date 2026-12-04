@@ -763,7 +763,7 @@
     }
 
     function newNote(folderId) {
-        if (store.isReadOnly()) { toast('当前为只读模式，无法新建', 'warning'); return; }
+        if (store.isReadOnly()) { toast('当前为只读模式，无法新建', 'warn'); return; }
         saveCurrentViewMemory();
         commitNow();
         var note = store.createNote({ title: '未命名笔记', folderId: folderId || null });
@@ -964,7 +964,7 @@
                 return;
             }
             var incoming = parsed.doc.notes.length;
-            var existing = store.quickSwitch('').length;
+            var existing = (store.listSummaries ? store.listSummaries() : store.quickSwitch('')).length;
             NC.ui.confirm(
                 '导入 ' + incoming + ' 篇笔记（当前 ' + existing + ' 篇）。\n' +
                 '导入会替换现有笔记，操作前会自动备份。',
@@ -988,7 +988,7 @@
 
     function openLocalTextFile(file) {
         if (!file) return;
-        if (store.isReadOnly()) { toast('当前为只读模式，无法新建', 'warning'); return; }
+        if (store.isReadOnly()) { toast('当前为只读模式，无法新建', 'warn'); return; }
         if (file.size > 8 * 1024 * 1024) { toast('文件超过 8MB，请拆分后再导入', 'error'); return; }
         var reader = new FileReader();
         reader.onload = function () {
@@ -1386,7 +1386,7 @@
         });
 
         NC.events.on(NC.eventNames.notesReadonly, function (payload) {
-            toast(payload.message || '已进入只读模式', 'warning');
+            toast(payload.message || '已进入只读模式', 'warn');
             renderActive();
             renderStatus();
         });

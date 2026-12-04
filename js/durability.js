@@ -354,15 +354,28 @@
     }
 
     var snapSeq = 0;
+    var pushQueues = Object.create(null);
 
     /**
-     * 写入一份快照。
+     * 写入一份快照（同 prefix 串行排队，避免并发 push 抢占同一槽位）。
      * @param {string} prefix 命名空间（todo / chat-raw …）
      * @param {*} doc 可 JSON 序列化的文档
      * @param {Object} [summary] 展示用摘要
      * @returns {Promise<{ok:boolean, slot?:number, bytes?:number, reason?:string, backend?:string}>}
      */
     function push(prefix, doc, summary) {
+        var key = String(prefix || 'default');
+        var prev = pushQueues[key] || Promise.resolve();
+        var job = prev.then(function () {
+            return pushInternal(prefix, doc, summary);
+        }, function () {
+            return pushInternal(prefix, doc, summary);
+        });
+        pushQueues[key] = job.then(function () {}, function () {});
+        return job;
+    }
+
+    function pushInternal(prefix, doc, summary) {
         var cfg = snapCfg(prefix);
         var raw;
         try {

@@ -241,24 +241,35 @@
         if (!claimLease(true)) { enterReadOnly('other-window'); return Promise.resolve(false); }
 
         var notes = ids.map(function (id) { return state.notes.get(id); }).filter(Boolean);
+        var batch = notes.map(function (note) {
+            return { note: note, id: note.id, expectedRev: note.revision || 0 };
+        });
         ids.forEach(function (id) { delete state.dirty[id]; });
 
         return db().putNotes(notes).then(function () {
-            /* 写后校验：逐篇读回比对 revision */
-            return Promise.all(notes.map(function (note) {
-                return db().getNote(note.id).then(function (saved) {
-                    return !!saved && saved.revision === note.revision;
+            /* 写后校验：按发送前快照的 revision 校验，避免打字期间原地递增触发假阳性失败 */
+            return Promise.all(batch.map(function (item) {
+                return db().getNote(item.id).then(function (saved) {
+                    return !!saved && (saved.revision || 0) >= item.expectedRev;
                 });
             }));
         }).then(function (checks) {
             var ok = checks.every(function (item) { return item; });
             if (!ok) throw new Error('写入校验失败');
+            var hasNewer = false;
+            batch.forEach(function (item) {
+                if ((item.note.revision || 0) > item.expectedRev) {
+                    state.dirty[item.id] = 1;
+                    hasNewer = true;
+                }
+            });
             state.saveError = false;
             state.retryDelay = 0;
             state.saveCount += 1;
             state.lastSavedAt = Date.now();
             clearRetry();
             warnedSave = false;
+            if (hasNewer) scheduleSave();
             events.emit(NC.eventNames.notesSavesate, saveState());
             return true;
         }).catch(function (err) {
@@ -430,18 +441,29 @@
 
         var relinked = 0;
         if (opts.relink !== false) {
+            var beforeLower = before.toLowerCase();
+            var wikiRe = /(!?)\[\[\s*([^[\]|#\n]+?)\s*(#[^[\]|\n]*)?(\|[^[\]\n]*)?\]\]/g;
             state.notes.forEach(function (other) {
                 if (other.id === id) return;
                 var content = other.content || '';
                 if (content.indexOf('[[') === -1) return;
-                var updated = content.replace(/\[\[\s*([^[\]|#\n]+?)\s*(\|[^[\]\n]*)?(\#[^[\]\n]*)?\]\]/g, function (raw, name, alias, anchor) {
-                    var plain = String(name).trim();
-                    if (plain.toLowerCase() !== before.toLowerCase()) return raw;
-                    relinked += 1;
-                    return '[[' + target + (alias || '') + (anchor || '') + ']]';
-                });
-                if (updated !== content) {
-                    other.content = updated;
+                /* 跳过围栏代码块与图片嵌入 ![[...]]，仅改写正文 wikilink [[title#anchor|alias]] */
+                var parts = content.split(/(```[\s\S]*?```|~~~[\s\S]*?~~~)/g);
+                var changed = false;
+                for (var p = 0; p < parts.length; p += 2) {
+                    if (parts[p].indexOf('[[') === -1) continue;
+                    var seg = parts[p].replace(wikiRe, function (raw, bang, name, anchor, alias) {
+                        if (bang === '!') return raw;
+                        var plain = String(name).trim();
+                        if (plain.toLowerCase() !== beforeLower) return raw;
+                        relinked += 1;
+                        changed = true;
+                        return '[[' + target + (anchor || '') + (alias || '') + ']]';
+                    });
+                    parts[p] = seg;
+                }
+                if (changed) {
+                    other.content = parts.join('');
                     other.updatedAt = Date.now();
                     other.revision = (other.revision || 0) + 1;
                     state.dirty[other.id] = 1;
@@ -561,10 +583,19 @@
         var folder = state.folders.get(id);
         if (!folder || state.readOnly) return false;
         state.folders.delete(id);
+        var dirtyCount = 0;
+        var now = Date.now();
         state.notes.forEach(function (note) {
-            if (note.folderId === id) note.folderId = null;
+            if (note.folderId === id) {
+                note.folderId = null;
+                note.updatedAt = now;
+                note.revision = (note.revision || 0) + 1;
+                state.dirty[note.id] = 1;
+                dirtyCount += 1;
+            }
         });
         db().deleteFolder(id).catch(function () { /* ignore */ });
+        if (dirtyCount) scheduleSave();
         notify('folder:delete', { id: id });
         return true;
     }
@@ -586,6 +617,22 @@
     /* ------------------------------------------------------------------ *
      * 查询（转发给索引）
      * ------------------------------------------------------------------ */
+    function listSummaries() {
+        var list = [];
+        state.notes.forEach(function (note) {
+            if (note.deletedAt) return;
+            list.push({
+                id: note.id,
+                title: note.title || '未命名笔记',
+                folderId: note.folderId || null,
+                starred: !!note.starred,
+                updatedAt: note.updatedAt || 0,
+                createdAt: note.createdAt || 0
+            });
+        });
+        list.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+        return list;
+    }
     function search(query) { return state.index ? indexer().search(state.index, query, { limit: SEARCH_LIMIT }) : []; }
     function quickSwitch(query) { return state.index ? indexer().quickSwitch(state.index, query, { limit: 20 }) : []; }
     function backlinks(id) { return state.index ? indexer().backlinks(state.index, id) : []; }
@@ -1044,6 +1091,7 @@
         purgeNote: purgeNote,
         clearTrash: clearTrash,
         listTrash: listTrash,
+        listSummaries: listSummaries,
         createFolder: createFolder,
         renameFolder: renameFolder,
         deleteFolder: deleteFolder,
@@ -1062,6 +1110,7 @@
         pruneOrphanFiles: pruneOrphanFiles,
         fileStats: fileStats,
         resolveFile: resolveFile,
+        reloadFileIndex: loadFileIndex,
         getFileUrl: getFileUrl,
         exportBundle: exportBundle,
         importVault: importVault,

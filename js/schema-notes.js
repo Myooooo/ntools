@@ -155,9 +155,24 @@
         var inFence = false;
         var fenceChar = '';
         var fenceLen = 0;
+        var inHtmlComment = false;
 
         for (var i = 0; i < lines.length; i += 1) {
             var line = lines[i];
+            if (inHtmlComment) {
+                var closeIdx = line.indexOf('-->');
+                if (closeIdx === -1) {
+                    out.push(spaces(line.length));
+                    continue;
+                }
+                inHtmlComment = false;
+                var rest = line.slice(closeIdx + 3);
+                out.push(spaces(closeIdx + 3) + maskInline(rest));
+                if (rest.indexOf('<!--') > -1 && rest.lastIndexOf('<!--') > rest.lastIndexOf('-->')) {
+                    inHtmlComment = true;
+                }
+                continue;
+            }
             var open = /^\s{0,3}(`{3,}|~{3,})/.exec(line);
             if (inFence) {
                 if (open && open[1].charAt(0) === fenceChar && open[1].length >= fenceLen) {
@@ -175,7 +190,12 @@
                 out.push(spaces(line.length));
                 continue;
             }
-            out.push(maskInline(line));
+            var masked = maskInline(line);
+            var openComment = line.lastIndexOf('<!--');
+            if (openComment > -1 && line.indexOf('-->', openComment + 4) === -1) {
+                inHtmlComment = true;
+            }
+            out.push(masked);
         }
         return out.join('\n');
     }
@@ -311,7 +331,7 @@
         if (hash > -1) {
             var tag = before.slice(hash + 1);
             var boundary = hash === 0 ? '' : before.charAt(hash - 1);
-            if (/[\s(（[【>,，。；;:：、]/.test(boundary) &&
+            if ((boundary === '' || /[\s(（[【>,，。；;:：、]/.test(boundary)) &&
                 tag.indexOf(' ') === -1 && tag.indexOf('#') === -1) {
                 return { type: 'tag', query: tag, start: lineStart + hash, end: pos };
             }
@@ -327,11 +347,12 @@
         if (!source) return [];
         var mask = maskCode(source);
         var lines = mask.split('\n');
+        var rawLines = source.split('\n');
         var out = [];
         for (var i = 0; i < lines.length; i += 1) {
             var match = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(lines[i]);
             if (!match) continue;
-            var rawLine = source.split('\n')[i] || '';
+            var rawLine = rawLines[i] || '';
             out.push({
                 level: match[1].length,
                 text: match[2].trim(),

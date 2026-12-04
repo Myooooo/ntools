@@ -178,7 +178,7 @@
  * -------------------------------------------------------------------------- */
 .chat-menu {
     position: absolute;
-    z-index: var(--nc-z-dropdown);
+    z-index: calc(var(--nc-z-modal) - 5);
     top: calc(var(--nc-topbar-h) + 6px);
     right: var(--nc-space-3);
     min-width: 196px;
@@ -602,7 +602,7 @@ html[data-theme="light"] .chat-msg--user .chat-versions {
 
 .chat-stats__panel {
     position: absolute;
-    z-index: var(--nc-z-dropdown);
+    z-index: calc(var(--nc-z-modal) - 5);
     bottom: calc(100% + 6px);
     left: 0;
     min-width: 208px;

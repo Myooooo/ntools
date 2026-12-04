@@ -70,11 +70,11 @@
         }
 
         function processBuffer() {
-            var guard = 0;
-            while (buffer.length && guard < 10000) {
-                guard += 1;
-                var lf = buffer.indexOf('\n');
-                var cr = buffer.indexOf('\r');
+            var pos = 0;
+            var len = buffer.length;
+            while (pos < len) {
+                var lf = buffer.indexOf('\n', pos);
+                var cr = buffer.indexOf('\r', pos);
                 var index;
                 if (lf === -1 && cr === -1) break;
                 if (lf === -1) index = cr;
@@ -82,13 +82,13 @@
                 else index = Math.min(lf, cr);
 
                 // 末尾单独一个 \r：可能是被 chunk 截断的 CRLF，等下一个 chunk
-                if (buffer.charAt(index) === '\r' && index === buffer.length - 1) break;
+                if (buffer.charAt(index) === '\r' && index === len - 1) break;
 
-                var line = buffer.slice(0, index);
+                var line = buffer.slice(pos, index);
                 if (buffer.charAt(index) === '\r' && buffer.charAt(index + 1) === '\n') {
-                    buffer = buffer.slice(index + 2);
+                    pos = index + 2;
                 } else {
-                    buffer = buffer.slice(index + 1);
+                    pos = index + 1;
                 }
                 handleLine(line);
                 if (finished) {
@@ -97,6 +97,7 @@
                     return;
                 }
             }
+            if (pos > 0) buffer = buffer.slice(pos);
         }
 
         return {
@@ -111,10 +112,13 @@
                 ended = true;
                 if (finished) return;
                 if (buffer.length) {
-                    var line = buffer;
-                    buffer = '';
-                    if (/\r$/.test(line)) line = line.slice(0, -1);
-                    handleLine(line);
+                    processBuffer();
+                    if (!finished && buffer.length) {
+                        var line = buffer;
+                        buffer = '';
+                        if (/\r$/.test(line)) line = line.slice(0, -1);
+                        handleLine(line);
+                    }
                 }
                 dispatchEvent();
                 emitDone('eof');

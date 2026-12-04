@@ -472,6 +472,7 @@
 
     function deleteMessage(id) {
         if (stream.active) return;
+        var originSessionId = chatStore().getActiveSessionId ? chatStore().getActiveSessionId() : null;
         var snapshot = chatStore().getAllMessages ? chatStore().getAllMessages() : conversation().messages.slice();
         var result = conversation().remove(id);
         if (!result.ok) return;
@@ -482,6 +483,10 @@
             action: {
                 label: '撤销',
                 onClick: function () {
+                    if (originSessionId && chatStore().getActiveSessionId && chatStore().getActiveSessionId() !== originSessionId) {
+                        ui.toast('已切换到其他会话，无法撤销', { type: 'warn' });
+                        return;
+                    }
                     conversation().setMessages(snapshot);
                     renderConversation('');
                 }
@@ -703,6 +708,7 @@
             danger: true
         }).then(function (ok) {
             if (!ok) return;
+            var originSessionId = chatStore().getActiveSessionId ? chatStore().getActiveSessionId() : null;
             var snapshot = chatStore().getAllMessages ? chatStore().getAllMessages() : conversation().messages.slice();
             var result = conversation().importBackup(text);
             if (!result.ok) {
@@ -716,6 +722,10 @@
                 action: {
                     label: '撤销',
                     onClick: function () {
+                        if (originSessionId && chatStore().getActiveSessionId && chatStore().getActiveSessionId() !== originSessionId) {
+                            ui.toast('已切换到其他会话，无法撤销', { type: 'warn' });
+                            return;
+                        }
                         conversation().setMessages(snapshot);
                         renderConversation('');
                     }
@@ -737,6 +747,7 @@
             ui.toast('请先停止当前生成', { type: 'warn' });
             return;
         }
+        var originSessionId = chatStore().getActiveSessionId ? chatStore().getActiveSessionId() : null;
         var snapshot = chatStore().getAllMessages ? chatStore().getAllMessages() : conversation().messages.slice();
         ui.confirm('确定要清除当前对话吗？本地保存的会话记录也会被清空。', {
             title: '清除对话',
@@ -744,6 +755,7 @@
             danger: true
         }).then(function (ok) {
             if (!ok) return;
+            if (originSessionId && chatStore().getActiveSessionId && chatStore().getActiveSessionId() !== originSessionId) return;
             conversation().clear();
             messages().renderAll([]);
             messages().setEmpty(CLEARED);
@@ -753,6 +765,10 @@
                 action: {
                     label: '撤销',
                     onClick: function () {
+                        if (originSessionId && chatStore().getActiveSessionId && chatStore().getActiveSessionId() !== originSessionId) {
+                            ui.toast('已切换到其他会话，无法撤销', { type: 'warn' });
+                            return;
+                        }
                         conversation().setMessages(snapshot);
                         renderConversation('');
                     }

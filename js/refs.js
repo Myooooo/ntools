@@ -136,6 +136,7 @@
                 name: 'ncRef',
                 level: 'inline',
                 start: function (src) {
+                    if (NC._markedWikiMode === 'notes') return undefined;
                     var a = src.indexOf('[[');
                     var b = src.indexOf('![[');
                     if (a < 0 && b < 0) return undefined;
@@ -144,6 +145,7 @@
                     return Math.min(a, b);
                 },
                 tokenizer: function (src) {
+                    if (NC._markedWikiMode === 'notes') return undefined;
                     var match = REF_RE.exec(src);
                     if (!match) return undefined;
                     var ref = parseRef(match[0]);

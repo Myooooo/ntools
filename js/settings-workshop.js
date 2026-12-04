@@ -32,8 +32,10 @@
                 workshopLoading = true;
                 NC.loadWorkshopBundle()
                     .then(function () { return NC.store.workshop.init(); })
-                    .then(function () { workshopLoading = false; renderSection('workshop'); },
-                        function () { workshopLoading = false; });
+                    .then(function () {
+                        workshopLoading = false;
+                        if (container && document.body.contains(container)) renderSection('workshop');
+                    }, function () { workshopLoading = false; });
             }
             return;
         }

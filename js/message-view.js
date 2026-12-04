@@ -172,14 +172,24 @@
             return;
         }
         var finalCount = Math.max(0, tokens.length - 1);
+        var linksMap = tokens.links || Object.create(null);
 
-        /* token 数量回退（解析器合并）或首次渲染：重建骨架 */
-        if (!state || state.finalCount > finalCount) {
+        /* 检查已提交前缀是否发生变化（如列表/表格/引用被后续行合并改写）：
+         * 若前缀一致，直接复用已渲染 DOM；若分叉则回退重建，保证流式输出永远准确。 */
+        var prefixValid = !!(state && state.done <= finalCount && Array.isArray(state.raws));
+        if (prefixValid) {
+            for (var k = 0; k < state.done; k += 1) {
+                if (state.raws[k] !== tokens[k].raw) { prefixValid = false; break; }
+            }
+        }
+
+        if (!prefixValid) {
             el.textContent = '';
             state = {
                 marker: document.createComment('md-tail'),
                 done: 0,
                 finalCount: 0,
+                raws: [],
                 text: ''
             };
             el.appendChild(state.marker);
@@ -194,7 +204,9 @@
         function buildBlock(token) {
             var html;
             try {
-                html = sanitizeHtml(marked.parser([token]));
+                var list = [token];
+                list.links = linksMap;
+                html = sanitizeHtml(marked.parser(list));
             } catch (err) {
                 return null;
             }
@@ -211,6 +223,7 @@
         for (var i = state.done; i < finalCount; i += 1) {
             var chunk = buildBlock(tokens[i]);
             if (chunk) el.insertBefore(chunk, state.marker);
+            state.raws[i] = tokens[i].raw;
         }
         state.done = finalCount;
 

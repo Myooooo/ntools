@@ -168,6 +168,9 @@
             if (!d || !d.lease) return;
             if (!d.lease.isOwner(LEASE_KEY)) return;
             exitReadOnly();
+            /* 恢复写权时先拉取磁盘最新文档，避免用只读期间的过期内存覆盖另一窗口的修改 */
+            var latestRaw = storage.getRaw(KEY);
+            if (latestRaw) handleExternalChange(latestRaw);
             if (state.dirty) saveNow();
         }, 3000);
     }
@@ -357,9 +360,11 @@
             maybeSnapshot(true);
             var before = schema.clone(state.doc);
             state.doc = normalized;
+            var afterSnap = schema.clone(normalized);
             var entry = {
                 label: '从快照恢复',
-                undo: function () { if (before) replaceDoc(schema.clone(before)); }
+                undo: function () { if (before) replaceDoc(schema.clone(before)); },
+                redo: function () { if (afterSnap) replaceDoc(schema.clone(afterSnap)); }
             };
             pushEntry(entry);
             ensureUi();
@@ -678,6 +683,7 @@
         history.push(entry);
         if (history.length > MAX_HISTORY) history.shift();
         redoStack = [];
+        return entry.token;
     }
 
     function applyEntry(entry, direction) {
@@ -1111,11 +1117,11 @@
                 label: opts.label || '编辑任务',
                 undo: function () {
                     var at = taskIndex(id);
-                    if (at > -1 && before) state.doc.tasks[at] = before;
+                    if (at > -1 && before) state.doc.tasks[at] = schema.clone(before);
                 },
                 redo: function () {
                     var at = taskIndex(id);
-                    if (at > -1 && after) state.doc.tasks[at] = after;
+                    if (at > -1 && after) state.doc.tasks[at] = schema.clone(after);
                 }
             });
         }

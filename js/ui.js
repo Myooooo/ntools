@@ -103,7 +103,11 @@
         var foot = document.createElement('div');
         foot.className = 'nc-modal__foot';
 
+        var closed = false;
+
         function close(result) {
+            if (closed) return;
+            closed = true;
             if (!overlay.parentNode) return;
             overlay.classList.remove('show');
             var releaseTrap = overlay.__releaseTrap;

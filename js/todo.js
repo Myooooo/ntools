@@ -593,12 +593,15 @@
                     label: '替换现有数据',
                     kind: 'danger',
                     close: false,
-                    onClick: function () {
+                    onClick: function (modal) {
                         return ui.confirm('将用导入文件替换当前全部任务与清单（已自动备份当前数据，可撤销）。确定继续吗？', {
                             danger: true,
                             confirmText: '确认替换'
                         }).then(function (ok) {
-                            if (ok) doImport(result, 'replace');
+                            if (ok) {
+                                doImport(result, 'replace');
+                                if (modal && typeof modal.close === 'function') modal.close();
+                            }
                         });
                     }
                 }

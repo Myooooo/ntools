@@ -378,7 +378,8 @@
                     danger: true,
                     onSelect: function () {
                         var count = 0;
-                        ctx.store.quickSwitch('').forEach(function (item) {
+                        var allItems = ctx.store.listSummaries ? ctx.store.listSummaries() : ctx.store.quickSwitch('');
+                        allItems.forEach(function (item) {
                             var note = ctx.store.getNote(item.id);
                             if (note && note.folderId === folder.id) count += 1;
                         });
@@ -454,7 +455,7 @@
                 return;
             }
 
-            var all = ctx.store.quickSwitch('');
+            var all = ctx.store.listSummaries ? ctx.store.listSummaries() : ctx.store.quickSwitch('');
             var live = [];
             var trashed = typeof ctx.store.listTrash === 'function' ? ctx.store.listTrash() : [];
             var allowed = ctx.state.tagFilter ? new Set(ctx.store.notesWithTag(ctx.state.tagFilter)) : null;
