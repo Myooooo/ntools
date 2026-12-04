@@ -6,6 +6,7 @@
 <title>算式计算器</title>
 <link rel="stylesheet" href="../../../css/tokens.css">
 <link rel="stylesheet" href="_shared.css">
+<link rel="stylesheet" href="_controls.css">
 <style>
   .head-side { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
@@ -44,10 +45,10 @@
     gap: 7px;
     flex-wrap: wrap;
   }
-  .note-input {
+  input[type="text"].note-input {
     width: 150px;
     min-height: 30px;
-    background: var(--ws-bg);
+    background: var(--nc-input-bg);
     color: var(--ws-text);
     border: 1px solid var(--ws-line);
     border-radius: var(--nc-radius-sm);
@@ -55,7 +56,7 @@
     font: inherit;
     font-size: 12px;
   }
-  .note-input:focus { outline: none; border-color: var(--ws-accent); }
+  input[type="text"].note-input:focus { outline: none; border-color: var(--ws-accent); box-shadow: var(--nc-focus-ring); }
 
   .samples {
     display: flex;
@@ -76,12 +77,12 @@
   }
   .banner--norm {
     background: var(--ws-accent-soft);
-    border: 1px solid rgba(110, 168, 254, .22);
+    border: 1px solid var(--ws-accent-ring);
     color: var(--ws-text);
   }
   .banner--err {
     background: var(--ws-danger-soft);
-    border: 1px solid rgba(255, 122, 114, .28);
+    border: 1px solid var(--nc-danger-ring);
     color: var(--ws-danger);
   }
   .banner code {
@@ -317,11 +318,10 @@
 
   @media (max-width: 680px) {
     .grid { grid-template-columns: minmax(0, 1fr); }
-    .note-input { width: 120px; }
+    input[type="text"].note-input { width: 120px; }
   }
   html[data-lite="true"] * { transition: none !important; animation: none !important; }
 </style>
-<link rel="stylesheet" href="_controls.css">
 <script src="_shared.js"></script>
 <script src="calculator-engine.js"></script>
 </head>

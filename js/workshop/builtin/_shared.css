@@ -231,42 +231,10 @@ body {
     }
 }
 
-/* ---------- 表单 ---------- */
-.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+/* ---------- 表单基础标签（控件外观统一由 _controls.css 接管） ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .field > label,
 .field__label { color: var(--ws-text-2); font-size: var(--nc-fs-xs); font-weight: 500; }
-
-.input,
-.select,
-.textarea {
-    width: 100%;
-    border: 1px solid var(--ws-line);
-    border-radius: var(--ws-radius-sm);
-    background: var(--nc-input-bg);
-    color: var(--ws-text);
-    font: inherit;
-    font-size: var(--nc-fs-md);
-    padding: 8px 10px;
-    transition: border-color var(--ws-dur-fast) var(--ws-ease);
-}
-
-.textarea {
-    min-height: 120px;
-    resize: vertical;
-    font-family: var(--ws-mono);
-    font-size: var(--nc-fs-sm);
-    line-height: 1.6;
-}
-
-.input:focus,
-.select:focus,
-.textarea:focus {
-    outline: none;
-    border-color: var(--ws-accent);
-    box-shadow: var(--nc-focus-ring);
-}
-
-.input[readonly] { color: var(--ws-text-2); }
 
 /* ---------- 分段控制 ---------- */
 .seg {

@@ -6,20 +6,31 @@
 <title>单位换算</title>
 <link rel="stylesheet" href="../../../css/tokens.css">
 <link rel="stylesheet" href="_shared.css">
+<link rel="stylesheet" href="_controls.css">
 <style>
   .cats { display: inline-flex; padding: 2px; gap: 2px; border: 1px solid var(--ws-line); border-radius: var(--nc-radius-md); background: var(--ws-panel-2); flex-wrap: wrap; }
-  .cats button { border: 0; background: transparent; color: var(--ws-text-2); padding: 5px 11px; border-radius: calc(var(--nc-radius-md) - 2px); font: inherit; font-size: var(--nc-fs-xs); font-weight: 500; cursor: pointer; touch-action: manipulation; transition: background-color var(--ws-dur-fast) var(--ws-ease), color var(--ws-dur-fast) var(--ws-ease); }
+  .cats button { border: 0; background: transparent; color: var(--ws-text-2); padding: 5px 11px; border-radius: calc(var(--nc-radius-md) - 2px); font: inherit; font-size: var(--nc-fs-xs); font-weight: 500; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: background-color var(--ws-dur-fast) var(--ws-ease), color var(--ws-dur-fast) var(--ws-ease), transform var(--ws-dur-press) var(--ws-ease-out); }
+  .cats button:active { transform: scale(var(--nc-press-scale)); }
   .cats button.on { background: var(--ws-panel); color: var(--ws-text); font-weight: 600; box-shadow: var(--ws-shadow); }
-  .row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; }
-  .swap { align-self: center; margin-bottom: 2px; width: 34px; min-height: 34px; padding: 0; font-size: 15px; }
+  @media (hover: hover) and (pointer: fine) {
+    .cats button:not(.on):hover { color: var(--ws-text); }
+  }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: end; }
+  .row .field { gap: 7px; }
+  .swap { align-self: center; margin-top: 20px; width: 36px; min-height: 36px; padding: 0; font-size: 15px; }
   .result { margin-top: 14px; padding: 14px 16px; border-radius: var(--ws-radius); background: var(--ws-accent-soft); display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .result b { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
   .result span { font-size: var(--nc-fs-xs); color: var(--ws-text-2); }
   .quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  html[data-lite="true"] .cats button { transition: none; }
+  html[data-lite="true"] .cats button:active { transform: none; }
   html[data-lite="true"] .cats button.on { box-shadow: inset 0 0 0 1px var(--ws-line-strong); }
-  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } .swap { justify-self: center; transform: rotate(90deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .cats button { transition: none; }
+    .cats button:active { transform: none; }
+  }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } .swap { margin-top: 0; justify-self: center; transform: rotate(90deg); } }
 </style>
-<link rel="stylesheet" href="_controls.css">
 <script src="_shared.js"></script>
 </head>
 <body>
@@ -29,11 +40,11 @@
   </div>
   <div class="panel">
     <div class="row">
-      <div class="field"><label for="from">从</label><input id="from" type="number" inputmode="decimal" value="1" step="any">
-        <select id="fromUnit"></select></div>
+      <div class="field"><label for="from">从</label><input id="from" class="input num" type="number" inputmode="decimal" value="1" step="any">
+        <select id="fromUnit" class="select"></select></div>
       <button type="button" class="btn swap" id="swap" title="交换">⇄</button>
-      <div class="field"><label for="to">到</label><input id="to" readonly>
-        <select id="toUnit"></select></div>
+      <div class="field"><label for="to">到</label><input id="to" class="input num" type="text" readonly>
+        <select id="toUnit" class="select"></select></div>
     </div>
     <div class="result"><b id="result">1</b><span id="formula"></span></div>
     <div class="quick" id="quick"></div>

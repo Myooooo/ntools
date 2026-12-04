@@ -6,6 +6,7 @@
 <title>JSON 助手</title>
 <link rel="stylesheet" href="../../../css/tokens.css">
 <link rel="stylesheet" href="_shared.css">
+<link rel="stylesheet" href="_controls.css">
 <style>
   .status { font-size: var(--nc-fs-xs); color: var(--ws-text-2); font-variant-numeric: tabular-nums; }
   .status.ok { color: var(--ws-ok); }
@@ -16,7 +17,6 @@
   .errbox { margin-top: 8px; padding: 8px 12px; border-radius: var(--nc-radius-sm); background: var(--ws-danger-soft); color: var(--ws-danger); font-size: 12px; font-family: var(--ws-mono); display: none; white-space: pre-wrap; }
   .errbox.show { display: block; }
 </style>
-<link rel="stylesheet" href="_controls.css">
 <script src="_shared.js"></script>
 </head>
 <body>
@@ -25,15 +25,15 @@
     <div class="status" id="status">等待输入</div>
   </div>
   <div class="bar">
-    <button type="button" class="btn btn--primary primary" id="format">格式化（Ctrl+Enter）</button>
+    <button type="button" class="btn btn--primary" id="format">格式化（Ctrl+Enter）</button>
     <button type="button" class="btn" id="minify">压缩</button>
     <button type="button" class="btn" id="validate">校验</button>
     <button type="button" class="btn" id="copy">复制</button>
     <button type="button" class="btn" id="download">下载</button>
     <button type="button" class="btn btn--ghost" id="sample">示例</button>
-    <button type="button" class="btn btn--danger danger" id="clear">清空</button>
+    <button type="button" class="btn btn--danger" id="clear">清空</button>
   </div>
-  <textarea id="input" spellcheck="false" placeholder='粘贴 JSON，例如 {"name":"nTools","ok":true}'></textarea>
+  <textarea id="input" class="textarea" spellcheck="false" placeholder='粘贴 JSON，例如 {"name":"nTools","ok":true}'></textarea>
   <div class="errbox" id="errbox"></div>
   <div class="foot">
     <span id="size">0 字节</span>

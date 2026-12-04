@@ -6,12 +6,13 @@
 <title>倒数日</title>
 <link rel="stylesheet" href="../../../css/tokens.css">
 <link rel="stylesheet" href="_shared.css">
+<link rel="stylesheet" href="_controls.css">
 <style>
-  .form { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-  .form input { width: auto; }
-  .form #name { flex: 1 1 240px; min-width: 0; }
+  .form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .form .input { width: auto; }
+  .form #name { flex: 1 1 220px; min-width: 160px; }
   .form #date { flex: 0 0 180px; }
-  .form button { flex: 0 0 auto; }
+  .form button { flex: 0 0 auto; min-height: 36px; }
   .list { display: flex; flex-direction: column; gap: 10px; }
   .item {
     position: relative;
@@ -50,15 +51,14 @@
     .item.today .del:hover { color: var(--nc-text-on-accent); background: rgba(255, 255, 255, 0.18); opacity: 1; }
   }
 </style>
-<link rel="stylesheet" href="_controls.css">
 <script src="_shared.js"></script>
 </head>
 <body>
   <div class="head"><div class="title">倒数日</div><span style="font-size:12px;color:var(--ws-text-2)" id="today"></span></div>
   <div class="form">
-    <input id="name" placeholder="事件名称，如：项目上线" maxlength="40" style="flex:1;min-width:160px">
-    <input id="date" type="date">
-    <button type="button" class="btn btn--primary primary" id="add">添加</button>
+    <input id="name" type="text" class="input" placeholder="事件名称，如：项目上线" maxlength="40">
+    <input id="date" type="date" class="input">
+    <button type="button" class="btn btn--primary" id="add">添加</button>
   </div>
   <div class="list" id="list"></div>
   <p class="hint">未来日期显示「还有」，过去日期显示「已过」；今天到期会高亮。数据仅保存在本机。</p>

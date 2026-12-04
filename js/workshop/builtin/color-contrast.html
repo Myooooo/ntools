@@ -6,6 +6,7 @@
 <title>颜色与对比度</title>
 <link rel="stylesheet" href="../../../css/tokens.css">
 <link rel="stylesheet" href="_shared.css">
+<link rel="stylesheet" href="_controls.css">
 <style>
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .colorline { display: flex; gap: 8px; align-items: center; }
@@ -35,7 +36,6 @@
   html[data-lite="true"] .swatch { transition: none; transform: none !important; }
   @media (max-width: 560px) { .row { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr; } }
 </style>
-<link rel="stylesheet" href="_controls.css">
 <script src="_shared.js"></script>
 </head>
 <body>
@@ -46,10 +46,10 @@
   <div class="panel">
     <div class="row">
       <div class="field"><label for="fgText">前景色（文字）</label>
-        <div class="colorline"><input type="color" id="fg" value="#edf1f7"><input type="text" id="fgText" value="#EDF1F7" maxlength="7"></div>
+        <div class="colorline"><input type="color" id="fg" value="#f2f4f8"><input type="text" class="input" id="fgText" value="#F2F4F8" maxlength="7"></div>
       </div>
       <div class="field"><label for="bgText">背景色</label>
-        <div class="colorline"><input type="color" id="bg" value="#0b0e13"><input type="text" id="bgText" value="#0B0E13" maxlength="7"></div>
+        <div class="colorline"><input type="color" id="bg" value="#0d0f12"><input type="text" class="input" id="bgText" value="#0D0F12" maxlength="7"></div>
       </div>
     </div>
     <div class="preview" id="preview">
@@ -74,7 +74,7 @@
     normalTag:document.getElementById('normalTag'),largeV:document.getElementById('largeV'),
     largeTag:document.getElementById('largeTag'),suggest:document.getElementById('suggest'),
     suggestTag:document.getElementById('suggestTag'),palette:document.getElementById('palette')};
-  var PALETTE=['#0b0e13','#15181d','#2a63c8','#6ea8fe','#45d6a0','#e8b45a','#ff7a72','#a78bfa','#ffffff','#f4f5f7','#56616f','#131922'];
+  var PALETTE=['#0d0f12','#15181e','#0066dc','#4f94ff','#30d180','#f0b429','#ff6961','#38bdf8','#ffffff','#f2f2f7','#5c6675','#1c2028'];
 
   function normalizeHex(val){
     var raw=String(val||'').trim().replace(/^#/,'');

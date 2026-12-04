@@ -6,11 +6,13 @@
 <title>世界时钟</title>
 <link rel="stylesheet" href="../../../css/tokens.css">
 <link rel="stylesheet" href="_shared.css">
+<link rel="stylesheet" href="_controls.css">
 <style>
   .bar { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
-  .bar .select { flex: 0 1 240px; max-width: 240px; }
+  .bar .select,
+  .bar .tselect { flex: 0 1 240px; max-width: 240px; }
   .bar .btn { flex: 0 0 auto; white-space: nowrap; }
-  @media (max-width: 560px) { .bar { flex-wrap: wrap; justify-content: flex-end; } .bar .select { max-width: 100%; } }
+  @media (max-width: 560px) { .bar { flex-wrap: wrap; justify-content: flex-end; } .bar .select, .bar .tselect { max-width: 100%; } }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 
@@ -28,7 +30,7 @@
   .clock-card.is-dragging { opacity: .45; }
   .clock-card.is-drop-before { box-shadow: inset 0 2px 0 var(--ws-accent); }
   .clock-card.is-drop-after { box-shadow: inset 0 -2px 0 var(--ws-accent); }
-  .clock-card.is-night { background: linear-gradient(165deg, var(--ws-accent-soft), transparent 62%), var(--ws-panel); }
+  .clock-card.is-night { background: var(--ws-panel-2); border-color: var(--ws-accent-ring); }
   html[data-lite="true"] .clock-card { transition: none; }
 
   .clock-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
@@ -76,7 +78,6 @@
   }
   .add-wrap { display: flex; gap: 8px; }
 </style>
-<link rel="stylesheet" href="_controls.css">
 <script src="_shared.js"></script>
 </head>
 <body>

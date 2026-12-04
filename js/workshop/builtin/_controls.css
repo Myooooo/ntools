@@ -1,52 +1,13 @@
 /* ==========================================================================
  * _controls.css — v10 内置工具统一自绘控件（与主应用 components.css 同一视觉与交互语言）
- * 加载顺序：tokens.css → _shared.css → 工具内联样式 → 本文件
+ * 加载顺序：tokens.css → _shared.css → 本文件 → 工具内联样式（工具专有尺寸覆盖不被冲掉）
  * ========================================================================== */
 
-body {
-    max-width: 860px;
-    padding: 22px 24px 28px;
-}
-
-.head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 16px;
-}
-
-.title {
-    margin: 0;
-    color: var(--nc-text);
-    font-size: var(--nc-fs-title);
-    font-weight: 600;
-    letter-spacing: var(--nc-track-title);
-    line-height: 1.25;
-}
-
-.sub {
-    margin: 3px 0 0;
-    color: var(--nc-text-2);
-    font-size: var(--nc-fs-xs);
-    line-height: 1.5;
-}
-
-.hint {
-    color: var(--nc-text-3);
-    font-size: var(--nc-fs-xs);
-    line-height: 1.6;
-}
-
-.panel {
-    border-radius: var(--nc-radius-lg);
-}
-
-/* ---------- 文本与数字输入 ---------- */
+/* ---------- 文本、数字、日期与下拉输入（覆盖无 type 属性的裸 <input>） ---------- */
 .input,
 .select,
 .textarea,
+input:not([type]),
 input[type="text"],
 input[type="search"],
 input[type="number"],
@@ -54,6 +15,9 @@ input[type="date"],
 input[type="time"],
 input[type="url"],
 input[type="email"],
+input[type="tel"],
+input[type="password"],
+select,
 textarea {
     width: 100%;
     min-height: 36px;
@@ -71,25 +35,47 @@ textarea {
         background-color var(--nc-dur-fast) var(--nc-ease);
 }
 
+.input::placeholder,
+input::placeholder,
+.textarea::placeholder,
+textarea::placeholder {
+    color: var(--nc-text-3);
+}
+
 .textarea,
 textarea {
     min-height: 120px;
     padding: 9px 11px;
     resize: vertical;
+    font-family: var(--nc-font-mono);
+    font-size: var(--nc-fs-sm);
     line-height: 1.6;
 }
 
 .input:focus,
 .select:focus,
 .textarea:focus,
-input:focus,
+input:not([type]):focus,
+input[type="text"]:focus,
+input[type="search"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
+input[type="time"]:focus,
+input[type="url"]:focus,
+input[type="email"]:focus,
+input[type="tel"]:focus,
+input[type="password"]:focus,
+select:focus,
 textarea:focus {
     border-color: var(--nc-accent);
     box-shadow: var(--nc-focus-ring);
 }
 
 .input[readonly],
-input[readonly] {
+input[readonly],
+.textarea[readonly],
+textarea[readonly] {
+    background: var(--nc-surface-2);
     color: var(--nc-text-2);
 }
 
@@ -382,6 +368,24 @@ button.primary {
 
 /* 精确指针 hover 全量门控 */
 @media (hover: hover) and (pointer: fine) {
+    .input:hover:not(:disabled):not(:focus),
+    .select:hover:not(:disabled):not(:focus),
+    .textarea:hover:not(:disabled):not(:focus),
+    input:not([type]):hover:not(:disabled):not(:focus),
+    input[type="text"]:hover:not(:disabled):not(:focus),
+    input[type="search"]:hover:not(:disabled):not(:focus),
+    input[type="number"]:hover:not(:disabled):not(:focus),
+    input[type="date"]:hover:not(:disabled):not(:focus),
+    input[type="time"]:hover:not(:disabled):not(:focus),
+    input[type="url"]:hover:not(:disabled):not(:focus),
+    input[type="email"]:hover:not(:disabled):not(:focus),
+    input[type="tel"]:hover:not(:disabled):not(:focus),
+    input[type="password"]:hover:not(:disabled):not(:focus),
+    select:hover:not(:disabled):not(:focus),
+    textarea:hover:not(:disabled):not(:focus) {
+        border-color: var(--nc-border-strong);
+    }
+
     input[type="checkbox"]:hover:not(:disabled),
     input[type="radio"]:hover:not(:disabled) {
         border-color: var(--nc-accent);
