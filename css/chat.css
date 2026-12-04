@@ -52,7 +52,7 @@
     min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: var(--nc-space-5) var(--nc-space-6) var(--nc-space-5);
+    padding: var(--nc-space-5) var(--nc-space-6) 156px;
     outline: none;
     scroll-behavior: auto;
     overscroll-behavior: contain;
@@ -1153,15 +1153,21 @@ html[data-theme="light"] .chat-msg--user .chat-versions {
 .chat-welcome__foot .nc-kbd:first-child { margin-left: 0; }
 
 /* --------------------------------------------------------------------------
- * 9. 双行圆角输入卡片（参考 DeepSeek：上方文本区 + 下方独立工具行）
+ * 9. 浮动毛玻璃输入卡片（桌面与移动统一：消息在底部透明流过）
  * -------------------------------------------------------------------------- */
 .chat-composer {
-    flex: 0 0 auto;
-    padding: 6px var(--nc-space-5) calc(14px + env(safe-area-inset-bottom, 0px));
-    background: var(--nc-surface);
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    padding: 0 var(--nc-space-5) calc(16px + env(safe-area-inset-bottom, 0px));
+    background: transparent;
+    pointer-events: none;
 }
 
 .chat-composer__card {
+    pointer-events: auto;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -1169,16 +1175,23 @@ html[data-theme="light"] .chat-msg--user .chat-versions {
     max-width: var(--nc-reading-width, 840px);
     margin: 0 auto;
     padding: 10px 12px 8px;
-    border: 1px solid var(--nc-border);
-    border-radius: 16px;
-    background: var(--nc-input-bg);
-    box-shadow: var(--nc-shadow-1);
-    transition: border-color var(--nc-dur-fast) var(--nc-ease);
+    border: 1px solid var(--nc-material-edge);
+    border-radius: 20px;
+    background: var(--nc-material-float-bg);
+    -webkit-backdrop-filter: var(--nc-float-backdrop);
+    backdrop-filter: var(--nc-float-backdrop);
+    box-shadow:
+        var(--nc-shadow-float),
+        inset 0 1px 0 var(--nc-glass-highlight);
+    transition: border-color var(--nc-dur-fast) var(--nc-ease), box-shadow var(--nc-dur-fast) var(--nc-ease);
 }
 
 .chat-composer__card:focus-within {
     border-color: var(--nc-accent-ring);
-    box-shadow: 0 0 0 3px var(--nc-accent-faint), var(--nc-shadow-1);
+    box-shadow:
+        0 0 0 3px var(--nc-accent-faint),
+        var(--nc-shadow-float),
+        inset 0 1px 0 var(--nc-glass-highlight);
 }
 
 .chat-composer__card.is-dragging {
@@ -1607,7 +1620,7 @@ html[data-theme="light"] .chat-msg--user .chat-versions {
 .chat-jump {
     position: absolute;
     right: var(--nc-space-5);
-    bottom: 132px;
+    bottom: 142px;
     z-index: calc(var(--nc-z-sticky) + 1);
     display: inline-flex;
     align-items: center;
@@ -1672,6 +1685,8 @@ html[data-theme="light"] .chat-msg--user .chat-versions {
     justify-content: center;
     padding: var(--nc-space-8);
     background: var(--nc-overlay);
+    -webkit-backdrop-filter: var(--nc-scrim-blur);
+    backdrop-filter: var(--nc-scrim-blur);
     opacity: 0;
     transition: opacity var(--nc-dur) var(--nc-ease-out);
 }
@@ -1713,6 +1728,8 @@ html[data-theme="light"] .chat-msg--user .chat-versions {
     justify-content: center;
     padding: var(--nc-space-5);
     background: var(--nc-overlay);
+    -webkit-backdrop-filter: var(--nc-scrim-blur);
+    backdrop-filter: var(--nc-scrim-blur);
     opacity: 0;
     transition: opacity var(--nc-dur-scrim) var(--nc-ease-out);
 }
@@ -2023,37 +2040,14 @@ html[data-theme="light"] .chat-msg--user .chat-versions {
         max-width: 100%;
     }
 
-    /* 移动端悬浮毛玻璃输入胶囊：位于悬浮 Tab Bar 上方，消息从下方流畅滚过 */
+    /* 移动端悬浮毛玻璃输入胶囊：位于悬浮 Tab Bar 上方，复用桌面毛玻璃材质 */
     .chat-composer {
-        position: absolute;
-        left: 0;
-        right: 0;
         bottom: calc(var(--nc-mobile-tabbar-inset) + 4px);
-        z-index: 4;
         padding: 0 10px;
-        background: transparent;
-        pointer-events: none;
     }
 
     .chat-composer__card {
-        pointer-events: auto;
         padding: 8px 10px 7px;
-        border: 1px solid var(--nc-material-edge);
-        border-radius: 20px;
-        background: var(--nc-material-float-bg);
-        -webkit-backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
-        backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
-        box-shadow:
-            var(--nc-shadow-float),
-            inset 0 1px 0 var(--nc-glass-highlight);
-    }
-
-    html[data-lite="true"] .chat-composer__card {
-        background: var(--nc-elevated);
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-        border-color: var(--nc-border-strong);
-        box-shadow: none;
     }
 
     .chat-composer__model {
@@ -2155,6 +2149,10 @@ html[data-lite="true"] .chat-prompt-sheet__panel {
 }
 
 html[data-lite="true"] .chat-composer__card {
+    background: var(--nc-elevated);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--nc-border-strong);
     box-shadow: none;
 }
 

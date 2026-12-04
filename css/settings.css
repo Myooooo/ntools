@@ -48,6 +48,8 @@ html[data-lite="true"] .settings-sheet {
     position: absolute;
     inset: 0;
     background: var(--nc-overlay);
+    -webkit-backdrop-filter: var(--nc-scrim-blur);
+    backdrop-filter: var(--nc-scrim-blur);
     opacity: 0;
     transition: opacity var(--nc-dur-scrim) var(--nc-ease-out);
 }
@@ -948,6 +950,8 @@ html[data-lite="true"] .settings-sheet {
 
 /* ---------- Lite / 辅助功能 ---------- */
 html[data-lite="true"] .settings-sheet__backdrop {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
     transition: opacity var(--nc-dur-fast) linear;
 }
 
@@ -972,6 +976,11 @@ html[data-lite="true"] .settings-sheet.is-closing .settings-sheet__panel {
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .settings-sheet__backdrop {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
     .settings-sheet__panel {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;

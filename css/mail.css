@@ -122,7 +122,7 @@
     flex-shrink: 0;
     position: relative; z-index: 30;
     height: var(--nc-topbar-h);
-    padding: 0 20px;
+    padding: 0 var(--nc-space-4);
     display: flex; align-items: center;
     background: var(--nc-glass-bg);
     -webkit-backdrop-filter: var(--nc-glass-blur);
@@ -362,10 +362,12 @@
   .float-divider { width: 1px; height: 16px; background: var(--border-color); }
   .float-bar .btn-muted { color: var(--ink-muted); border-color: transparent; }
 
-  /* ---------- 模态框（单 Pass 玻璃主体 + 纯暗幕遮罩） ---------- */
+  /* ---------- 模态框（柔和背景模糊遮罩 + 静谧玻璃主体） ---------- */
   .modal-mask {
     position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
     padding: 20px; background: var(--overlay);
+    -webkit-backdrop-filter: var(--nc-scrim-blur);
+    backdrop-filter: var(--nc-scrim-blur);
   }
   .modal-mask.closed { display: none; }
   .modal {
@@ -600,49 +602,6 @@
 
   /* ---------- 全高双栏骨架 ---------- */
   @media (min-width: 961px) {
-    .app-bar {
-      height: auto;
-      padding: 18px 20px 14px;
-      display: flex;
-      align-items: flex-end;
-      border-bottom: 1px solid var(--border-color);
-      background: var(--bg-app);
-      box-shadow: none;
-    }
-
-    .bar-inner {
-      width: 100%;
-      max-width: none;
-      margin: 0;
-      align-items: flex-end;
-      gap: 16px;
-    }
-
-    .bar-head {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-
-    .bar-title {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 26px;
-      font-weight: 650;
-      letter-spacing: -0.022em;
-      line-height: 1.2;
-    }
-
-    .bar-title i {
-      color: var(--ink-secondary);
-    }
-
-    .bar-actions {
-      gap: 8px;
-    }
-
     .main {
       display: grid;
       grid-template-columns: 248px minmax(0, 1fr);
@@ -994,6 +953,11 @@
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .modal-mask {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
     .app-bar,
     .modal,
     .float-bar,

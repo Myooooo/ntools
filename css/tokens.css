@@ -172,7 +172,8 @@
     --nc-glass-blur: saturate(180%) blur(20px);
     --nc-glass-panel: rgba(26, 30, 38, 0.80);
     --nc-glass-panel-blur: saturate(180%) blur(22px);
-    --nc-scrim-blur: none;
+    --nc-float-backdrop: blur(20px) saturate(180%);
+    --nc-scrim-blur: blur(10px) saturate(135%);
     --nc-glass-highlight: rgba(255, 255, 255, 0.11);
 
     --nc-material-chrome-bg: var(--nc-glass-bg);
@@ -184,7 +185,7 @@
     --nc-material-rim: rgba(255, 255, 255, 0.18);
     --nc-material-saturate: 180%;
     --nc-blur-float: 20px;
-    --nc-blur-scrim: 0px;
+    --nc-blur-scrim: 10px;
     --nc-elev-border: var(--nc-border-strong);
 
     /* 分层自然投影（无霓虹扩散） */
@@ -263,7 +264,8 @@ html[data-theme="light"] {
     --nc-glass-blur: saturate(180%) blur(20px);
     --nc-glass-panel: rgba(255, 255, 255, 0.86);
     --nc-glass-panel-blur: saturate(180%) blur(22px);
-    --nc-scrim-blur: none;
+    --nc-float-backdrop: blur(20px) saturate(180%);
+    --nc-scrim-blur: blur(10px) saturate(135%);
     --nc-glass-highlight: rgba(255, 255, 255, 0.88);
 
     --nc-material-chrome-bg: var(--nc-glass-bg);
@@ -317,6 +319,7 @@ html[data-lite="true"] {
     --nc-glass-blur: none;
     --nc-glass-panel: var(--nc-elevated);
     --nc-glass-panel-blur: none;
+    --nc-float-backdrop: none;
     --nc-scrim-blur: none;
     --nc-glass-highlight: transparent;
 
@@ -420,6 +423,8 @@ html[data-lite="true"] .nc-skeleton {
         --nc-glass-blur: none;
         --nc-glass-panel: var(--nc-elevated);
         --nc-glass-panel-blur: none;
+        --nc-float-backdrop: none;
+        --nc-scrim-blur: none;
         --nc-glass-highlight: transparent;
         --nc-material-chrome-bg: var(--nc-surface);
         --nc-material-float-bg: var(--nc-elevated);
@@ -436,6 +441,8 @@ html[data-lite="true"] .nc-skeleton {
         --nc-glass-blur: none;
         --nc-glass-panel: var(--nc-elevated);
         --nc-glass-panel-blur: none;
+        --nc-float-backdrop: none;
+        --nc-scrim-blur: none;
         --nc-glass-highlight: var(--nc-border-strong);
         --nc-material-chrome-bg: var(--nc-surface);
         --nc-material-float-bg: var(--nc-elevated);

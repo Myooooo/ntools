@@ -6118,6 +6118,8 @@ details.note-callout[open] > summary.note-callout__head::after {
     justify-content: center;
     padding: 24px;
     background: rgba(8, 11, 16, 0.84);
+    -webkit-backdrop-filter: var(--nc-scrim-blur);
+    backdrop-filter: var(--nc-scrim-blur);
     animation: nc-fade-in 140ms var(--nc-ease-out) both;
 }
 

@@ -10,8 +10,8 @@
 .nc-material-float {
     background-color: var(--nc-material-float-bg);
     background-image: none;
-    -webkit-backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
-    backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
+    -webkit-backdrop-filter: var(--nc-float-backdrop);
+    backdrop-filter: var(--nc-float-backdrop);
     border: 1px solid var(--nc-elev-border);
     box-shadow: var(--nc-shadow-float), inset 0 1px 0 var(--nc-glass-highlight);
 }
@@ -37,17 +37,17 @@
 .nc-modal {
     background-color: var(--nc-material-sheet-bg);
     background-image: none;
-    -webkit-backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
-    backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
+    -webkit-backdrop-filter: var(--nc-float-backdrop);
+    backdrop-filter: var(--nc-float-backdrop);
     border: 1px solid var(--nc-elev-border);
     box-shadow: var(--nc-shadow-sheet), inset 0 1px 0 var(--nc-glass-highlight);
 }
 
-/* ---------- 4. 遮罩：纯净暗幕（单 Pass 铁律，不叠全屏模糊） ---------- */
+/* ---------- 4. 遮罩：柔和背景模糊暗幕（Lite / 降低透明度自动回退纯暗幕） ---------- */
 .nc-material-scrim {
     background: var(--nc-material-scrim);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    -webkit-backdrop-filter: var(--nc-scrim-blur);
+    backdrop-filter: var(--nc-scrim-blur);
 }
 
 /* ---------- 5. 通用玻璃容器 ---------- */
@@ -57,8 +57,8 @@
     border-radius: var(--nc-radius-xl);
     background-color: var(--nc-material-float-bg);
     background-image: none;
-    -webkit-backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
-    backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
+    -webkit-backdrop-filter: var(--nc-float-backdrop);
+    backdrop-filter: var(--nc-float-backdrop);
     border: 1px solid var(--nc-elev-border);
     box-shadow: var(--nc-shadow-float), inset 0 1px 0 var(--nc-glass-highlight);
 }
@@ -127,6 +127,11 @@ html[data-lite="true"] .nc-material-topbar {
         box-shadow: var(--nc-shadow-1);
     }
 
+    .nc-material-scrim {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
     .nc-material-topbar {
         background-color: var(--nc-surface);
         box-shadow: none;
@@ -148,6 +153,8 @@ html[data-lite="true"] .nc-material-topbar {
     }
 
     .nc-material-scrim {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
         background: rgba(0, 0, 0, 0.72);
     }
 }
