@@ -8,44 +8,34 @@
 <link rel="stylesheet" href="_shared.css">
 <link rel="stylesheet" href="_controls.css">
 <style>
-  .stage {
-    position: relative;
-    display: flex; align-items: center; justify-content: center;
-    min-height: 184px; padding: 22px;
-    border: 1px solid var(--ws-line); border-radius: 18px;
-    background: var(--ws-panel);
-    overflow: hidden;
-  }
-
-  .result {
-    position: relative;
-    font-size: clamp(30px, 6vw, 46px);
-    font-weight: 760;
-    letter-spacing: -.03em;
-    text-align: center;
-    line-height: 1.15;
-    transition: filter var(--ws-dur-fast) var(--ws-ease-out), transform var(--ws-dur) var(--ws-ease-out), opacity var(--ws-dur-fast) var(--ws-ease-out);
-  }
-  .result small { display: block; margin-top: 6px; font-size: 12px; font-weight: 500; color: var(--ws-text-2); letter-spacing: .04em; }
-  .result.is-rolling { filter: blur(1.5px); opacity: .78; transform: scale(.985); }
-  .result.is-win { animation: win 500ms var(--ws-ease-out); }
-  @keyframes win { 0% { transform: scale(.94); } 55% { transform: scale(1.04); } 100% { transform: scale(1); } }
-  html[data-lite="true"] .result { transition: none; }
-  html[data-lite="true"] .result.is-rolling { filter: none; transform: none; }
-  html[data-lite="true"] .result.is-win { animation: none; }
-
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
-  .presets-bar { margin-bottom: 12px; }
-  .presets-bar__label { margin-bottom: 6px; color: var(--ws-text-3); font-size: 11.5px; font-weight: 500; }
-
-  .name-area { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 14px; }
-  @media (max-width: 720px) { .name-area { grid-template-columns: 1fr; } }
-
-  .history { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; max-height: 196px; overflow: auto; }
-  .history__row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 9px; border-radius: 7px; background: var(--ws-panel-2); font-size: 12px; color: var(--ws-text-2); }
-  .history__row b { color: var(--ws-text); font-weight: 600; }
-
-  .num-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 420px; }
+.stage {
+  position: relative; display: flex; align-items: center; justify-content: center; min-height: 184px; padding: 22px; border: 1px solid var(--ws-line); border-radius: 18px; background: var(--ws-panel); overflow: hidden;
+}
+.result {
+  position: relative; font-size: clamp(30px, 6vw, 46px); font-weight: 760; letter-spacing: -.03em; text-align: center; line-height: 1.15; transition: filter var(--ws-dur-fast) var(--ws-ease-out), transform var(--ws-dur) var(--ws-ease-out), opacity var(--ws-dur-fast) var(--ws-ease-out);
+}
+.result small {
+  display: block; margin-top: 6px; font-size: 12px; font-weight: 500; color: var(--ws-text-2); letter-spacing: .04em;
+}
+.result.is-rolling { filter: blur(1.5px); opacity: .78; transform: scale(.985); }
+.result.is-win { animation: win 500ms var(--ws-ease-out); }
+@keyframes win { 0% { transform: scale(.94); } 55% { transform: scale(1.04); } 100% { transform: scale(1); } }
+html[data-lite="true"] .result { transition: none; }
+html[data-lite="true"] .result.is-rolling { filter: none; transform: none; }
+html[data-lite="true"] .result.is-win { animation: none; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+.presets-bar { margin-bottom: 12px; }
+.presets-bar__label { margin-bottom: 6px; color: var(--ws-text-3); font-size: 11.5px; font-weight: 500; }
+.name-area { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 14px; }
+@media (max-width: 720px) {
+  .name-area { grid-template-columns: 1fr; }
+}
+.history { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; max-height: 196px; overflow: auto; }
+.history__row {
+  display: flex; justify-content: space-between; gap: 10px; padding: 6px 9px; border-radius: 7px; background: var(--ws-panel-2); font-size: 12px; color: var(--ws-text-2);
+}
+.history__row b { color: var(--ws-text); font-weight: 600; }
+.num-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 420px; }
 </style>
 <script src="_shared.js"></script>
 </head>

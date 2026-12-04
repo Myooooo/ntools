@@ -8,14 +8,18 @@
 <link rel="stylesheet" href="_shared.css">
 <link rel="stylesheet" href="_controls.css">
 <style>
-  .status { font-size: var(--nc-fs-xs); color: var(--ws-text-2); font-variant-numeric: tabular-nums; }
-  .status.ok { color: var(--ws-ok); }
-  .status.bad { color: var(--ws-danger); }
-  .bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-  #input { min-height: 360px; font-family: var(--ws-mono); font-size: 13px; line-height: 1.65; }
-  .foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: var(--nc-fs-xs); color: var(--ws-text-2); flex-wrap: wrap; font-variant-numeric: tabular-nums; }
-  .errbox { margin-top: 8px; padding: 8px 12px; border-radius: var(--nc-radius-sm); background: var(--ws-danger-soft); color: var(--ws-danger); font-size: 12px; font-family: var(--ws-mono); display: none; white-space: pre-wrap; }
-  .errbox.show { display: block; }
+.status { font-size: var(--nc-fs-xs); color: var(--ws-text-2); font-variant-numeric: tabular-nums; }
+.status.ok { color: var(--ws-ok); }
+.status.bad { color: var(--ws-danger); }
+.bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+#input { min-height: 360px; font-family: var(--ws-mono); font-size: 13px; line-height: 1.65; }
+.foot {
+  display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: var(--nc-fs-xs); color: var(--ws-text-2); flex-wrap: wrap; font-variant-numeric: tabular-nums;
+}
+.errbox {
+  margin-top: 8px; padding: 8px 12px; border-radius: var(--nc-radius-sm); background: var(--ws-danger-soft); color: var(--ws-danger); font-size: 12px; font-family: var(--ws-mono); display: none; white-space: pre-wrap;
+}
+.errbox.show { display: block; }
 </style>
 <script src="_shared.js"></script>
 </head>

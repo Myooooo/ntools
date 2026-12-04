@@ -4,259 +4,86 @@
  * ========================================================================== */
 
 .tools-rail {
-    width: 192px;
-    flex: 0 0 192px;
-    overflow: hidden;
-    transition:
-        width var(--nc-dur-panel) var(--nc-ease-drawer),
-        flex-basis var(--nc-dur-panel) var(--nc-ease-drawer),
-        background-color var(--nc-dur) var(--nc-ease);
+    width: 192px; flex: 0 0 192px; overflow: hidden;
+    transition: width var(--nc-dur-panel) var(--nc-ease-drawer), flex-basis var(--nc-dur-panel) var(--nc-ease-drawer), background-color var(--nc-dur) var(--nc-ease);
 }
-
-.tools-rail__brand {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 40px;
-}
-
+.tools-rail__brand { position: relative; display: flex; align-items: center; gap: 10px; min-height: 40px; }
 .tools-rail__toggle {
-    position: absolute;
-    right: -2px;
-    top: 50%;
-    transform: translateY(-50%);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    border-radius: var(--nc-radius-sm);
-    color: var(--nc-text-3);
-    opacity: 0;
-    transition:
-        opacity var(--nc-dur-fast) var(--nc-ease),
-        background-color var(--nc-dur-fast) var(--nc-ease),
-        color var(--nc-dur-fast) var(--nc-ease),
-        transform var(--nc-dur-fast) var(--nc-ease-out);
+    position: absolute; right: -2px; top: 50%; transform: translateY(-50%); display: inline-flex;
+    align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: var(--nc-radius-sm);
+    color: var(--nc-text-3); opacity: 0;
+    transition: opacity var(--nc-dur-fast) var(--nc-ease), background-color var(--nc-dur-fast) var(--nc-ease), color var(--nc-dur-fast) var(--nc-ease), transform var(--nc-dur-fast) var(--nc-ease-out);
 }
-
-.tools-rail__toggle:focus-visible {
-    opacity: 1;
-}
-
-.tools-rail__toggle .nc-icon {
-    transition: transform var(--nc-dur-slow) var(--nc-ease-out);
-}
-
-.tools-app.is-rail-collapsed .tools-rail__toggle .nc-icon {
-    transform: rotate(180deg);
-}
-
-.tools-nav {
-    overflow-x: hidden;
-    overflow-y: auto;
-}
-
-.tools-brand__name,
-.tools-nav__label {
+.tools-rail__toggle:focus-visible { opacity: 1; }
+.tools-rail__toggle .nc-icon { transition: transform var(--nc-dur-slow) var(--nc-ease-out); }
+.tools-app.is-rail-collapsed .tools-rail__toggle .nc-icon { transform: rotate(180deg); }
+.tools-nav { overflow-x: hidden; overflow-y: auto; }
+.tools-brand__name, .tools-nav__label {
     white-space: nowrap;
-    transition:
-        opacity var(--nc-dur-fast) var(--nc-ease-out),
-        transform var(--nc-dur) var(--nc-ease-out);
+    transition: opacity var(--nc-dur-fast) var(--nc-ease-out), transform var(--nc-dur) var(--nc-ease-out);
 }
-
-.tools-nav__item {
-    transition:
-        background-color var(--nc-dur-fast) var(--nc-ease),
-        color var(--nc-dur-fast) var(--nc-ease);
-}
-
-.tools-nav__item.is-active::before {
-    transition: opacity var(--nc-dur-fast) var(--nc-ease-out);
-}
-
-/* ---------- 桌面端折叠与展开（≥901px） ----------
- * 几何校准：rail 左内边距 12px / 右 11px（补偿 1px 右边框）→ 折叠态 64px 内宽恰为 40px，
- * 品牌标(7+26+7)、导航图标(11+18+11)、设置按钮(5+30+5) 中心线在展开与收起态恒定锁定于 x=32px，
- * 且底部内边距与顶边框占位一致，展开/收起全程零横向偏移、零纵向跳动。 */
+.tools-nav__item { transition: background-color var(--nc-dur-fast) var(--nc-ease), color var(--nc-dur-fast) var(--nc-ease); }
+.tools-nav__item.is-active::before { transition: opacity var(--nc-dur-fast) var(--nc-ease-out); }
 @media (min-width: 901px) {
-    .tools-app:not(.is-rail-collapsed) .tools-rail__toggle {
-        opacity: 0.42;
+    .tools-app:not(.is-rail-collapsed) .tools-rail__toggle { opacity: 0.42; }
+    .tools-app:not(.is-rail-collapsed) .tools-rail__toggle:focus-visible { opacity: 1; }
+    .tools-app.is-rail-collapsed .tools-rail { width: 64px; min-width: 0; flex: 0 0 64px; }
+    .tools-app.is-rail-collapsed .tools-brand__name, .tools-app.is-rail-collapsed .tools-nav__label {
+        opacity: 0; transform: translateX(-6px); pointer-events: none;
     }
-
-    .tools-app:not(.is-rail-collapsed) .tools-rail__toggle:focus-visible {
-        opacity: 1;
-    }
-
-    .tools-app.is-rail-collapsed .tools-rail {
-        width: 64px;
-        min-width: 0;
-        flex: 0 0 64px;
-    }
-
-    .tools-app.is-rail-collapsed .tools-brand__name,
-    .tools-app.is-rail-collapsed .tools-nav__label {
-        opacity: 0;
-        transform: translateX(-6px);
-        pointer-events: none;
-    }
-
     .tools-app.is-rail-collapsed .tools-brand__mark {
         pointer-events: none;
-        transition:
-            opacity var(--nc-dur-fast) var(--nc-ease-out),
-            transform var(--nc-dur) var(--nc-ease-out);
+        transition: opacity var(--nc-dur-fast) var(--nc-ease-out), transform var(--nc-dur) var(--nc-ease-out);
     }
-
     .tools-app.is-rail-collapsed .tools-rail__toggle {
-        left: 20px;
-        right: auto;
-        top: 50%;
-        width: 30px;
-        height: 30px;
-        transform: translate(-50%, -50%) scale(0.86);
-        opacity: 0;
-        pointer-events: none;
-        z-index: 2;
+        left: 20px; right: auto; top: 50%; width: 30px; height: 30px; transform: translate(-50%, -50%) scale(0.86);
+        opacity: 0; pointer-events: none; z-index: 2;
     }
-
-    .tools-app.is-rail-collapsed .tools-rail__brand:focus-within .tools-brand__mark {
-        opacity: 0;
-        transform: scale(0.86);
-    }
-
+    .tools-app.is-rail-collapsed .tools-rail__brand:focus-within .tools-brand__mark { opacity: 0; transform: scale(0.86); }
     .tools-app.is-rail-collapsed .tools-rail__brand:focus-within .tools-rail__toggle {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1);
-        pointer-events: auto;
-        color: var(--nc-text);
+        opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; color: var(--nc-text);
         background: var(--nc-surface-2);
     }
-
-    .tools-app.is-rail-collapsed .tools-nav__item {
-        overflow: hidden;
-        border-radius: var(--nc-radius-md);
-    }
-
-    .tools-app.is-rail-collapsed .tools-nav__item.is-active::before {
-        opacity: 0;
-    }
-
-    .tools-app.is-rail-collapsed .tools-nav__item:focus-visible {
-        outline-offset: 2px;
-    }
-
+    .tools-app.is-rail-collapsed .tools-nav__item { overflow: hidden; border-radius: var(--nc-radius-md); }
+    .tools-app.is-rail-collapsed .tools-nav__item.is-active::before { opacity: 0; }
+    .tools-app.is-rail-collapsed .tools-nav__item:focus-visible { outline-offset: 2px; }
     .tools-app.is-rail-collapsed .tools-nav__badge {
-        position: absolute;
-        top: 3px;
-        right: 2px;
-        min-width: 15px;
-        height: 15px;
-        padding: 0 4px;
-        font-size: 9px;
+        position: absolute; top: 3px; right: 2px; min-width: 15px; height: 15px; padding: 0 4px; font-size: 9px;
         line-height: 15px;
     }
-
-    .tools-rail__foot #theme-toggle-btn,
-    .tools-rail__foot #app-menu-btn,
-    .tools-rail__foot .tools-rail__version {
-        visibility: visible;
-        transition:
-            opacity var(--nc-dur-fast) var(--nc-ease-out) 40ms,
-            visibility 0s linear;
+    .tools-rail__foot #theme-toggle-btn, .tools-rail__foot #app-menu-btn, .tools-rail__foot .tools-rail__version {
+        visibility: visible; transition: opacity var(--nc-dur-fast) var(--nc-ease-out) 40ms, visibility 0s linear;
     }
-
-    .tools-app.is-rail-collapsed .tools-rail__foot #theme-toggle-btn,
-    .tools-app.is-rail-collapsed .tools-rail__foot #app-menu-btn,
-    .tools-app.is-rail-collapsed .tools-rail__foot .tools-rail__version {
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-        transition:
-            opacity var(--nc-dur-fast) var(--nc-ease-out),
-            visibility 0s linear var(--nc-dur-fast);
+    .tools-app.is-rail-collapsed .tools-rail__foot #theme-toggle-btn, .tools-app.is-rail-collapsed .tools-rail__foot #app-menu-btn, .tools-app.is-rail-collapsed .tools-rail__foot .tools-rail__version {
+        opacity: 0; visibility: hidden; pointer-events: none;
+        transition: opacity var(--nc-dur-fast) var(--nc-ease-out), visibility 0s linear var(--nc-dur-fast);
     }
-
-    .tools-app.is-rail-collapsed .tools-rail__foot {
-        border-top-color: transparent;
-    }
-
-    .tools-app:not(.is-rail-collapsed) .tools-rail__foot {
-        border-top-color: var(--nc-border-faint);
-    }
+    .tools-app.is-rail-collapsed .tools-rail__foot { border-top-color: transparent; }
+    .tools-app:not(.is-rail-collapsed) .tools-rail__foot { border-top-color: var(--nc-border-faint); }
 }
-
-/* 精确指针 hover 全量门控 */
-@media (hover: hover) and (pointer: fine) {
-    .tools-app:not(.is-rail-collapsed) .tools-rail:hover .tools-rail__toggle {
-        opacity: 1;
-    }
-
-    .tools-rail__toggle:hover {
-        color: var(--nc-text);
-        background: var(--nc-surface-2);
-    }
-}
-
 @media (hover: hover) and (pointer: fine) and (min-width: 901px) {
-    .tools-app.is-rail-collapsed .tools-rail__brand:hover .tools-brand__mark {
-        opacity: 0;
-        transform: scale(0.86);
-    }
-
+    .tools-app.is-rail-collapsed .tools-rail__brand:hover .tools-brand__mark { opacity: 0; transform: scale(0.86); }
     .tools-app.is-rail-collapsed .tools-rail__brand:hover .tools-rail__toggle {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1);
-        pointer-events: auto;
-        color: var(--nc-text);
+        opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; color: var(--nc-text);
         background: var(--nc-surface-2);
     }
 }
-
-/* 窄桌面与移动端隐藏折叠按钮 */
 @media (max-width: 1100px) {
-    .tools-rail__toggle {
-        display: none;
-    }
+    .tools-rail__toggle { display: none; }
 }
-
-/* 移动端确保不裁切底部悬浮胶囊 Tab Bar */
 @media (max-width: 768px) {
-    .tools-app .tools-rail {
-        overflow: visible;
-    }
-
-    .tools-nav {
-        overflow: hidden;
-    }
+    .tools-app .tools-rail { overflow: visible; }
+    .tools-nav { overflow: hidden; }
 }
-
-/* Lite / 减少动效 */
-html[data-lite="true"] .tools-rail,
-html[data-lite="true"] .tools-rail__toggle,
-html[data-lite="true"] .tools-brand__name,
-html[data-lite="true"] .tools-nav__label,
-html[data-lite="true"] .tools-nav__item,
-html[data-lite="true"] .tools-nav__item.is-active::before,
-html[data-lite="true"] .tools-rail__toggle .nc-icon,
-html[data-lite="true"] .tools-rail__foot #theme-toggle-btn,
-html[data-lite="true"] .tools-rail__foot #app-menu-btn,
-html[data-lite="true"] .tools-rail__foot .tools-rail__version {
+html[data-lite="true"] .tools-rail, html[data-lite="true"] .tools-rail__toggle, html[data-lite="true"] .tools-brand__name, html[data-lite="true"] .tools-nav__label, html[data-lite="true"] .tools-nav__item, html[data-lite="true"] .tools-nav__item.is-active::before, html[data-lite="true"] .tools-rail__toggle .nc-icon, html[data-lite="true"] .tools-rail__foot #theme-toggle-btn, html[data-lite="true"] .tools-rail__foot #app-menu-btn, html[data-lite="true"] .tools-rail__foot .tools-rail__version {
     transition: none !important;
 }
-
+@media (hover: hover) and (pointer: fine) {
+    .tools-app:not(.is-rail-collapsed) .tools-rail:hover .tools-rail__toggle { opacity: 1; }
+    .tools-rail__toggle:hover { color: var(--nc-text); background: var(--nc-surface-2); }
+}
 @media (prefers-reduced-motion: reduce) {
-    .tools-rail,
-    .tools-rail__toggle,
-    .tools-brand__name,
-    .tools-nav__label,
-    .tools-nav__item,
-    .tools-nav__item.is-active::before,
-    .tools-rail__toggle .nc-icon,
-    .tools-rail__foot #theme-toggle-btn,
-    .tools-rail__foot #app-menu-btn,
-    .tools-rail__foot .tools-rail__version {
+    .tools-rail, .tools-rail__toggle, .tools-brand__name, .tools-nav__label, .tools-nav__item, .tools-nav__item.is-active::before, .tools-rail__toggle .nc-icon, .tools-rail__foot #theme-toggle-btn, .tools-rail__foot #app-menu-btn, .tools-rail__foot .tools-rail__version {
         transition: none !important;
     }
 }

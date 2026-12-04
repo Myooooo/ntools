@@ -3,263 +3,81 @@
  * 原则：无重复冲突声明；高频导航轻盈克制；仅动合成层属性；Lite/reduced-motion 瞬时。
  * ========================================================================== */
 
-/* 1. 主 Tab 切换：方向性合成层过渡（桌面随左轨上下 8px，移动随底栏左右 14px） */
-@keyframes nc-page-enter-v {
-    from {
-        opacity: 0;
-        transform: translate3d(0, var(--nc-tab-y, 8px), 0);
-    }
-    to {
-        opacity: 1;
-        transform: none;
-    }
-}
-
-@keyframes nc-page-enter-h {
-    from {
-        opacity: 0;
-        transform: translate3d(var(--nc-tab-x, 14px), 0, 0);
-    }
-    to {
-        opacity: 1;
-        transform: none;
-    }
-}
-
-@keyframes nc-page-enter-fade {
-    from { opacity: 0.45; }
-    to { opacity: 1; }
-}
-
-.tools-page.is-tab-entering {
-    --nc-tab-y: 8px;
-    animation: nc-page-enter-v var(--nc-dur-page) var(--nc-ease-out) both;
-}
-
-.tools-page.is-tab-entering[data-tab-dir="prev"] {
-    --nc-tab-y: -8px;
-}
-
+@keyframes nc-page-enter-v { from { opacity: 0; transform: translate3d(0, var(--nc-tab-y, 8px), 0); } to { opacity: 1; transform: none; } }
+@keyframes nc-page-enter-h { from { opacity: 0; transform: translate3d(var(--nc-tab-x, 14px), 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes nc-page-enter-fade { from { opacity: 0.45; } to { opacity: 1; } }
+.tools-page.is-tab-entering { --nc-tab-y: 8px; animation: nc-page-enter-v var(--nc-dur-page) var(--nc-ease-out) both; }
+.tools-page.is-tab-entering[data-tab-dir="prev"] { --nc-tab-y: -8px; }
 @media (max-width: 768px) {
-    .tools-page.is-tab-entering {
-        --nc-tab-x: 14px;
-        animation: nc-page-enter-h var(--nc-dur-page) var(--nc-ease-out) both;
-    }
-
-    .tools-page.is-tab-entering[data-tab-dir="prev"] {
-        --nc-tab-x: -14px;
-    }
+    .tools-page.is-tab-entering { --nc-tab-x: 14px; animation: nc-page-enter-h var(--nc-dur-page) var(--nc-ease-out) both; }
+    .tools-page.is-tab-entering[data-tab-dir="prev"] { --nc-tab-x: -14px; }
 }
-
-html[data-lite="true"] .tools-page.is-tab-entering,
-html[data-lite="true"] .chat-toolbar--embed.is-switching::after {
+html[data-lite="true"] .tools-page.is-tab-entering, html[data-lite="true"] .chat-toolbar--embed.is-switching::after {
     animation: none !important;
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .tools-page.is-tab-entering {
-        animation: nc-page-enter-fade 140ms ease both;
-    }
-
-    .chat-toolbar--embed.is-switching::after {
-        animation: none !important;
-    }
+.nc-chip:active, .nc-menu__item:active, .nc-select-pop__option:active, .chat-msg__action:active, .chat-icon-btn:active, .chat-lightbox__close:active, .chat-jump:active, .nc-toast__close:active, .nc-toast__action:active, .todo-quick-chip:active, .todo-views__add:active, .todo-list-row__more:active, .todo-search__clear:active, .todo-composer__more:active, .todo-ai-btn:active, .chat-session-more:active, .notes-row__more:active, .notes-ac__item:active, .notes-palette__item:active, .chat-versions__btn:active, .chat-code__copy:active, .chat-file-chip__remove:active {
+    transform: scale(var(--nc-press-scale)); transition-duration: 0ms;
 }
-
-/* 2. 紧凑控件轻触按压反馈（3% 轻缩，即时按下、快速回弹） */
-.nc-chip:active,
-.nc-menu__item:active,
-.nc-select-pop__option:active,
-.chat-msg__action:active,
-.chat-icon-btn:active,
-.chat-lightbox__close:active,
-.chat-jump:active,
-.nc-toast__close:active,
-.nc-toast__action:active,
-.nc-linkbtn:active,
-.todo-quick-chip:active,
-.todo-views__add:active,
-.todo-list-row__more:active,
-.todo-search__clear:active,
-.todo-composer__more:active,
-.todo-ai-btn:active,
-.chat-session-more:active,
-.notes-row__more:active,
-.notes-ac__item:active,
-.notes-palette__item:active,
-.chat-versions__btn:active,
-.chat-code__copy:active,
-.chat-file-chip__remove:active {
-    transform: scale(var(--nc-press-scale));
-    transition-duration: 0ms;
-}
-
-.nc-menu__item:disabled:active,
-.nc-select-pop__option.is-disabled:active,
-.chat-msg__action:disabled:active,
-.chat-versions__btn:disabled:active {
+.nc-menu__item:disabled:active, .nc-select-pop__option.is-disabled:active, .chat-msg__action:disabled:active, .chat-versions__btn:disabled:active {
     transform: none;
 }
-
 .detail-close {
-    transition:
-        background-color var(--nc-dur-fast) var(--nc-ease),
-        color var(--nc-dur-fast) var(--nc-ease),
-        transform var(--nc-dur-press) var(--nc-ease-out);
+    transition: background-color var(--nc-dur-fast) var(--nc-ease), color var(--nc-dur-fast) var(--nc-ease), transform var(--nc-dur-press) var(--nc-ease-out);
 }
-
-.detail-close:active {
-    transform: scale(0.94);
-    transition-duration: 0ms;
-}
-
-/* 3. 行级导航按压：用底色确认按住，不做整行缩放晃动（移动端底栏保留胶囊轻缩） */
-.todo-view-item:active,
-.sp-nav:active,
-.chat-session-item:active,
-.chat-suggest__item:active,
-.notes-row:active,
-.notes-link-row:active,
-.notes-outline__item:active,
-.ws-item:active,
-.ws-group--toggle:active {
+.detail-close:active { transform: scale(0.94); transition-duration: 0ms; }
+.todo-view-item:active, .sp-nav:active, .chat-session-item:active, .chat-suggest__item:active, .notes-row:active, .notes-link-row:active, .notes-outline__item:active, .ws-item:active, .ws-group--toggle:active {
     background: var(--nc-surface-3);
 }
-
 @media (min-width: 769px) {
-    .tools-nav__item:active {
-        background: var(--nc-surface-3);
-    }
+    .tools-nav__item:active { background: var(--nc-surface-3); }
 }
-
-/* 4. 跨模块统一二级侧栏激活刻度（左侧 2.5px 圆角指示条） */
-.notes-row,
-.todo-view-item,
-.notes-link-row {
-    position: relative;
-}
-
+.notes-row, .todo-view-item, .notes-link-row { position: relative; }
 .notes-row.is-active::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 7px;
-    bottom: 7px;
-    width: 2.5px;
-    border-radius: 2px;
-    background: var(--nc-accent);
-    pointer-events: none;
+    content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 2.5px; border-radius: 2px;
+    background: var(--nc-accent); pointer-events: none;
 }
-
 @media (min-width: 769px) {
     .todo-view-item.is-active::before {
-        content: "";
-        position: absolute;
-        left: 0;
-        top: 7px;
-        bottom: 7px;
-        width: 2.5px;
-        border-radius: 2px;
-        background: var(--nc-accent);
-        pointer-events: none;
+        content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 2.5px; border-radius: 2px;
+        background: var(--nc-accent); pointer-events: none;
     }
 }
-
-/* 5. 详情吸底毛玻璃操作栏（Lite 自动回退实色） */
 .detail-foot {
-    position: sticky;
-    bottom: 0;
-    z-index: 3;
-    margin: 14px -18px -16px;
-    padding: 10px 18px 14px;
-    border-top: 1px solid var(--nc-border-faint);
-    background-color: var(--nc-glass-bg);
-    -webkit-backdrop-filter: var(--nc-glass-blur);
-    backdrop-filter: var(--nc-glass-blur);
+    position: sticky; bottom: 0; z-index: 3; margin: 14px -18px -16px; padding: 10px 18px 14px;
+    border-top: 1px solid var(--nc-border-faint); background-color: var(--nc-glass-bg);
+    -webkit-backdrop-filter: var(--nc-glass-blur); backdrop-filter: var(--nc-glass-blur);
     box-shadow: inset 0 1px 0 var(--nc-glass-highlight);
 }
-
 @media (max-width: 900px) {
-    .detail-foot {
-        padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    }
+    .detail-foot { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
 }
-
-/* 6. 聊天端点切换顶部细扫描线 */
 .chat-toolbar--embed::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    bottom: -1px;
-    left: 0;
-    height: 1.5px;
+    content: ""; position: absolute; right: 0; bottom: -1px; left: 0; height: 1.5px;
     background: linear-gradient(90deg, transparent, var(--nc-accent) 20%, var(--nc-accent) 80%, transparent);
-    opacity: 0;
-    transform: scaleX(0);
-    transform-origin: left center;
-    pointer-events: none;
+    opacity: 0; transform: scaleX(0); transform-origin: left center; pointer-events: none;
 }
-
-.chat-toolbar--embed.is-switching::after {
-    animation: nc-toolbar-scan var(--nc-dur-panel) var(--nc-ease-out) both;
-}
-
-@keyframes nc-toolbar-scan {
-    0% { opacity: 0.9; transform: scaleX(0); }
-    70% { opacity: 0.5; transform: scaleX(1); }
-    100% { opacity: 0; transform: scaleX(1); }
-}
-
-/* 7. 尚未挂材质类的浮层与细节修正 */
+.chat-toolbar--embed.is-switching::after { animation: nc-toolbar-scan var(--nc-dur-panel) var(--nc-ease-out) both; }
+@keyframes nc-toolbar-scan { 0% { opacity: 0.9; transform: scaleX(0); } 70% { opacity: 0.5; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1); } }
 .todo-mode-seg { align-self: center; }
 .tools-head { align-items: center; }
-
-html[data-theme="light"] .chat-msg--user .chat-msg__action:focus-visible {
-    outline-color: var(--nc-text-invert);
-}
-
-html:not([data-lite="true"]) .notes-palette__panel,
-html:not([data-lite="true"]) .notes-ac {
-    background: var(--nc-material-float-bg);
-    -webkit-backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
-    backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
-    border-color: var(--nc-elev-border);
+html[data-theme="light"] .chat-msg--user .chat-msg__action:focus-visible { outline-color: var(--nc-text-invert); }
+html:not([data-lite="true"]) .notes-palette__panel, html:not([data-lite="true"]) .notes-ac {
+    background: var(--nc-material-float-bg); -webkit-backdrop-filter: var(--nc-float-backdrop);
+    backdrop-filter: var(--nc-float-backdrop); border-color: var(--nc-elev-border);
     box-shadow: var(--nc-shadow-float), inset 0 1px 0 var(--nc-glass-highlight);
 }
-
-html:not([data-lite="true"]) .chat-stats__panel {
-    box-shadow: inset 0 1px 0 var(--nc-glass-highlight), var(--nc-shadow-2);
-}
-
-/* 自绘下拉触发层隐藏原生箭头 */
-.tools-app .nc-select-wrap > .nc-select__trigger.nc-select {
-    background-image: none;
-}
-
-/* 8. Lite / 减少动效收口 */
+html:not([data-lite="true"]) .chat-stats__panel { box-shadow: inset 0 1px 0 var(--nc-glass-highlight), var(--nc-shadow-2); }
+.tools-app .nc-select-wrap > .nc-select__trigger.nc-select { background-image: none; }
 html[data-lite="true"] .detail-foot {
-    background-color: var(--nc-surface);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
+    background-color: var(--nc-surface); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
 }
-
-html[data-lite="true"] .nc-chip:active,
-html[data-lite="true"] .todo-quick-chip:active,
-html[data-lite="true"] .detail-close:active,
-html[data-lite="true"] .nc-menu__item:active,
-html[data-lite="true"] .nc-select-pop__option:active {
-    transform: none !important;
-    transition: none !important;
+html[data-lite="true"] .nc-chip:active, html[data-lite="true"] .todo-quick-chip:active, html[data-lite="true"] .detail-close:active, html[data-lite="true"] .nc-menu__item:active, html[data-lite="true"] .nc-select-pop__option:active {
+    transform: none !important; transition: none !important;
 }
-
 @media (prefers-reduced-motion: reduce) {
-    .nc-chip:active,
-    .todo-quick-chip:active,
-    .detail-close:active,
-    .nc-menu__item:active,
-    .nc-select-pop__option:active {
-        transform: none !important;
-        transition: none !important;
+    .tools-page.is-tab-entering { animation: nc-page-enter-fade 140ms ease both; }
+    .chat-toolbar--embed.is-switching::after { animation: none !important; }
+    .nc-chip:active, .todo-quick-chip:active, .detail-close:active, .nc-menu__item:active, .nc-select-pop__option:active {
+        transform: none !important; transition: none !important;
     }
 }

@@ -8,33 +8,30 @@
 <link rel="stylesheet" href="_shared.css">
 <link rel="stylesheet" href="_controls.css">
 <style>
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .colorline { display: flex; gap: 8px; align-items: center; }
-  .colorline input[type="text"] { flex: 1; min-width: 0; font-family: var(--ws-mono); text-transform: uppercase; }
-  .preview { margin-top: 16px; border-radius: var(--ws-radius); padding: 22px 20px; border: 1px solid var(--ws-line); }
-  .preview .big { font-size: 26px; font-weight: 700; letter-spacing: -0.015em; }
-  .preview .small { margin-top: 8px; font-size: 13px; line-height: 1.7; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
-  .stat .k { font-size: var(--nc-fs-xs); color: var(--ws-text-2); }
-  .stat .v { margin-top: 4px; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stat .tag { margin-top: 6px; }
-  .ok { background: var(--ws-ok-soft); color: var(--ws-ok); }
-  .bad { background: var(--ws-danger-soft); color: var(--ws-danger); }
-  .palette { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-  .swatch {
-    width: 32px;
-    height: 32px;
-    border-radius: var(--nc-radius-sm);
-    border: 1px solid var(--ws-line);
-    cursor: pointer;
-    position: relative;
-    transition: transform var(--ws-dur-fast) var(--ws-ease-out);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .swatch:hover { transform: scale(1.06); }
-  }
-  html[data-lite="true"] .swatch { transition: none; transform: none !important; }
-  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr; } }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.colorline { display: flex; gap: 8px; align-items: center; }
+.colorline input[type="text"] { flex: 1; min-width: 0; font-family: var(--ws-mono); text-transform: uppercase; }
+.preview { margin-top: 16px; border-radius: var(--ws-radius); padding: 22px 20px; border: 1px solid var(--ws-line); }
+.preview .big { font-size: 26px; font-weight: 700; letter-spacing: -0.015em; }
+.preview .small { margin-top: 8px; font-size: 13px; line-height: 1.7; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.stat .k { font-size: var(--nc-fs-xs); color: var(--ws-text-2); }
+.stat .v { margin-top: 4px; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat .tag { margin-top: 6px; }
+.ok { background: var(--ws-ok-soft); color: var(--ws-ok); }
+.bad { background: var(--ws-danger-soft); color: var(--ws-danger); }
+.palette { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.swatch {
+  width: 32px; height: 32px; border-radius: var(--nc-radius-sm); border: 1px solid var(--ws-line); cursor: pointer; position: relative; transition: transform var(--ws-dur-fast) var(--ws-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .swatch:hover { transform: scale(1.06); }
+}
+html[data-lite="true"] .swatch { transition: none; transform: none !important; }
+@media (max-width: 560px) {
+  .row { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr; }
+}
 </style>
 <script src="_shared.js"></script>
 </head>

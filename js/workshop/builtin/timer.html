@@ -8,100 +8,53 @@
 <link rel="stylesheet" href="_shared.css">
 <link rel="stylesheet" href="_controls.css">
 <style>
-  .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
-
-  .stage {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    padding: 18px 16px 20px;
-    border: 1px solid var(--ws-line);
-    border-radius: 16px;
-    background: var(--ws-panel);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .clock {
-    font-size: clamp(44px, 10vw, 64px);
-    font-weight: 700;
-    letter-spacing: -.03em;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.05;
-  }
-
-  .clock small { font-size: 20px; font-weight: 600; color: var(--ws-text-2); margin-left: 2px; }
-
-  .sub-clock { color: var(--ws-text-2); font-size: 11.5px; letter-spacing: .04em; }
-
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-
-  .inputs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
-  .inputs .field { align-items: stretch; }
-  .inputs input { text-align: center; font-variant-numeric: tabular-nums; font-size: 16px; }
-
-  .quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-  .quick button {
-    border: 1px solid var(--ws-line);
-    background: transparent;
-    color: var(--ws-text-2);
-    border-radius: 99px;
-    padding: 3px 10px;
-    font: inherit;
-    font-size: 11.5px;
-    cursor: pointer;
-    transition: color var(--ws-dur-fast) var(--ws-ease-out), border-color var(--ws-dur-fast) var(--ws-ease-out);
-  }
-  @media (hover: hover) and (pointer: fine) { .quick button:hover { color: var(--ws-text); border-color: var(--ws-accent); } }
-
-  .laps {
-    margin-top: 16px;
-    border: 1px solid var(--ws-line);
-    border-radius: 12px;
-    max-height: 220px;
-    overflow: auto;
-  }
-
-  .lap {
-    display: grid;
-    grid-template-columns: 40px 1fr 1fr;
-    gap: 8px;
-    padding: 7px 12px;
-    font-size: 12.5px;
-    font-variant-numeric: tabular-nums;
-    color: var(--ws-text-2);
-  }
-  .lap + .lap { border-top: 1px solid var(--ws-line); }
-  .lap:nth-child(odd) { background: var(--ws-panel-2); }
-  .lap b { color: var(--ws-text); font-weight: 600; }
-  .lap .delta { color: var(--ws-text-3); }
-
-  .pulse { position: absolute; inset: 0; pointer-events: none; }
-  .pulse::after {
-    content: "";
-    position: absolute;
-    inset: -40%;
-    background: radial-gradient(circle at 50% 50%, var(--ws-accent-soft), transparent 62%);
-    opacity: 0;
-    transition: opacity var(--ws-dur-slow) var(--ws-ease-out);
-  }
-  .is-running .pulse::after { opacity: 1; }
-  html[data-lite="true"] .pulse::after { display: none; }
-
-  .ring { position: relative; width: 190px; height: 190px; }
-  .ring svg { display: block; }
-  .ring circle { fill: none; stroke-width: 6; }
-  .ring .track { stroke: var(--ws-line); }
-  .ring .bar {
-    stroke: var(--ws-accent);
-    stroke-linecap: round;
-    transition: stroke-dashoffset 240ms linear, stroke var(--ws-dur) var(--ws-ease-out);
-  }
-  .ring .clock-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-  .ring .clock { font-size: 34px; }
-  .ring .sub-clock { margin-top: 2px; }
-  html[data-lite="true"] .ring .bar { transition: none; }
+.tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+.stage {
+  display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px 16px 20px; border: 1px solid var(--ws-line); border-radius: 16px; background: var(--ws-panel); position: relative; overflow: hidden;
+}
+.clock {
+  font-size: clamp(44px, 10vw, 64px); font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1.05;
+}
+.clock small { font-size: 20px; font-weight: 600; color: var(--ws-text-2); margin-left: 2px; }
+.sub-clock { color: var(--ws-text-2); font-size: 11.5px; letter-spacing: .04em; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.inputs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+.inputs .field { align-items: stretch; }
+.inputs input { text-align: center; font-variant-numeric: tabular-nums; font-size: 16px; }
+.quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.quick button {
+  border: 1px solid var(--ws-line); background: transparent; color: var(--ws-text-2); border-radius: 99px; padding: 3px 10px; font: inherit; font-size: 11.5px; cursor: pointer; transition: color var(--ws-dur-fast) var(--ws-ease-out), border-color var(--ws-dur-fast) var(--ws-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .quick button:hover { color: var(--ws-text); border-color: var(--ws-accent); }
+}
+.laps { margin-top: 16px; border: 1px solid var(--ws-line); border-radius: 12px; max-height: 220px; overflow: auto; }
+.lap {
+  display: grid; grid-template-columns: 40px 1fr 1fr; gap: 8px; padding: 7px 12px; font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--ws-text-2);
+}
+.lap + .lap { border-top: 1px solid var(--ws-line); }
+.lap:nth-child(odd) { background: var(--ws-panel-2); }
+.lap b { color: var(--ws-text); font-weight: 600; }
+.lap .delta { color: var(--ws-text-3); }
+.pulse { position: absolute; inset: 0; pointer-events: none; }
+.pulse::after {
+  content: ""; position: absolute; inset: -40%; background: radial-gradient(circle at 50% 50%, var(--ws-accent-soft), transparent 62%); opacity: 0; transition: opacity var(--ws-dur-slow) var(--ws-ease-out);
+}
+.is-running .pulse::after { opacity: 1; }
+html[data-lite="true"] .pulse::after { display: none; }
+.ring { position: relative; width: 190px; height: 190px; }
+.ring svg { display: block; }
+.ring circle { fill: none; stroke-width: 6; }
+.ring .track { stroke: var(--ws-line); }
+.ring .bar {
+  stroke: var(--ws-accent); stroke-linecap: round; transition: stroke-dashoffset 240ms linear, stroke var(--ws-dur) var(--ws-ease-out);
+}
+.ring .clock-wrap {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.ring .clock { font-size: 34px; }
+.ring .sub-clock { margin-top: 2px; }
+html[data-lite="true"] .ring .bar { transition: none; }
 </style>
 <script src="_shared.js"></script>
 </head>

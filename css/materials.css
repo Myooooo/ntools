@@ -6,155 +6,46 @@
  *   3. Lite / 无 backdrop-filter / 降低透明度 / 高对比度统一回退为实色 + 清晰边框。
  * ========================================================================== */
 
-/* ---------- 1. 浮层：菜单 / 下拉 / Toast / Popover ---------- */
 .nc-material-float {
-    background-color: var(--nc-material-float-bg);
-    background-image: none;
-    -webkit-backdrop-filter: var(--nc-float-backdrop);
-    backdrop-filter: var(--nc-float-backdrop);
+    background-color: var(--nc-material-float-bg); background-image: none;
+    -webkit-backdrop-filter: var(--nc-float-backdrop); backdrop-filter: var(--nc-float-backdrop);
     border: 1px solid var(--nc-elev-border);
     box-shadow: var(--nc-shadow-float), inset 0 1px 0 var(--nc-glass-highlight);
 }
-
-/* ---------- 2. 导航与顶栏 Chrome：通透磨砂 + 顶部光棱 ---------- */
-.nc-material-chrome {
-    background-color: var(--nc-material-chrome-bg);
-    background-image: none;
-    border-color: var(--nc-border);
-    box-shadow: none;
-}
-
-.nc-material-topbar {
-    background-color: var(--nc-glass-bg);
-    -webkit-backdrop-filter: var(--nc-glass-blur);
-    backdrop-filter: var(--nc-glass-blur);
-    border-bottom: 1px solid var(--nc-border-faint);
-    box-shadow: inset 0 1px 0 var(--nc-glass-highlight);
-}
-
-/* ---------- 3. 模态与设置面板：单 Pass 高不透明厚玻璃（遮罩零模糊） ---------- */
-.nc-material-sheet,
-.nc-modal {
-    background-color: var(--nc-material-sheet-bg);
-    background-image: none;
-    -webkit-backdrop-filter: var(--nc-float-backdrop);
-    backdrop-filter: var(--nc-float-backdrop);
+.nc-material-sheet, .nc-modal {
+    background-color: var(--nc-material-sheet-bg); background-image: none;
+    -webkit-backdrop-filter: var(--nc-float-backdrop); backdrop-filter: var(--nc-float-backdrop);
     border: 1px solid var(--nc-elev-border);
     box-shadow: var(--nc-shadow-sheet), inset 0 1px 0 var(--nc-glass-highlight);
 }
-
-/* ---------- 4. 遮罩：柔和背景模糊暗幕（Lite / 降低透明度自动回退纯暗幕） ---------- */
 .nc-material-scrim {
-    background: var(--nc-material-scrim);
-    -webkit-backdrop-filter: var(--nc-scrim-blur);
+    background: var(--nc-material-scrim); -webkit-backdrop-filter: var(--nc-scrim-blur);
     backdrop-filter: var(--nc-scrim-blur);
 }
-
-/* ---------- 5. 通用玻璃容器 ---------- */
-.nc-liquid {
-    position: relative;
-    isolation: isolate;
-    border-radius: var(--nc-radius-xl);
-    background-color: var(--nc-material-float-bg);
-    background-image: none;
-    -webkit-backdrop-filter: var(--nc-float-backdrop);
-    backdrop-filter: var(--nc-float-backdrop);
-    border: 1px solid var(--nc-elev-border);
-    box-shadow: var(--nc-shadow-float), inset 0 1px 0 var(--nc-glass-highlight);
-}
-
-.nc-liquid > * {
-    position: relative;
-    z-index: 1;
-}
-
-/* ---------- 不支持 backdrop-filter 回退 ---------- */
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-    .nc-material-float,
-    .nc-material-sheet,
-    .nc-modal,
-    .nc-liquid {
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-        background-color: var(--nc-elevated);
-    }
-
-    .nc-material-topbar {
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-        background-color: var(--nc-surface);
+    .nc-material-float, .nc-material-sheet, .nc-modal {
+        -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--nc-elevated);
     }
 }
-
-/* ---------- Lite 性能模式：几何不变，全量转实色、零模糊、零投影 ---------- */
-html[data-lite="true"] .nc-modal,
-html[data-lite="true"] .nc-material-float,
-html[data-lite="true"] .nc-material-sheet,
-html[data-lite="true"] .nc-liquid {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    background-color: var(--nc-elevated);
-    background-image: none;
-    box-shadow: none;
+html[data-lite="true"] .nc-modal, html[data-lite="true"] .nc-material-float, html[data-lite="true"] .nc-material-sheet {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    background-color: var(--nc-elevated); background-image: none; box-shadow: none;
     border-color: var(--nc-border-strong);
 }
-
 html[data-lite="true"] .nc-material-scrim {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    background: var(--nc-overlay);
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--nc-overlay);
 }
-
-html[data-lite="true"] .nc-material-chrome,
-html[data-lite="true"] .nc-material-topbar {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    background-color: var(--nc-surface);
-    background-image: none;
-    box-shadow: none;
-}
-
-/* ---------- 系统辅助功能：降低透明度 / 提高对比度 ---------- */
 @media (prefers-reduced-transparency: reduce) {
-    .nc-material-float,
-    .nc-material-sheet,
-    .nc-material-topbar,
-    .nc-modal,
-    .nc-liquid {
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-        background-color: var(--nc-elevated);
+    .nc-material-float, .nc-material-sheet, .nc-modal {
+        -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--nc-elevated);
         box-shadow: var(--nc-shadow-1);
     }
-
-    .nc-material-scrim {
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-    }
-
-    .nc-material-topbar {
-        background-color: var(--nc-surface);
-        box-shadow: none;
-    }
+    .nc-material-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
-
 @media (prefers-contrast: more) {
-    .nc-material-float,
-    .nc-material-sheet,
-    .nc-material-chrome,
-    .nc-material-topbar,
-    .nc-modal,
-    .nc-liquid {
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-        background-color: var(--nc-elevated);
-        border-color: var(--nc-border-strong);
-        box-shadow: none;
+    .nc-material-float, .nc-material-sheet, .nc-modal {
+        -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--nc-elevated);
+        border-color: var(--nc-border-strong); box-shadow: none;
     }
-
-    .nc-material-scrim {
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-        background: rgba(0, 0, 0, 0.72);
-    }
+    .nc-material-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(0, 0, 0, 0.72); }
 }

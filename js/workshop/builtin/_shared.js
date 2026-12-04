@@ -249,9 +249,11 @@
             open(state);
         });
         try {
-            new MutationObserver(function () { sync(select); }).observe(select, {
-                childList: true, subtree: true, characterData: true
+            var optObs = new MutationObserver(function () {
+                if (!document.body.contains(select)) { optObs.disconnect(); return; }
+                sync(select);
             });
+            optObs.observe(select, { childList: true, subtree: true, characterData: true });
         } catch (err) { /* ignore */ }
         try {
             var valDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');

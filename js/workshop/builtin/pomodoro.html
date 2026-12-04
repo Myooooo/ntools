@@ -8,30 +8,30 @@
 <link rel="stylesheet" href="_shared.css">
 <link rel="stylesheet" href="_controls.css">
 <style>
-  .stage {
-    position: relative;
-    display: flex; flex-direction: column; align-items: center; gap: 14px;
-    padding: 22px 16px 20px; border: 1px solid var(--ws-line); border-radius: 18px;
-    background: var(--ws-panel);
-    overflow: hidden;
-  }
-  .ring { position: relative; width: 208px; height: 208px; }
-  .ring svg { transform: rotate(-90deg); display: block; }
-  .ring circle { fill: none; stroke-width: 7; }
-  .ring .track { stroke: var(--ws-line); }
-  .ring .bar { stroke: var(--ws-accent); stroke-linecap: round; transition: stroke-dashoffset 300ms linear, stroke var(--ws-dur) var(--ws-ease-out); }
-  .ring.is-break .bar { stroke: var(--ws-ok); }
-  .ring .inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-  .clock { font-size: 42px; font-weight: 720; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1; }
-  .phase { color: var(--ws-text-2); font-size: 11.5px; letter-spacing: .05em; }
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-  .rounds { display: flex; gap: 14px; color: var(--ws-text-2); font-size: 11.5px; }
-  .rounds b { color: var(--ws-text); font-size: 14px; margin-left: 3px; font-variant-numeric: tabular-nums; }
-  .setup { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
-  .setup .field input { text-align: center; font-variant-numeric: tabular-nums; }
-  .switch { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--ws-text-2); font-size: 12px; }
-  .switch input { accent-color: var(--ws-accent); }
-  html[data-lite="true"] .ring .bar { transition: none; }
+.stage {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 22px 16px 20px; border: 1px solid var(--ws-line); border-radius: 18px; background: var(--ws-panel); overflow: hidden;
+}
+.ring { position: relative; width: 208px; height: 208px; }
+.ring svg { transform: rotate(-90deg); display: block; }
+.ring circle { fill: none; stroke-width: 7; }
+.ring .track { stroke: var(--ws-line); }
+.ring .bar {
+  stroke: var(--ws-accent); stroke-linecap: round; transition: stroke-dashoffset 300ms linear, stroke var(--ws-dur) var(--ws-ease-out);
+}
+.ring.is-break .bar { stroke: var(--ws-ok); }
+.ring .inner {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.clock { font-size: 42px; font-weight: 720; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1; }
+.phase { color: var(--ws-text-2); font-size: 11.5px; letter-spacing: .05em; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.rounds { display: flex; gap: 14px; color: var(--ws-text-2); font-size: 11.5px; }
+.rounds b { color: var(--ws-text); font-size: 14px; margin-left: 3px; font-variant-numeric: tabular-nums; }
+.setup { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.setup .field input { text-align: center; font-variant-numeric: tabular-nums; }
+.switch { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--ws-text-2); font-size: 12px; }
+.switch input { accent-color: var(--ws-accent); }
+html[data-lite="true"] .ring .bar { transition: none; }
 </style>
 <script src="_shared.js"></script>
 </head>

@@ -578,16 +578,10 @@
         var html = util.escapeHtml(source);
         try {
             if (global.marked && typeof global.marked.parse === 'function') {
-                html = global.marked.parse(source);
-                if (global.DOMPurify && typeof global.DOMPurify.sanitize === 'function') {
-                    html = global.DOMPurify.sanitize(html, {
-                        USE_PROFILES: { html: true },
-                        FORBID_TAGS: ['style', 'form', 'iframe', 'object', 'embed', 'video', 'audio', 'select', 'textarea', 'button'],
-                        FORBID_ATTR: ['style']
-                    });
-                } else {
-                    html = util.escapeHtml(source);
-                }
+                var parsed = global.marked.parse(source);
+                html = (NC.mdEnhance && typeof NC.mdEnhance.sanitizeHtml === 'function')
+                    ? NC.mdEnhance.sanitizeHtml(parsed, { forbidTags: ['style', 'form', 'iframe', 'object', 'embed', 'video', 'audio', 'select', 'textarea', 'button'] })
+                    : util.escapeHtml(source);
             }
         } catch (err) {
             html = util.escapeHtml(source);

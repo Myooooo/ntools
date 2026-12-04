@@ -8,75 +8,50 @@
 <link rel="stylesheet" href="_shared.css">
 <link rel="stylesheet" href="_controls.css">
 <style>
-  .bar { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
-  .bar .select,
-  .bar .tselect { flex: 0 1 240px; max-width: 240px; }
-  .bar .btn { flex: 0 0 auto; white-space: nowrap; }
-  @media (max-width: 560px) { .bar { flex-wrap: wrap; justify-content: flex-end; } .bar .select, .bar .tselect { max-width: 100%; } }
-
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-
-  .clock-card {
-    position: relative;
-    display: flex; flex-direction: column; gap: 2px;
-    padding: 14px 16px 12px;
-    border: 1px solid var(--ws-line);
-    border-radius: 14px;
-    background: var(--ws-panel);
-    cursor: grab;
-    transition: border-color var(--ws-dur) var(--ws-ease-out), transform var(--ws-dur) var(--ws-ease-out), opacity var(--ws-dur) var(--ws-ease-out);
-  }
-  .clock-card:active { cursor: grabbing; }
-  .clock-card.is-dragging { opacity: .45; }
-  .clock-card.is-drop-before { box-shadow: inset 0 2px 0 var(--ws-accent); }
-  .clock-card.is-drop-after { box-shadow: inset 0 -2px 0 var(--ws-accent); }
-  .clock-card.is-night { background: var(--ws-panel-2); border-color: var(--ws-accent-ring); }
-  html[data-lite="true"] .clock-card { transition: none; }
-
-  .clock-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-  .city { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; }
-  .flag { font-size: 16px; line-height: 1; }
-  .zone { color: var(--ws-text-3); font-size: 11px; margin-top: 2px; }
-  .time { margin-top: 8px; font-size: clamp(26px, 3.2vw, 34px); font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.05; }
-  .time small { font-size: 12px; color: var(--ws-text-2); font-weight: 500; margin-left: 2px; }
-  .date { color: var(--ws-text-2); font-size: 12px; margin-top: 2px; }
-  .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; color: var(--ws-text-3); font-size: 11px; }
-
-  .rm {
-    position: absolute; top: 8px; right: 8px;
-    width: 22px; height: 22px; padding: 0;
-    border: 0; border-radius: 6px; background: transparent;
-    color: var(--ws-text-3); cursor: pointer; font-size: 14px; line-height: 1;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .rm { opacity: 0; transition: opacity 120ms var(--ws-ease-out); }
-    .rm:hover { color: var(--ws-text); background: var(--ws-panel-2); }
-    .clock-card:hover .rm,
-    .rm:focus-visible { opacity: 1; }
-  }
-
-  @media (pointer: coarse) {
-    .rm { width: 32px; height: 32px; opacity: .8; }
-  }
-
-  .empty {
-    grid-column: 1 / -1;
-    align-items: center;
-    padding: 42px 16px;
-  }
-
-  .empty strong {
-    color: var(--ws-text);
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  .empty span {
-    color: var(--ws-text-3);
-    font-size: 12px;
-  }
-  .add-wrap { display: flex; gap: 8px; }
+.bar { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
+.bar .select, .bar .tselect { flex: 0 1 240px; max-width: 240px; }
+.bar .btn { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 560px) {
+  .bar { flex-wrap: wrap; justify-content: flex-end; }
+  .bar .select, .bar .tselect { max-width: 100%; }
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.clock-card {
+  position: relative; display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 12px; border: 1px solid var(--ws-line); border-radius: 14px; background: var(--ws-panel); cursor: grab; transition: border-color var(--ws-dur) var(--ws-ease-out), transform var(--ws-dur) var(--ws-ease-out), opacity var(--ws-dur) var(--ws-ease-out);
+}
+.clock-card:active { cursor: grabbing; }
+.clock-card.is-dragging { opacity: .45; }
+.clock-card.is-drop-before { box-shadow: inset 0 2px 0 var(--ws-accent); }
+.clock-card.is-drop-after { box-shadow: inset 0 -2px 0 var(--ws-accent); }
+.clock-card.is-night { background: var(--ws-panel-2); border-color: var(--ws-accent-ring); }
+html[data-lite="true"] .clock-card { transition: none; }
+.clock-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.city { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; }
+.flag { font-size: 16px; line-height: 1; }
+.zone { color: var(--ws-text-3); font-size: 11px; margin-top: 2px; }
+.time {
+  margin-top: 8px; font-size: clamp(26px, 3.2vw, 34px); font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.05;
+}
+.time small { font-size: 12px; color: var(--ws-text-2); font-weight: 500; margin-left: 2px; }
+.date { color: var(--ws-text-2); font-size: 12px; margin-top: 2px; }
+.footer {
+  display: flex; justify-content: space-between; align-items: center; margin-top: 8px; color: var(--ws-text-3); font-size: 11px;
+}
+.rm {
+  position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--ws-text-3); cursor: pointer; font-size: 14px; line-height: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rm { opacity: 0; transition: opacity 120ms var(--ws-ease-out); }
+  .rm:hover { color: var(--ws-text); background: var(--ws-panel-2); }
+  .clock-card:hover .rm, .rm:focus-visible { opacity: 1; }
+}
+@media (pointer: coarse) {
+  .rm { width: 32px; height: 32px; opacity: .8; }
+}
+.empty { grid-column: 1 / -1; align-items: center; padding: 42px 16px; }
+.empty strong { color: var(--ws-text); font-size: 14px; font-weight: 600; }
+.empty span { color: var(--ws-text-3); font-size: 12px; }
+.add-wrap { display: flex; gap: 8px; }
 </style>
 <script src="_shared.js"></script>
 </head>

@@ -506,44 +506,15 @@
      * 以及 output_text / summary / value 等兼容字段。
      */
     function contentParts(value) {
+        if (NC.ai && typeof NC.ai.contentParts === 'function') return NC.ai.contentParts(value);
         if (typeof value === 'string') return { text: value, reasoning: '' };
         if (value == null) return { text: '', reasoning: '' };
         if (Array.isArray(value)) {
-            var texts = [];
-            var reasons = [];
-            value.forEach(function (part) {
-                var parsed = contentParts(part);
-                texts.push(parsed.text);
-                reasons.push(parsed.reasoning);
-            });
+            var texts = [], reasons = [];
+            value.forEach(function (part) { var p = contentParts(part); texts.push(p.text); reasons.push(p.reasoning); });
             return { text: texts.join(''), reasoning: reasons.join('') };
         }
-        if (typeof value === 'object') {
-            var kind = String(value.type == null ? '' : value.type).toLowerCase().replace(/-/g, '_');
-            var raw = value.text;
-            if (raw == null) raw = value.content;
-            if (raw == null) raw = value.value;
-            if (raw == null) raw = value.output_text;
-            if (raw == null) raw = value.summary;
-            if (raw == null) raw = value.delta;
-            var parsedValue = contentParts(raw);
-            var reasoningKind = kind.indexOf('reasoning') === 0 || kind.indexOf('thinking') === 0 ||
-                kind === 'analysis' || kind === 'reasoning_text';
-            if (reasoningKind) {
-                return { text: '', reasoning: parsedValue.reasoning + parsedValue.text };
-            }
-            if (!parsedValue.text && !parsedValue.reasoning) {
-                var keys = ['thinking', 'reasoning', 'reasoning_content'];
-                for (var i = 0; i < keys.length; i += 1) {
-                    if (keys[i] in value) {
-                        var nested = contentParts(value[keys[i]]);
-                        return { text: '', reasoning: nested.reasoning + nested.text };
-                    }
-                }
-            }
-            return parsedValue;
-        }
-        return { text: String(value), reasoning: '' };
+        return { text: String(value.text != null ? value.text : (value.content != null ? value.content : '')), reasoning: '' };
     }
 
     /**

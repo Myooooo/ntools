@@ -155,14 +155,8 @@
             });
         } catch (err) { /* ignore */ }
 
+        select._mselState = state;
         select.addEventListener('change', function () { sync(state); });
-
-        if (global.MutationObserver) {
-            new global.MutationObserver(function () { sync(state); }).observe(select, {
-                attributes: true,
-                attributeFilter: ['class', 'disabled']
-            });
-        }
 
         trigger.addEventListener('click', function (event) {
             event.preventDefault();
@@ -205,7 +199,12 @@
         if (global.MutationObserver) {
             new global.MutationObserver(function (mutations) {
                 for (var i = 0; i < mutations.length; i += 1) {
-                    var added = mutations[i].addedNodes;
+                    var m = mutations[i];
+                    if (m.type === 'attributes') {
+                        if (m.target && m.target._mselState) sync(m.target._mselState);
+                        continue;
+                    }
+                    var added = m.addedNodes;
                     for (var j = 0; j < added.length; j += 1) {
                         var node = added[j];
                         if (node.nodeType !== 1) continue;
@@ -213,7 +212,7 @@
                         else enhanceAll(node);
                     }
                 }
-            }).observe(document.body, { childList: true, subtree: true });
+            }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled'] });
         }
     }
 
