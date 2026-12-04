@@ -99,7 +99,7 @@
         messages().renderAll(list);
         messages().clearErrors();
         messages().setEmpty(list.length ? '' : (emptyText || WELCOME));
-        messages().scrollToBottom(true);
+        messages().scrollToBottom(true, { pin: true });
         if (switched && ui && typeof ui.pulseSwitch === 'function') {
             var chatMain = document.getElementById('chat-container');
             if (chatMain) ui.pulseSwitch(chatMain);

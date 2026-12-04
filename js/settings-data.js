@@ -41,7 +41,7 @@
     function renderBackupCard() {
         var backup = NC.backup;
         var group = groupSection('全量备份与恢复', {
-            desc: '把待办、笔记（含图片）、聊天、邮箱、模型端点与全部偏好打包成一个 ZIP；换机后用 JSON 恢复即可完全重建。',
+            desc: '把待办、邮箱、笔记（含图片）、聊天、创意工坊、模型端点与全部偏好打包成一个 ZIP；换机后用 JSON 恢复即可完全重建。',
             foot: '自动备份保存在本机 IndexedDB（保留最近 3 份），浏览器数据被清空时也会一起丢；重要数据请同时下载 ZIP 存到磁盘。'
         });
         if (!backup) {
@@ -129,11 +129,13 @@
             }
             items.forEach(function (item) {
                 var row = util.e('div', { class: 'sp-snap-row' });
-                row.appendChild(util.e('span', { class: 'sp-snap-row__time', text: util.formatDateTime(item.at) }));
-                row.appendChild(util.e('span', {
+                var info = util.e('div', { class: 'sp-snap-row__info' });
+                info.appendChild(util.e('span', { class: 'sp-snap-row__time', text: util.formatDateTime(item.at) }));
+                info.appendChild(util.e('span', {
                     class: 'sp-snap-row__meta',
-                    text: '笔记 ' + (item.notes || 0) + '　聊天 ' + (item.chats || 0)
+                    text: '待办 ' + (item.todos || 0) + '　邮箱 ' + (item.emails || 0) + '　笔记 ' + (item.notes || 0) + '　聊天 ' + (item.chats || 0) + '　工坊 ' + (item.workshop || 0)
                 }));
+                row.appendChild(info);
                 row.appendChild(button('恢复', {
                     small: true, ghost: true,
                     onClick: function () {
@@ -207,10 +209,10 @@
     function describeBackupPayload(data) {
         var parts = [];
         if (data.todo && Array.isArray(data.todo.tasks)) parts.push('待办 ' + data.todo.tasks.length + ' 条');
-        if (data.notes && Array.isArray(data.notes.notes)) parts.push('笔记 ' + data.notes.notes.length + ' 篇');
-        if (data.chats && Array.isArray(data.chats.sessions)) parts.push('会话 ' + data.chats.sessions.length + ' 个');
         if (data.email && (data.email.groups || data.email.emails)) parts.push('邮箱 ' + ((data.email.emails || []).length) + ' 条');
-        if (data.workshop && Array.isArray(data.workshop.apps)) parts.push('工坊应用 ' + data.workshop.apps.length + ' 个');
+        if (data.notes && Array.isArray(data.notes.notes)) parts.push('笔记 ' + data.notes.notes.length + ' 篇');
+        if (data.chats && Array.isArray(data.chats.sessions)) parts.push('聊天 ' + data.chats.sessions.length + ' 个会话');
+        if (data.workshop && Array.isArray(data.workshop.apps)) parts.push('工坊 ' + data.workshop.apps.length + ' 个应用');
         if (data.llm) parts.push('模型端点');
         if (data.prefs && Object.keys(data.prefs).length) parts.push('偏好 ' + Object.keys(data.prefs).length + ' 项');
         return parts.length ? '备份包含：' + parts.join('；') + '。' : '';

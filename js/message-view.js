@@ -721,8 +721,18 @@
 
     var smoothScrollRaf = 0;
     var smoothScrollCleanup = null;
+    var pinBottomCleanup = null;
+
+    function cancelPinBottom() {
+        if (typeof pinBottomCleanup === 'function') {
+            var fn = pinBottomCleanup;
+            pinBottomCleanup = null;
+            fn();
+        }
+    }
 
     function cancelSmoothScroll() {
+        cancelPinBottom();
         if (smoothScrollRaf && global.cancelAnimationFrame) {
             global.cancelAnimationFrame(smoothScrollRaf);
         }
@@ -734,9 +744,77 @@
         }
     }
 
+    /** 刷新/整表渲染后贴底：抗 content-visibility 估算高度与异步公式/图片/字体撑高，用户主动上滚立即解除 */
+    function pinToBottomUntilSettled() {
+        if (!container) return;
+        cancelSmoothScroll();
+        var active = true;
+        var raf1 = 0;
+        var raf2 = 0;
+        var timer = 0;
+        var ro = null;
+
+        function snap() {
+            if (!active || !container) return;
+            container.scrollTop = container.scrollHeight;
+            updateFollow();
+        }
+
+        function stop() {
+            if (!active) return;
+            active = false;
+            if (raf1 && global.cancelAnimationFrame) global.cancelAnimationFrame(raf1);
+            if (raf2 && global.cancelAnimationFrame) global.cancelAnimationFrame(raf2);
+            if (timer) clearTimeout(timer);
+            if (ro) { try { ro.disconnect(); } catch (err) { /* ignore */ } ro = null; }
+            if (container) {
+                container.removeEventListener('wheel', stop);
+                container.removeEventListener('touchstart', stop);
+                container.removeEventListener('pointerdown', stop);
+                container.removeEventListener('load', snap, true);
+            }
+            global.removeEventListener('keydown', onKeyUp);
+            if (pinBottomCleanup === stop) pinBottomCleanup = null;
+        }
+
+        function onKeyUp(event) {
+            if (event.key === 'ArrowUp' || event.key === 'PageUp' || event.key === 'Home') stop();
+        }
+
+        pinBottomCleanup = stop;
+        container.addEventListener('wheel', stop, { passive: true });
+        container.addEventListener('touchstart', stop, { passive: true });
+        container.addEventListener('pointerdown', stop, { passive: true });
+        container.addEventListener('load', snap, true);
+        global.addEventListener('keydown', onKeyUp);
+
+        snap();
+        var nextFrame = global.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); };
+        raf1 = nextFrame(function () {
+            raf1 = 0;
+            snap();
+            raf2 = nextFrame(function () {
+                raf2 = 0;
+                snap();
+            });
+        });
+
+        if (global.ResizeObserver && listEl) {
+            try {
+                ro = new global.ResizeObserver(function () { snap(); });
+                ro.observe(listEl);
+            } catch (err) { ro = null; }
+        }
+        timer = setTimeout(stop, 800);
+    }
+
     function scrollToBottom(force, opts) {
         if (!container) return;
         if (!force && !autoFollow) return;
+        if (opts && opts.pin) {
+            pinToBottomUntilSettled();
+            return;
+        }
         cancelSmoothScroll();
 
         var wantSmooth = !!(opts && opts.smooth)
@@ -1318,7 +1396,7 @@
         if (streaming) {
             Object.keys(elById).forEach(function (id) { setMutatingDisabled(elById[id], true); });
         }
-        scrollToBottom(true);
+        scrollToBottom(true, { pin: true });
     }
 
     function setStreaming(on) {

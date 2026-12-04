@@ -403,6 +403,32 @@
         });
     }
 
+    function countPayloadStats(payload) {
+        var p = payload || {};
+        return {
+            todos: (p.todo && Array.isArray(p.todo.tasks)) ? p.todo.tasks.length : 0,
+            emails: (p.email && Array.isArray(p.email.emails)) ? p.email.emails.length : 0,
+            notes: (p.notes && Array.isArray(p.notes.notes)) ? p.notes.notes.length : 0,
+            chats: (p.chats && Array.isArray(p.chats.sessions)) ? p.chats.sessions.length : 0,
+            workshop: (p.workshop && Array.isArray(p.workshop.apps)) ? p.workshop.apps.length : 0
+        };
+    }
+
+    function summarizeAutoRecord(item) {
+        var derived = countPayloadStats(item && item.payload);
+        return {
+            id: item.id,
+            at: item.at,
+            kind: item.kind || 'auto',
+            todos: typeof item.todos === 'number' ? item.todos : derived.todos,
+            emails: typeof item.emails === 'number' ? item.emails : derived.emails,
+            notes: typeof item.notes === 'number' ? item.notes : derived.notes,
+            chats: typeof item.chats === 'number' ? item.chats : derived.chats,
+            workshop: typeof item.workshop === 'number' ? item.workshop : derived.workshop,
+            bytes: item.bytes
+        };
+    }
+
     function listAuto() {
         return withStore('readonly', function (store) {
             var box = { value: [] };
@@ -413,16 +439,14 @@
                     if (cursor) {
                         var item = cursor.value;
                         if (item) {
-                            box.value.push({ id: item.id, at: item.at, kind: item.kind || 'auto', notes: item.notes, chats: item.chats, bytes: item.bytes });
+                            box.value.push(summarizeAutoRecord(item));
                         }
                         cursor.continue();
                     } else {
                         box.value.sort(function (a, b) { return b.at - a.at; });
                     }
                 } else {
-                    box.value = (req.result || []).map(function (item) {
-                        return { id: item.id, at: item.at, kind: item.kind || 'auto', notes: item.notes, chats: item.chats, bytes: item.bytes };
-                    }).sort(function (a, b) { return b.at - a.at; });
+                    box.value = (req.result || []).map(summarizeAutoRecord).sort(function (a, b) { return b.at - a.at; });
                 }
             };
             return box;
@@ -445,14 +469,18 @@
             var payloadBytes = 0;
             try { payloadBytes = JSON.stringify(bundle.payload).length; } catch (err) { payloadBytes = 0; }
             var fileBytes = (bundle.files || []).reduce(function (sum, f) { return sum + (f && f.blob ? (f.blob.size || 0) : 0); }, 0);
+            var stats = countPayloadStats(bundle.payload);
             var record = {
                 id: 'auto-' + nowTs(),
                 at: nowTs(),
                 kind: reason || 'auto',
                 payload: bundle.payload,
                 files: bundle.files,
-                notes: bundle.payload.notes ? bundle.payload.notes.notes.length : 0,
-                chats: bundle.payload.chats && bundle.payload.chats.sessions ? bundle.payload.chats.sessions.length : 0,
+                todos: stats.todos,
+                emails: stats.emails,
+                notes: stats.notes,
+                chats: stats.chats,
+                workshop: stats.workshop,
                 bytes: payloadBytes + fileBytes
             };
             return withStore('readwrite', function (store) { store.put(record); }).then(function () {

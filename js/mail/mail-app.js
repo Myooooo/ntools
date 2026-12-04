@@ -1664,20 +1664,48 @@
       handleSearch('');
     }
 
+    function modalMotionInstant() {
+      if (document.documentElement.getAttribute('data-lite') === 'true') return true;
+      try {
+        return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      } catch (err) { return false; }
+    }
+
     function openModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
-      el.classList.remove('closed');
-      el.classList.add('open');
+      if (el._closeTimer) {
+        clearTimeout(el._closeTimer);
+        el._closeTimer = 0;
+      }
+      el.classList.remove('closed', 'closing');
       if (id === 'modal-groups') renderGroupManageList();
       renderIcons(el);
+      void el.offsetWidth;
+      el.classList.add('open');
     }
 
     function closeModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
-      el.classList.add('closed');
+      if (el._closeTimer) {
+        clearTimeout(el._closeTimer);
+        el._closeTimer = 0;
+      }
       el.classList.remove('open');
+      if (el.classList.contains('closed') || modalMotionInstant()) {
+        el.classList.remove('closing');
+        el.classList.add('closed');
+        return;
+      }
+      el.classList.add('closing');
+      el._closeTimer = setTimeout(function () {
+        el._closeTimer = 0;
+        if (!el.classList.contains('open')) {
+          el.classList.remove('closing');
+          el.classList.add('closed');
+        }
+      }, 150);
     }
 
     /* ==================== 自定义多选下拉 ==================== */

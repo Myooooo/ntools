@@ -181,13 +181,12 @@ textarea.readonly { background: var(--surface-subtle); color: var(--ink-secondar
     font-size: 12px; font-weight: 600; color: var(--ink-secondary); display: flex; align-items: center; gap: 4px;
     margin-right: 4px;
 }
-.filter-sel { flex: 1 1 140px; min-width: 130px; font-size: 12px; }
-.filter-sel.filter-active { border-color: var(--brand); box-shadow: 0 0 0 2px var(--focus-ring); color: var(--brand-ink); }
+.filter-sel { flex: 1 1 140px; min-width: 130px; font-size: var(--nc-fs-sm); }
 .filter-reset {
-    display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border-color);
-    background: var(--panel-bg); color: var(--ink-secondary); font-size: 12px; font-weight: 500; cursor: pointer;
-    padding: 6px 12px; border-radius: var(--radius-md);
-    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+    display: inline-flex; align-items: center; gap: 4px; height: var(--nc-control-h-md); border: 1px solid var(--nc-border);
+    background: var(--nc-surface); color: var(--nc-text-2); font: inherit; font-size: var(--nc-fs-sm); font-weight: 500; cursor: pointer;
+    padding: 0 12px; border-radius: var(--nc-radius-md);
+    transition: background-color var(--nc-dur-fast) var(--nc-ease), border-color var(--nc-dur-fast) var(--nc-ease), color var(--nc-dur-fast) var(--nc-ease);
 }
 @keyframes ms-pop-in { from { opacity: 0; transform: scale(0.96) translateY(-3px); } to { opacity: 1; transform: none; } }
 .dropdown { position: relative; }
@@ -202,7 +201,7 @@ textarea.readonly { background: var(--surface-subtle); color: var(--ink-secondar
 .dropdown-label { padding: 6px 10px 4px; font-size: var(--nc-fs-2xs); font-weight: 600; color: var(--nc-text-3); }
 .dropdown-item {
     width: 100%; display: flex; align-items: center; min-height: 32px; text-align: left; padding: 0 10px;
-    border-radius: var(--nc-radius-sm); border: 0; background: transparent; font-size: var(--nc-fs-sm);
+    border-radius: var(--nc-radius-sm); border: 0; background: transparent; font: inherit; font-size: var(--nc-fs-sm);
     color: var(--nc-text-2); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     transition: background-color var(--nc-dur-fast) var(--nc-ease), color var(--nc-dur-fast) var(--nc-ease), transform var(--nc-dur-press) var(--nc-ease-out);
 }
@@ -275,8 +274,14 @@ textarea.readonly { background: var(--surface-subtle); color: var(--ink-secondar
 .float-bar .btn-muted { color: var(--ink-muted); border-color: transparent; }
 .modal-mask {
     position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
-    padding: 20px; background: var(--overlay); -webkit-backdrop-filter: var(--nc-scrim-blur);
-    backdrop-filter: var(--nc-scrim-blur);
+    padding: 20px; background: var(--nc-material-scrim); -webkit-backdrop-filter: var(--nc-scrim-blur);
+    backdrop-filter: var(--nc-scrim-blur); opacity: 0;
+    transition: opacity var(--nc-dur-slow) var(--nc-ease-out);
+}
+.modal-mask.open { opacity: 1; }
+.modal-mask.closing {
+    opacity: 0; pointer-events: none;
+    transition: opacity var(--nc-dur-exit) var(--nc-ease-exit);
 }
 .modal-mask.closed { display: none; }
 .modal {
@@ -284,11 +289,16 @@ textarea.readonly { background: var(--surface-subtle); color: var(--ink-secondar
     background: var(--nc-material-sheet-bg); -webkit-backdrop-filter: var(--nc-float-backdrop);
     backdrop-filter: var(--nc-float-backdrop); border: 1px solid var(--nc-elev-border);
     border-radius: var(--nc-radius-xl); box-shadow: var(--nc-shadow-sheet), inset 0 1px 0 var(--nc-glass-highlight);
-    padding: 20px 22px; animation: modal-in var(--nc-dur-slow) var(--nc-ease-out);
+    padding: 20px 22px; opacity: 0;
+    transform: translateY(var(--nc-enter-y)) scale(var(--nc-enter-scale));
+    transition: opacity var(--nc-dur-exit) var(--nc-ease-exit), transform var(--nc-dur-exit) var(--nc-ease-exit);
+}
+.modal-mask.open .modal {
+    opacity: 1; transform: translateY(0) scale(1);
+    transition: opacity var(--nc-dur-slow) var(--nc-ease-out), transform var(--nc-dur-panel) var(--nc-ease-out);
 }
 .modal.wide-lg { max-width: 680px; }
 .modal.wide-md { max-width: 580px; }
-@keyframes modal-in { from { opacity: 0; transform: translateY(6px) scale(0.97); } to { opacity: 1; transform: none; } }
 .modal-head {
     display: flex; align-items: flex-start; justify-content: space-between; padding-bottom: 12px;
     border-bottom: 1px solid var(--border-color);
@@ -345,10 +355,12 @@ textarea.readonly { background: var(--surface-subtle); color: var(--ink-secondar
 .multiselect { position: relative; }
 .multiselect-trigger {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
-    padding: 5px 9px 5px 10px; font-size: 12px; cursor: pointer; text-align: left; background: var(--input-bg);
-    border: 1px solid var(--input-border); border-radius: var(--radius-md); color: var(--ink-primary);
-    min-height: 34px; transition: border-color .15s ease; font-family: inherit;
+    padding: 5px 10px 5px 11px; font-size: var(--nc-fs-sm); cursor: pointer; text-align: left; background: var(--nc-input-bg);
+    border: 1px solid var(--nc-border); border-radius: var(--nc-radius-md); color: var(--nc-text);
+    min-height: var(--nc-control-h-md); transition: border-color var(--nc-dur-fast) var(--nc-ease), background-color var(--nc-dur-fast) var(--nc-ease);
+    font-family: inherit;
 }
+.multiselect.open .multiselect-trigger { border-color: var(--nc-accent-ring); }
 .multiselect-trigger .ms-selection { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; }
 .multiselect-trigger .ms-placeholder { color: var(--ink-muted); }
 .multiselect-trigger .ms-placeholder.ms-filled { color: var(--ink-primary); }
@@ -374,7 +386,7 @@ textarea.readonly { background: var(--surface-subtle); color: var(--ink-secondar
 .multiselect.open .ms-menu { display: block; animation: ms-pop-in var(--nc-dur) var(--nc-ease-out) both; }
 .ms-opt {
     display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; text-align: left; padding: 0 9px;
-    border-radius: var(--nc-radius-sm); border: 0; background: transparent; font-size: var(--nc-fs-sm);
+    border-radius: var(--nc-radius-sm); border: 0; background: transparent; font: inherit; font-size: var(--nc-fs-sm);
     color: var(--nc-text-2); cursor: pointer;
     transition: background-color var(--nc-dur-fast) var(--nc-ease), color var(--nc-dur-fast) var(--nc-ease);
 }
@@ -530,17 +542,26 @@ html[data-theme="dark"] .control-select {
 html[data-lite="true"] .btn, html[data-lite="true"] .icon-btn, html[data-lite="true"] .msel-pop, html[data-lite="true"] .toast, html[data-lite="true"] .modal, html[data-lite="true"] .dropdown-menu, html[data-lite="true"] .ms-menu, html[data-lite="true"] .float-bar, html[data-lite="true"] .app-bar {
     box-shadow: none !important;
 }
-html[data-lite="true"] .modal-mask { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-lite="true"] .modal-mask {
+    background: var(--nc-overlay); -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    transition: none !important;
+}
+html[data-lite="true"] .modal {
+    background: var(--nc-elevated); -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    border-color: var(--nc-border-strong); transform: none !important; transition: none !important;
+}
 .msel {
     position: relative; display: inline-flex; align-items: stretch; min-width: 140px; height: var(--nc-control-h-md); font-size: var(--nc-fs-sm);
 }
+.modal .msel, .field .msel { display: flex; width: 100%; }
 .msel-native {
     position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none;
 }
 .msel-trigger {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 100%;
     padding: 0 10px 0 11px; border: 1px solid var(--nc-border); border-radius: var(--nc-radius-md);
-    background: var(--nc-input-bg); color: var(--nc-text); font-size: inherit; text-align: left;
+    background: var(--nc-input-bg); color: var(--nc-text); font: inherit; text-align: left; cursor: pointer;
+    appearance: none; -webkit-appearance: none;
     transition: border-color var(--nc-dur-fast) var(--nc-ease), background-color var(--nc-dur-fast) var(--nc-ease);
 }
 .msel-trigger:focus-visible { outline: none; border-color: var(--nc-accent); box-shadow: var(--nc-focus-ring); }
@@ -572,7 +593,9 @@ html[data-lite="true"] .modal-mask { -webkit-backdrop-filter: none !important; b
 }
 .msel-opt {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 32px;
-    padding: 0 9px; border-radius: var(--nc-radius-sm); color: var(--nc-text-2); font-size: var(--nc-fs-sm); text-align: left;
+    padding: 6px 9px; border: 0; border-radius: var(--nc-radius-sm); background: transparent; color: var(--nc-text-2);
+    font: inherit; font-size: var(--nc-fs-sm); line-height: var(--nc-lh-snug); text-align: left; cursor: pointer;
+    appearance: none; -webkit-appearance: none; -webkit-user-select: none; user-select: none;
     transition: background-color var(--nc-dur-fast) var(--nc-ease), color var(--nc-dur-fast) var(--nc-ease);
 }
 .msel-opt:focus-visible { outline: none; background: var(--nc-surface-3); color: var(--nc-text); }
@@ -640,8 +663,9 @@ html[data-lite="true"] .tabs__indicator { box-shadow: inset 0 0 0 1px var(--nc-b
     .tab:not(.active):hover { color: var(--nc-text); }
 }
 @media (prefers-reduced-motion: reduce) {
-    .boot-mask, .app-shell, .boot-logo, .tabs__indicator, .tab, .msel-pop, .msel-trigger__chev, .dropdown-menu, .ms-menu {
+    .boot-mask, .app-shell, .boot-logo, .modal-mask, .modal, .tabs__indicator, .tab, .msel-pop, .msel-trigger__chev, .dropdown-menu, .ms-menu {
         transition: none !important; animation: none !important;
     }
+    .modal { transform: none !important; }
     .tab:active, .msel-opt:active, .dropdown-item:active { transform: none !important; }
 }

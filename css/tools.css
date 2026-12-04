@@ -793,10 +793,10 @@ html[data-lite="true"] .notes-ac { animation: none; }
     flex: 0 0 auto; color: var(--nc-text-2); font-size: var(--nc-fs-sm); font-weight: 600; white-space: nowrap;
 }
 .todo-ai-dialog__endpoint .nc-select { flex: 1; min-width: 200px; }
-.todo-ai-textarea-wrap { position: relative; border-radius: var(--nc-radius-sm); overflow: hidden; }
+.todo-ai-textarea-wrap { position: relative; }
 .todo-ai-textarea {
-    display: block; width: 100%; min-height: 188px; max-height: 46vh; padding: 12px 13px;
-    font-size: var(--nc-fs-md); line-height: 1.65; resize: none;
+    display: block; width: 100%; min-height: 188px; max-height: 46vh; padding: 11px 13px;
+    border-radius: var(--nc-radius-md); font-size: var(--nc-fs-md); line-height: 1.65; resize: none;
     transition: border-color var(--nc-dur) var(--nc-ease), opacity var(--nc-dur) var(--nc-ease);
 }
 @keyframes todo-ai-sweep { 0% { transform: translateX(-110%); } 100% { transform: translateX(310%); } }
