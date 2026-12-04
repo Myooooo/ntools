@@ -15,6 +15,9 @@
         var field = deps.field;
         var input = deps.input;
         var button = deps.button;
+        var groupSection = deps.groupSection;
+        var settingRow = deps.settingRow;
+        var toggleControl = deps.toggleControl;
         var switchField = deps.switchField;
         var segmented = deps.segmented;
         var rangeRow = deps.rangeRow;
@@ -49,9 +52,12 @@ function renderProfiles(container) {
         head.appendChild(actions);
         container.appendChild(head);
 
+        var listGroup = groupSection('已配置的端点');
         var list = util.e('div', { class: 'sp-profile-list' });
         if (!doc.profiles.length) {
-            list.appendChild(util.e('div', { class: 'nc-empty__desc', text: '还没有端点，点击右上角新增。' }));
+            var emptyWrap = util.e('div', { class: 'sp-card-section' });
+            emptyWrap.appendChild(util.e('div', { class: 'nc-empty__desc', text: '还没有端点，点击右上角新增。' }));
+            list.appendChild(emptyWrap);
         }
         doc.profiles.forEach(function (profile) {
             var selected = profile.id === doc.currentProfileId;
@@ -127,9 +133,13 @@ function renderProfiles(container) {
                 list.appendChild(renderProfileEditor(profile));
             }
         });
-        container.appendChild(list);
+        listGroup.card.appendChild(list);
+        container.appendChild(listGroup.el);
 
-        var footer = util.e('div', { class: 'sp-data-row' });
+        var transferGroup = groupSection('导入与导出', {
+            desc: '在多台设备间迁移模型端点配置。'
+        });
+        var footer = util.e('div', { class: 'sp-data-card__actions' });
         footer.appendChild(button('导出端点配置', {
             ghost: true, small: true, icon: 'download',
             onClick: function () { exportProfiles(false); }
@@ -156,7 +166,8 @@ function renderProfiles(container) {
                 }
             }));
         }
-        container.appendChild(footer);
+        transferGroup.addSection(footer);
+        container.appendChild(transferGroup.el);
     }
 
     /**
@@ -245,13 +256,12 @@ function renderProfiles(container) {
         var temp = profile.temperature;
         var topP = profile.topP;
         var advanced = profile.enableAdvanced !== false;
-        var advancedRow = util.e('div', { class: 'sp-row sp-form-full' });
-        advancedRow.appendChild(util.e('span', { class: 'sp-row__label', text: '采样参数' }));
-        advancedRow.appendChild(switchField(
+        var advancedRow = settingRow(
+            '采样参数',
             '发送 temperature / top_p（推理类模型如 o1/o3/gpt-5 会自动跳过）',
-            advanced,
-            function (v) { advanced = !!v; }
-        ));
+            toggleControl(advanced, function (v) { advanced = !!v; }, '采样参数')
+        );
+        advancedRow.classList.add('sp-form-full');
         form.appendChild(advancedRow);
         form.appendChild(rangeRow('Temperature', temp, '0.1', function (v) { temp = v; }, { min: 0, max: 2 }));
         form.appendChild(rangeRow('Top P', topP, '0.05', function (v) { topP = v; }, { min: 0, max: 1 }));

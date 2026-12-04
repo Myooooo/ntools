@@ -12,6 +12,8 @@
         var ui = deps.ui;
         var toast = deps.toast;
         var button = deps.button;
+        var groupSection = deps.groupSection;
+        var settingRow = deps.settingRow;
         var moduleCard = deps.moduleCard;
         var moduleRows = deps.moduleRows;
         var openModule = deps.openModule;
@@ -40,14 +42,17 @@
 
     function renderBackupCard() {
         var backup = NC.backup;
-        var card = moduleCard('一键备份全部数据',
-            '把待办、笔记（含图片）、聊天、邮箱、模型端点与全部偏好打包成一个 ZIP；换一台机器解压后用 JSON 恢复即可完全重建。');
+        var group = groupSection('全量备份与恢复', {
+            desc: '把待办、笔记（含图片）、聊天、邮箱、模型端点与全部偏好打包成一个 ZIP；换机后用 JSON 恢复即可完全重建。',
+            foot: '自动备份保存在本机 IndexedDB（保留最近 3 份），浏览器数据被清空时也会一起丢；重要数据请同时下载 ZIP 存到磁盘。'
+        });
         if (!backup) {
-            card.appendChild(util.e('p', { class: 'sp-hint', text: '备份模块未加载（js/backup.js）' }));
-            return card;
+            group.addRow(settingRow('备份模块', 'js/backup.js 未加载', '不可用', { error: true }));
+            return group.el;
         }
         var status = backup.status();
 
+        var topSec = group.addSection();
         var bar = util.e('div', { class: 'sp-data-card__actions' });
         var includeKeys = util.e('input', { type: 'checkbox', class: 'nc-check' });
         includeKeys.checked = backup.readCfg().includeKeys === true;
@@ -73,13 +78,15 @@
                 });
             }
         }));
+        bar.appendChild(button('从备份 JSON 恢复', {
+            small: true, ghost: true, icon: 'upload',
+            onClick: restoreFromBackupFile
+        }));
         bar.appendChild(keyLabel);
-        card.appendChild(bar);
+        topSec.appendChild(bar);
 
         /* 自动备份 */
-        var autoRow = util.e('div', { class: 'sp-row' });
-        autoRow.appendChild(util.e('span', { class: 'sp-row__label', text: '自动备份' }));
-        var interval = util.e('select', { class: 'nc-select sp-select--auto' });
+        var interval = util.e('select', { class: 'nc-select sp-select--auto', 'aria-label': '自动备份周期' });
         [
             { value: '0', label: '关闭' },
             { value: '6', label: '每 6 小时' },
@@ -96,10 +103,9 @@
             toast(next.enabled ? '自动备份已设为每 ' + next.intervalHours + ' 小时' : '已关闭自动备份', 'success');
             renderSection('data');
         });
-        autoRow.appendChild(interval);
-        card.appendChild(autoRow);
-        card.appendChild(util.e('p', { class: 'sp-hint', text: backupStatusText(status) }));
+        group.addRow(settingRow('自动备份', backupStatusText(status), interval, { stack: true }));
 
+        var autoSec = group.addSection();
         var autoBar = util.e('div', { class: 'sp-data-card__actions' });
         autoBar.appendChild(button('立即执行一次自动备份', {
             small: true, ghost: true, icon: 'refresh',
@@ -113,19 +119,11 @@
                 });
             }
         }));
-        autoBar.appendChild(button('从备份 JSON 恢复', {
-            small: true, ghost: true, icon: 'upload',
-            onClick: restoreFromBackupFile
-        }));
-        card.appendChild(autoBar);
-        card.appendChild(util.e('p', {
-            class: 'sp-hint',
-            text: '自动备份保存在本机 IndexedDB（保留最近 3 份），浏览器数据被清空时也会一起丢；重要数据请同时下载 ZIP 存到磁盘。'
-        }));
+        autoSec.appendChild(autoBar);
 
         var list = util.e('div', { class: 'sp-snap-list' });
-        list.appendChild(util.e('div', { class: 'sp-data-card__desc', text: '最近的自动备份' }));
-        card.appendChild(list);
+        list.appendChild(util.e('div', { class: 'sp-card-section__desc', text: '最近的自动备份' }));
+        autoSec.appendChild(list);
         backup.listAuto().then(function (items) {
             if (!items.length) {
                 list.appendChild(util.e('div', { class: 'sp-hint', text: '还没有自动备份' }));
@@ -162,7 +160,7 @@
                 list.appendChild(row);
             });
         });
-        return card;
+        return group.el;
     }
 
     function restoreReport(result) {
@@ -236,7 +234,10 @@
     }
 
     function renderStorageCard() {
-        var card = moduleCard('本地存储', '浏览器配额约 3.5 MB；接近上限时请先导出备份，再清理历史版本。');
+        var group = groupSection('本地存储用量', {
+            desc: '浏览器配额约 3.5 MB；接近上限时请先导出备份，再清理历史版本。'
+        });
+        var sec = group.addSection();
         var used = storageUsedBytes();
         var limit = (NC.storage && NC.storage.maxBytes) || 3.5 * 1024 * 1024;
         var pct = Math.min(100, Math.max(used > 0 ? 1 : 0, Math.round((used / limit) * 100)));
@@ -247,7 +248,7 @@
             text: '已用 ' + util.formatBytes(used) + ' / ' + util.formatBytes(limit)
         }));
         row.appendChild(util.e('span', { class: 'sp-usage__value', text: pct + '%' }));
-        card.appendChild(row);
+        sec.appendChild(row);
 
         var bar = util.e('div', {
             class: 'nc-progress',
@@ -262,8 +263,8 @@
         var fill = util.e('span', { class: 'nc-progress__bar' });
         fill.style.setProperty('--nc-progress', String(Math.max(0, Math.min(1, pct / 100))));
         bar.appendChild(fill);
-        card.appendChild(bar);
-        return card;
+        sec.appendChild(bar);
+        return group.el;
     }
 
     function renderData(container) {
@@ -277,10 +278,13 @@
         container.appendChild(renderBackupCard());
         container.appendChild(renderStorageCard());
 
+        /* 分组 3：分模块数据 */
+        var modulesGroup = groupSection('分模块数据');
+
         var canExport = NC.store.todo && typeof NC.store.todo.exportData === 'function';
-        var card = util.e('div', { class: 'sp-data-card' });
-        card.appendChild(util.e('div', { class: 'sp-data-card__title', text: '待办数据' }));
-        card.appendChild(util.e('div', { class: 'sp-data-card__desc', text: '导出 JSON（可重新导入）' }));
+        var todoSec = modulesGroup.addSection();
+        todoSec.appendChild(util.e('div', { class: 'sp-card-section__title', text: '待办数据' }));
+        todoSec.appendChild(util.e('div', { class: 'sp-card-section__desc', text: '导出 JSON（可重新导入）' }));
         var actions = util.e('div', { class: 'sp-data-card__actions' });
         actions.appendChild(button('导出待办', {
             small: true, icon: 'download',
@@ -310,14 +314,13 @@
                     });
             }
         }));
-        card.appendChild(actions);
-        container.appendChild(card);
+        todoSec.appendChild(actions);
 
         /* ---- 笔记：导出 / 导入 / 附件清理 / 快照 ---- */
-        var notesCard = util.e('div', { class: 'sp-data-card' });
-        notesCard.appendChild(util.e('div', { class: 'sp-data-card__title', text: '笔记' }));
-        notesCard.appendChild(util.e('div', {
-            class: 'sp-data-card__desc',
+        var notesSec = modulesGroup.addSection();
+        notesSec.appendChild(util.e('div', { class: 'sp-card-section__title', text: '笔记' }));
+        notesSec.appendChild(util.e('div', {
+            class: 'sp-card-section__desc',
             text: '文本可导出 JSON；ZIP 会连同图片一起打包。导入会替换现有笔记，操作前会自动备份。'
         }));
         var notesActions = util.e('div', { class: 'sp-data-card__actions' });
@@ -351,15 +354,12 @@
                 });
             }
         }));
-        notesCard.appendChild(notesActions);
-        notesCard.appendChild(renderNotesSnapshotList());
-        container.appendChild(notesCard);
+        notesSec.appendChild(notesActions);
+        notesSec.appendChild(renderNotesSnapshotList());
 
-        container.appendChild(renderEmailTransferCard());
-
-        var chatCard = util.e('div', { class: 'sp-data-card' });
-        chatCard.appendChild(util.e('div', { class: 'sp-data-card__title', text: '聊天记录' }));
-        chatCard.appendChild(util.e('div', { class: 'sp-data-card__desc', text: '按端点分别保存，全量备份已包含全部会话。' }));
+        var chatSec = modulesGroup.addSection();
+        chatSec.appendChild(util.e('div', { class: 'sp-card-section__title', text: '聊天记录' }));
+        chatSec.appendChild(util.e('div', { class: 'sp-card-section__desc', text: '按端点分别保存，全量备份已包含全部会话。' }));
         var chatActions = util.e('div', { class: 'sp-data-card__actions' });
         chatActions.appendChild(button('清除聊天记录', {
             small: true, danger: true, icon: 'trash',
@@ -401,8 +401,10 @@
                     });
             }
         }));
-        chatCard.appendChild(chatActions);
-        container.appendChild(chatCard);
+        chatSec.appendChild(chatActions);
+        container.appendChild(modulesGroup.el);
+
+        container.appendChild(renderEmailTransferCard());
 
         container.appendChild(renderSnapshotCard());
         container.appendChild(renderLegacyCard());

@@ -152,8 +152,86 @@
         inputEl.addEventListener('change', function () { onChange(inputEl.checked); });
         wrap.appendChild(inputEl);
         wrap.appendChild(util.e('span', { class: 'nc-switch__track' }));
-        wrap.appendChild(util.e('span', { text: labelText }));
+        if (labelText) wrap.appendChild(util.e('span', { text: labelText }));
         return wrap;
+    }
+
+    /** macOS 风格纯开关控件（标题与说明置于行左侧，开关净居右） */
+    function toggleControl(checked, onChange, ariaLabel) {
+        var wrap = util.e('label', { class: 'nc-switch sp-toggle' });
+        var inputEl = util.e('input', { type: 'checkbox' });
+        if (ariaLabel) inputEl.setAttribute('aria-label', ariaLabel);
+        inputEl.checked = !!checked;
+        inputEl.addEventListener('change', function () { onChange(inputEl.checked, inputEl); });
+        wrap.appendChild(inputEl);
+        wrap.appendChild(util.e('span', { class: 'nc-switch__track' }));
+        wrap._input = inputEl;
+        return wrap;
+    }
+
+    /** macOS System Settings 分组容器：组标题在卡片外上方，内容在圆角卡片内，可选底部脚注 */
+    function groupSection(title, opts) {
+        var options = opts || {};
+        var group = util.e('section', { class: 'sp-group' });
+        if (title || options.desc) {
+            var head = util.e('div', { class: 'sp-group__head' });
+            if (title) head.appendChild(util.e('div', { class: 'sp-group__title', text: title }));
+            if (options.desc) head.appendChild(util.e('div', { class: 'sp-group__desc', text: options.desc }));
+            group.appendChild(head);
+        }
+        var card = util.e('div', { class: 'sp-group__card' });
+        group.appendChild(card);
+        if (options.foot) {
+            group.appendChild(util.e('p', { class: 'sp-group__foot', text: options.foot }));
+        }
+        return {
+            el: group,
+            card: card,
+            addRow: function (row) { card.appendChild(row); return row; },
+            addSection: function (node) {
+                var sec = util.e('div', { class: 'sp-card-section' });
+                if (node) sec.appendChild(node);
+                card.appendChild(sec);
+                return sec;
+            },
+            addBody: function () {
+                var body = util.e('div', { class: 'sp-group__body' });
+                card.appendChild(body);
+                return body;
+            },
+            setFoot: function (text) {
+                var existing = group.querySelector('.sp-group__foot');
+                if (existing) existing.textContent = text;
+                else if (text) group.appendChild(util.e('p', { class: 'sp-group__foot', text: text }));
+            }
+        };
+    }
+
+    /** macOS 风格设置行：左标题+可选副标题，右对齐控件 */
+    function settingRow(label, desc, control, opts) {
+        var options = opts || {};
+        var row = util.e('div', {
+            class: 'sp-row' +
+                (options.stack ? ' sp-row--stack' : '') +
+                (options.disabled ? ' is-disabled' : '')
+        });
+        var info = util.e('div', { class: 'sp-row__info' });
+        info.appendChild(util.e('span', { class: 'sp-row__label', text: label }));
+        if (desc) info.appendChild(util.e('span', { class: 'sp-row__desc', text: desc }));
+        row.appendChild(info);
+        if (control != null) {
+            var end = util.e('div', { class: 'sp-row__end' });
+            if (typeof control === 'string') {
+                end.appendChild(util.e('span', {
+                    class: 'sp-row__value' + (options.error ? ' is-error' : ''),
+                    text: control
+                }));
+            } else {
+                end.appendChild(control);
+            }
+            row.appendChild(end);
+        }
+        return row;
     }
 
     function segmented(options, value, onChange) {
@@ -252,6 +330,7 @@
                 NC.settingsWorkshop.render(container, {
                     util: util, ui: ui, toast: toast, setStatus: setStatus,
                     moduleCard: moduleCard, moduleRows: moduleRows, button: button,
+                    groupSection: groupSection, settingRow: settingRow, toggleControl: toggleControl,
                     switchField: switchField, segmented: segmented,
                     openModule: openModule, renderSection: renderSection
                 });
@@ -271,19 +350,14 @@
     function moduleRows(card, pairs) {
         var rows = util.e('div', { class: 'sp-rows' });
         pairs.forEach(function (pair) {
-            var row = util.e('div', { class: 'sp-row' });
-            row.appendChild(util.e('span', { class: 'sp-row__label', text: pair[0] }));
-            row.appendChild(util.e('span', { class: 'sp-row__value', text: pair[1] }));
-            rows.appendChild(row);
+            rows.appendChild(settingRow(pair[0], '', pair[1]));
         });
         card.appendChild(rows);
         return rows;
     }
 
-    function modulePrefRow(card, label, options, value, onChange) {
-        var row = util.e('div', { class: 'sp-row' });
-        row.appendChild(util.e('span', { class: 'sp-row__label', text: label }));
-        row.appendChild(segmented(options, value, function (next) {
+    function modulePrefRow(card, label, options, value, onChange, desc) {
+        var row = settingRow(label, desc || '', segmented(options, value, function (next) {
             prefSet(onChange && onChange.key ? onChange.key : '', next);
             onChange.onChange(next);
         }));
@@ -300,35 +374,30 @@
         var head = util.e('div', { class: 'sp-section-head' });
         var info = util.e('div', {});
         info.appendChild(util.e('h2', { class: 'sp-section-title', text: '通用' }));
-        info.appendChild(util.e('p', { class: 'sp-section-desc', text: '外观与工作习惯设置。' }));
+        info.appendChild(util.e('p', { class: 'sp-section-desc', text: '外观显示、启动偏好与工作习惯设置。' }));
         head.appendChild(info);
         container.appendChild(head);
 
-        var rows = util.e('div', { class: 'sp-rows' });
+        /* 分组 1：外观与性能 */
+        var appearGroup = groupSection('外观与性能');
+        var darkToggle = toggleControl(!NC.theme.isLight(), function (checked) {
+            NC.theme.set(checked ? 'dark' : 'light');
+            setStatus(checked ? '已切换至深色模式' : '已切换至浅色模式');
+        }, '深色模式');
+        darkToggle._input.setAttribute('data-sp-sync', 'dark-mode');
+        appearGroup.addRow(settingRow('深色模式', '切换深色或浅色界面外观', darkToggle));
 
-        var themeRow = util.e('div', { class: 'sp-row' });
-        themeRow.appendChild(util.e('span', { class: 'sp-row__label', text: '主题' }));
-        themeRow.appendChild(segmented([
-            { value: 'light', label: '浅色' },
-            { value: 'dark', label: '深色' }
-        ], NC.theme.isLight() ? 'light' : 'dark', function (value) {
-            NC.theme.set(value);
-            renderSection('general');
-        }));
-        rows.appendChild(themeRow);
-
-        var liteRow = util.e('div', { class: 'sp-row' });
-        liteRow.appendChild(util.e('span', { class: 'sp-row__label', text: 'Lite 模式' }));
-        liteRow.appendChild(switchField('关闭模糊、阴影与位移动画，优先性能', NC.theme.isLite(), function (checked) {
+        var liteToggle = toggleControl(NC.theme.isLite(), function (checked) {
             NC.theme.setLite(checked);
-            renderSection('general');
-        }));
-        rows.appendChild(liteRow);
+            setStatus(checked ? '已开启 Lite 性能模式' : '已切换至标准材质模式');
+        }, 'Lite 模式');
+        liteToggle._input.setAttribute('data-sp-sync', 'lite-mode');
+        appearGroup.addRow(settingRow('Lite 模式', '关闭模糊、阴影与位移动画，优先性能', liteToggle));
+        container.appendChild(appearGroup.el);
 
-        /* 启动时默认页面：选项即左侧导航的模块 */
-        var startRow = util.e('div', { class: 'sp-row' });
-        startRow.appendChild(util.e('span', { class: 'sp-row__label', text: '启动时默认页面' }));
-        var startSelect = util.e('select', { class: 'nc-select sp-select--start' });
+        /* 分组 2：工作习惯 */
+        var habitGroup = groupSection('工作习惯');
+        var startSelect = util.e('select', { class: 'nc-select sp-select--start', 'aria-label': '启动时默认页面' });
         var tabTitles = (typeof NC.tabTitles === 'function' ? NC.tabTitles() : null) || {
             todo: '待办事项', email: '邮箱维护', nchat: 'nChat', md: '笔记本', workshop: '创意工坊'
         };
@@ -351,13 +420,14 @@
             setStatus('启动页面已设为「' + label + '」');
             toast('下次启动将打开「' + label + '」', 'success');
         });
-        var startWrap = util.e('div', { class: 'sp-row__control' });
-        startWrap.appendChild(startSelect);
-        startWrap.appendChild(util.e('span', { class: 'sp-hint', text: '打开 ntools.html 且地址栏没有 #标签 时生效（默认待办事项）' }));
-        startRow.appendChild(startWrap);
-        rows.appendChild(startRow);
+        habitGroup.addRow(settingRow(
+            '启动时默认页面',
+            '打开 ntools.html 且地址栏没有 #标签 时生效',
+            startSelect,
+            { stack: true }
+        ));
 
-        var workEnd = util.e('input', { type: 'time', class: 'nc-input sp-time', value: store().getWorkEndTime() });
+        var workEnd = util.e('input', { type: 'time', class: 'nc-input sp-time', value: store().getWorkEndTime(), 'aria-label': '下班时间' });
         workEnd.addEventListener('change', function () {
             if (store().setWorkEndTime(workEnd.value)) {
                 setStatus('下班时间已更新为 ' + workEnd.value);
@@ -367,26 +437,29 @@
                 workEnd.value = store().getWorkEndTime();
             }
         });
-        var workRow = util.e('div', { class: 'sp-row' });
-        workRow.appendChild(util.e('span', { class: 'sp-row__label', text: '下班时间' }));
-        var workWrap = util.e('div', { class: 'sp-row__control' });
-        workWrap.appendChild(workEnd);
-        workWrap.appendChild(util.e('span', { class: 'sp-hint', text: '影响 Todo 快捷时间「下班前 / 明天前 / 周五前 / 月底前」' }));
-        workRow.appendChild(workWrap);
-        rows.appendChild(workRow);
+        habitGroup.addRow(settingRow(
+            '下班时间',
+            '影响待办快捷时间「下班前 / 明天前 / 周五前 / 月底前」',
+            workEnd,
+            { stack: true }
+        ));
+        container.appendChild(habitGroup.el);
 
-        var nowRow = util.e('div', { class: 'sp-row' });
-        nowRow.appendChild(util.e('span', { class: 'sp-row__label', text: '本地存储' }));
+        /* 分组 3：存储与运行 */
+        var sysGroup = groupSection('存储与运行');
         var chatStorage = NC.store.conversation && NC.store.conversation.getStorageInfo
             ? NC.store.conversation.getStorageInfo()
             : null;
         var storageText = NC.storage.memoryMode()
-            ? '不可用（内存模式，关闭页面后数据丢失）'
+            ? '不可用（内存模式，关闭后丢失）'
             : (chatStorage && chatStorage.mode === 'indexedDB' ? '可用（IndexedDB）' : '可用（localStorage）');
-        nowRow.appendChild(util.e('span', { class: 'sp-row__value' + (NC.storage.memoryMode() ? ' is-error' : ''), text: storageText }));
-        rows.appendChild(nowRow);
-
-        container.appendChild(rows);
+        sysGroup.addRow(settingRow(
+            '本地存储',
+            '当前浏览器的持久化存储状态',
+            storageText,
+            { error: NC.storage.memoryMode() }
+        ));
+        container.appendChild(sysGroup.el);
     }
 
     /* ------------------------------------------------------------------ *
@@ -612,12 +685,14 @@
     }
 
     function renderEmailTransferCard() {
-        var card = moduleCard('邮箱数据（JSON）', '导出的 JSON 只包含分组与地址，可单独迁移到另一台机器。');
+        var group = groupSection('邮箱数据（JSON）', {
+            desc: '导出的 JSON 只包含分组与地址，可单独迁移到另一台机器。'
+        });
         var bar = util.e('div', { class: 'sp-data-card__actions' });
         bar.appendChild(button('导出邮箱 JSON', { small: true, icon: 'download', onClick: exportEmailJson }));
         bar.appendChild(button('导入邮箱 JSON', { small: true, ghost: true, icon: 'upload', onClick: importEmailJson }));
-        card.appendChild(bar);
-        return card;
+        group.addSection(bar);
+        return group.el;
     }
 
     /** 本地存储用量（所有 NC.storage 键的近似字节数） */
@@ -650,15 +725,12 @@
     }
 
     function renderLegacyCard() {
-        var card = util.e('div', { class: 'sp-data-card' });
-        card.appendChild(util.e('div', { class: 'sp-data-card__title', text: '历史版本数据' }));
-        card.appendChild(util.e('div', {
-            class: 'sp-data-card__desc',
-            text: '迁移到新格式后保留的旧键，占用的仍是同一份本地存储配额。确认新数据无误后可清理。'
-        }));
-
+        var group = groupSection('历史版本数据', {
+            desc: '迁移到新格式后保留的旧键，占用的仍是同一份本地存储配额。确认新数据无误后可清理。'
+        });
+        var sec = group.addSection();
         var listEl = util.e('div', { class: 'sp-snap-list' });
-        card.appendChild(listEl);
+        sec.appendChild(listEl);
 
         function renderList() {
             listEl.textContent = '';
@@ -703,26 +775,24 @@
         }
 
         renderList();
-        return card;
+        return group.el;
     }
 
     /* ------------------------------------------------------------------ *
      * 分区：数据 —— 环形快照恢复
      * ------------------------------------------------------------------ */
     function renderSnapshotCard() {
-        var card = util.e('div', { class: 'sp-data-card' });
-        card.appendChild(util.e('div', { class: 'sp-data-card__title', text: '待办快照' }));
-        card.appendChild(util.e('div', {
-            class: 'sp-data-card__desc',
-            text: '自动保留最近 3 份待办快照（约每 10 分钟或每 20 次保存一次），主数据损坏时可回滚。'
-        }));
+        var group = groupSection('待办快照', {
+            desc: '自动保留最近 3 份待办快照（约每 10 分钟或每 20 次保存一次），主数据损坏时可回滚。'
+        });
+        var sec = group.addSection();
         var listEl = util.e('div', { class: 'sp-snap-list' });
-        card.appendChild(listEl);
+        sec.appendChild(listEl);
 
         var store = NC.store.todo;
         if (!store || typeof store.listSnapshots !== 'function') {
             listEl.appendChild(util.e('div', { class: 'sp-hint', text: '待办模块未加载' }));
-            return card;
+            return group.el;
         }
 
         function renderList() {
@@ -766,7 +836,7 @@
         }
 
         renderList();
-        return card;
+        return group.el;
     }
 
     var EMAIL_DOC_KEY = 'ntools.email.v1';
@@ -802,36 +872,40 @@
         head.appendChild(info);
         container.appendChild(head);
 
-        var rows = util.e('div', { class: 'sp-rows' });
-        [['版本', 'v' + (NC.version || '2.0.0')],
+        var envGroup = groupSection('运行环境');
+        [
+            ['版本', 'v' + (NC.version || '2.0.0')],
             ['浏览器内核', 'Chromium ' + ((NC.compat && NC.compat.features.chromeVersion) || '未知')],
             ['运行协议', (global.location && global.location.protocol) || ''],
             ['存储模式', NC.storage.memoryMode() ? '内存模式' : 'localStorage / IndexedDB']
         ].forEach(function (item) {
-            var row = util.e('div', { class: 'sp-row' });
-            row.appendChild(util.e('span', { class: 'sp-row__label', text: item[0] }));
-            row.appendChild(util.e('span', { class: 'sp-row__value', text: item[1] }));
-            rows.appendChild(row);
+            envGroup.addRow(settingRow(item[0], '', item[1]));
         });
-        container.appendChild(rows);
+        container.appendChild(envGroup.el);
 
-        var links = util.e('div', { class: 'sp-about-actions' });
-        links.appendChild(button('兼容性自检', {
-            small: true, ghost: true, icon: 'external',
-            onClick: function () { global.open('checks/compat-check.html', '_blank'); }
-        }));
-        links.appendChild(button('快捷键与帮助', {
-            small: true, ghost: true, icon: 'command',
-            onClick: function () {
-                close();
-                if (NC.tools.todo && NC.tools.todo.openHelp) NC.tools.todo.openHelp();
-            }
-        }));
-        container.appendChild(links);
-        container.appendChild(util.e('p', {
-            class: 'sp-hint',
-            text: '提示：Chrome 102 / 麒麟 ARM / file:// 均可运行；如遇网络失败请检查内网网关 CORS（Origin: null）。'
-        }));
+        var helpGroup = groupSection('诊断与帮助', {
+            foot: '提示：Chrome 102 / 麒麟 ARM / file:// 均可运行；如遇网络失败请检查内网网关 CORS（Origin: null）。'
+        });
+        helpGroup.addRow(settingRow(
+            '兼容性自检',
+            '检查浏览器存储、动画、沙箱与离线能力',
+            button('运行自检', {
+                small: true, icon: 'external',
+                onClick: function () { global.open('checks/compat-check.html', '_blank'); }
+            })
+        ));
+        helpGroup.addRow(settingRow(
+            '快捷键与帮助',
+            '查看待办、笔记本与全局键盘快捷键说明',
+            button('打开帮助', {
+                small: true, ghost: true, icon: 'command',
+                onClick: function () {
+                    close();
+                    if (NC.tools.todo && NC.tools.todo.openHelp) NC.tools.todo.openHelp();
+                }
+            })
+        ));
+        container.appendChild(helpGroup.el);
     }
 
     /* ------------------------------------------------------------------ *
@@ -844,6 +918,7 @@
     function dataDeps() {
         return {
             util: util, ui: ui, toast: toast, button: button, events: events,
+            groupSection: groupSection, settingRow: settingRow, toggleControl: toggleControl,
             moduleCard: moduleCard, moduleRows: moduleRows,
             openModule: openModule, renderSection: renderSection,
             global: global,
@@ -859,6 +934,7 @@
         return {
             util: util, ui: ui, toast: toast, setStatus: setStatus, close: close,
             button: button, field: field, input: input,
+            groupSection: groupSection, settingRow: settingRow, toggleControl: toggleControl,
             switchField: switchField, segmented: segmented, rangeRow: rangeRow,
             moduleCard: moduleCard, moduleRows: moduleRows, modulePrefRow: modulePrefRow,
             openModule: openModule, renderSection: renderSection,
@@ -876,6 +952,7 @@
         return {
             util: util, ui: ui, toast: toast, setStatus: setStatus,
             field: field, input: input, button: button,
+            groupSection: groupSection, settingRow: settingRow, toggleControl: toggleControl,
             switchField: switchField, segmented: segmented, rangeRow: rangeRow,
             store: store, ai: ai, renderSection: renderSection,
             bodyEl: bodyEl,
@@ -989,11 +1066,15 @@
             if (!items.length) return;
             navEl.appendChild(util.e('div', { class: 'sp-nav-group', text: group.title, 'aria-hidden': 'true' }));
             items.forEach(function (section) {
-                var nav = util.e('button', { type: 'button', class: 'sp-nav', dataset: { section: section.id } });
+                var nav = util.e('button', {
+                    type: 'button',
+                    class: 'sp-nav',
+                    title: section.desc || section.title,
+                    dataset: { section: section.id }
+                });
                 nav.appendChild(icons.el(section.icon, 16));
                 var text = util.e('span', { class: 'sp-nav__text' });
                 text.appendChild(util.e('span', { class: 'sp-nav__title', text: section.title }));
-                text.appendChild(util.e('span', { class: 'sp-nav__desc', text: section.desc }));
                 nav.appendChild(text);
                 nav.addEventListener('click', function () { editingProfileId = null; renderSection(section.id); });
                 navEl.appendChild(nav);
@@ -1134,6 +1215,16 @@
         }
         events.on(NC.eventNames.appOpenSettings, function (payload) {
             openSheet(payload && payload.section);
+        });
+        events.on(NC.eventNames.themeChanged, function () {
+            if (!open || !bodyEl) return;
+            var darkInput = bodyEl.querySelector('[data-sp-sync="dark-mode"]');
+            if (darkInput) darkInput.checked = !NC.theme.isLight();
+        });
+        events.on(NC.eventNames.liteChanged, function () {
+            if (!open || !bodyEl) return;
+            var liteInput = bodyEl.querySelector('[data-sp-sync="lite-mode"]');
+            if (liteInput) liteInput.checked = NC.theme.isLite();
         });
         // 端点变化时刷新（若设置面板打开且处于端点/Todo AI 分区）
         store().subscribe(function () {

@@ -18,6 +18,9 @@
         var switchField = deps.switchField;
         var segmented = deps.segmented;
         var rangeRow = deps.rangeRow;
+        var groupSection = deps.groupSection;
+        var settingRow = deps.settingRow;
+        var toggleControl = deps.toggleControl;
         var moduleCard = deps.moduleCard;
         var moduleRows = deps.moduleRows;
         var modulePrefRow = deps.modulePrefRow;
@@ -47,26 +50,28 @@
         }));
         head.appendChild(info);
         container.appendChild(head);
-        var viewCard = moduleCard('默认视图', '打开待办事项时默认显示的视图；页面内仍可随时切换。');
-        var viewRow = util.e('div', { class: 'sp-row' });
-        viewRow.appendChild(util.e('span', { class: 'sp-row__label', text: '默认视图' }));
+
+        var viewGroup = groupSection('列表与视图');
         var currentView = NC.prefs && NC.prefs.get ? NC.prefs.get('ntools.todo.defaultView', 'list') : 'list';
         if (currentView !== 'timeline') currentView = 'list';
-        viewRow.appendChild(segmented([
-            { value: 'list', label: '列表' },
-            { value: 'timeline', label: '全景' }
-        ], currentView, function (next) {
-            if (NC.prefs && NC.prefs.set) NC.prefs.set('ntools.todo.defaultView', next);
-            try {
-                if (NC.store && NC.store.todo && NC.store.todo.updateSettings) {
-                    NC.store.todo.updateSettings({ viewMode: next });
-                }
-            } catch (err) { /* ignore */ }
-            setStatus(next === 'timeline' ? '打开待办时默认显示全景' : '打开待办时默认显示列表');
-            toast(next === 'timeline' ? '默认视图：全景' : '默认视图：列表', 'success');
-        }));
-        viewCard.appendChild(viewRow);
-        container.appendChild(viewCard);
+        viewGroup.addRow(settingRow(
+            '默认视图',
+            '打开待办事项时默认显示的视图；页面内仍可随时切换',
+            segmented([
+                { value: 'list', label: '列表' },
+                { value: 'timeline', label: '全景' }
+            ], currentView, function (next) {
+                if (NC.prefs && NC.prefs.set) NC.prefs.set('ntools.todo.defaultView', next);
+                try {
+                    if (NC.store && NC.store.todo && NC.store.todo.updateSettings) {
+                        NC.store.todo.updateSettings({ viewMode: next });
+                    }
+                } catch (err) { /* ignore */ }
+                setStatus(next === 'timeline' ? '打开待办时默认显示全景' : '打开待办时默认显示列表');
+                toast(next === 'timeline' ? '默认视图：全景' : '默认视图：列表', 'success');
+            })
+        ));
+        container.appendChild(viewGroup.el);
 
         renderTodoAi(container);
         renderTodoReport(container);
@@ -89,28 +94,32 @@
             }
         } catch (err) { /* ignore */ }
 
-        var status = moduleCard('模块状态', '打开一次「笔记」后这里会显示真实用量。');
-        moduleRows(status, [
-            ['笔记', ready ? count + ' 篇' : '尚未加载'],
+        var statusGroup = groupSection('模块状态', { desc: '打开一次「笔记」后这里会显示真实用量。' });
+        [
+            ['笔记数量', ready ? count + ' 篇' : '尚未加载'],
             ['文件夹', ready ? folders + ' 个' : '—'],
-            ['存储', engine]
-        ]);
-        container.appendChild(status);
+            ['存储引擎', engine]
+        ].forEach(function (pair) { statusGroup.addRow(settingRow(pair[0], '', pair[1])); });
+        container.appendChild(statusGroup.el);
 
-        var prefs = moduleCard('默认偏好', '打开笔记时使用的初始视图（可随时用 Ctrl+E 切换）。');
+        var prefGroup = groupSection('默认偏好');
         var current = prefGet(PREF_KEYS.notesMode, 'edit') === 'read' ? 'read' : 'edit';
-        modulePrefRow(prefs, '打开时', [
-            { value: 'edit', label: '编辑' },
-            { value: 'read', label: '阅读' }
-        ], current, {
-            key: PREF_KEYS.notesMode,
-            onChange: function () { setStatus('已保存笔记默认视图'); }
-        });
-        container.appendChild(prefs);
+        prefGroup.addRow(settingRow(
+            '打开时默认视图',
+            '打开笔记时的初始模式（可随时用 Ctrl+E 切换）',
+            segmented([
+                { value: 'edit', label: '编辑' },
+                { value: 'read', label: '阅读' }
+            ], current, function (next) {
+                prefSet(PREF_KEYS.notesMode, next);
+                setStatus('已保存笔记默认视图');
+            })
+        ));
+        container.appendChild(prefGroup.el);
 
-        var actions = moduleCard('快捷操作');
+        var actionsGroup = groupSection('快捷操作');
         var bar = util.e('div', { class: 'sp-data-card__actions' });
-        bar.appendChild(button('打开笔记', { small: true, icon: 'notebook-text', onClick: function () { openModule('md'); } }));
+        bar.appendChild(button('打开笔记', { small: true, primary: true, icon: 'notebook-text', onClick: function () { openModule('md'); } }));
         bar.appendChild(button('回收站', { small: true, ghost: true, icon: 'trash', onClick: openNotesTrash }));
         bar.appendChild(button('导出 JSON', {
             small: true, ghost: true, icon: 'download',
@@ -120,8 +129,8 @@
             small: true, ghost: true, icon: 'download',
             onClick: function () { exportNotes('zip'); }
         }));
-        actions.appendChild(bar);
-        container.appendChild(actions);
+        actionsGroup.addSection(bar);
+        container.appendChild(actionsGroup.el);
     }
 
     function openNotesTrash() {
@@ -268,44 +277,42 @@
             bytes = raw ? raw.length : 0;
         } catch (err) { bytes = 0; }
 
-        var status = moduleCard('模块状态', '邮件数据保存在本机单文档 ntools.email.v1，写后校验。');
-        moduleRows(status, [
+        var statusGroup = groupSection('模块状态', { desc: '邮件数据保存在本机单文档 ntools.email.v1，写后校验。' });
+        [
             ['邮箱地址', emails + ' 条'],
-            ['分组', groups + ' 个'],
-            ['占用', util.formatBytes(bytes)]
-        ]);
-        container.appendChild(status);
+            ['分组数量', groups + ' 个'],
+            ['空间占用', util.formatBytes(bytes)]
+        ].forEach(function (pair) { statusGroup.addRow(settingRow(pair[0], '', pair[1])); });
+        container.appendChild(statusGroup.el);
 
-        var actions = moduleCard('快捷操作');
+        var actionsGroup = groupSection('快捷操作', {
+            foot: '导出的 JSON 只包含分组与地址，可单独迁移；整体备份与恢复在邮件页「备份恢复」里。'
+        });
         var bar = util.e('div', { class: 'sp-data-card__actions' });
-        bar.appendChild(button('打开邮件', { small: true, icon: 'mail', onClick: function () { openModule('email'); } }));
+        bar.appendChild(button('打开邮件', { small: true, primary: true, icon: 'mail', onClick: function () { openModule('email'); } }));
         bar.appendChild(button('导出邮箱 JSON', { small: true, ghost: true, icon: 'download', onClick: exportEmailJson }));
         bar.appendChild(button('导入邮箱 JSON', { small: true, ghost: true, icon: 'upload', onClick: importEmailJson }));
-        actions.appendChild(bar);
-        actions.appendChild(util.e('p', {
-            class: 'sp-hint',
-            text: '导出的 JSON 只包含分组与地址，可单独迁移；整体备份与恢复在邮件页「备份恢复」里。'
-        }));
-        container.appendChild(actions);
+        actionsGroup.addSection(bar);
+        container.appendChild(actionsGroup.el);
     }
 
     function renderChatModule(container) {
         var doc = store().getState();
         var profile = doc.profiles.filter(function (item) { return item.id === doc.currentProfileId; })[0];
-        var status = moduleCard('模块状态', '聊天与 Todo AI 共用同一个当前端点。');
-        moduleRows(status, [
+        var statusGroup = groupSection('模块状态', { desc: '聊天与 Todo AI 共用同一个当前端点。' });
+        [
             ['当前端点', profile ? profile.name : '未配置'],
             ['模型', profile && profile.modelId ? profile.modelId : '—'],
             ['图片输入', profile && profile.capabilities && profile.capabilities.vision === false ? '已关闭' : '已开启'],
             ['会话存储', NC.store.conversation && NC.store.conversation.getStorageInfo
                 ? (NC.store.conversation.getStorageInfo().mode === 'indexedDB' ? 'IndexedDB' : 'localStorage')
                 : '首次进入 nChat 后可用']
-        ]);
-        container.appendChild(status);
+        ].forEach(function (pair) { statusGroup.addRow(settingRow(pair[0], '', pair[1])); });
+        container.appendChild(statusGroup.el);
 
-        var actions = moduleCard('快捷操作');
+        var actionsGroup = groupSection('快捷操作');
         var bar = util.e('div', { class: 'sp-data-card__actions' });
-        bar.appendChild(button('打开 nChat', { small: true, icon: 'sparkles', onClick: function () { openModule('nchat'); } }));
+        bar.appendChild(button('打开 nChat', { small: true, primary: true, icon: 'sparkles', onClick: function () { openModule('nchat'); } }));
         bar.appendChild(button('配置端点', {
             small: true, ghost: true, icon: 'layers',
             onClick: function () {
@@ -324,19 +331,17 @@
                 }
             }
         }));
-        actions.appendChild(bar);
-        container.appendChild(actions);
+        actionsGroup.addSection(bar);
+        container.appendChild(actionsGroup.el);
     }
 
     function renderTodoAi(container) {
         var doc = store().getState();
         var todoAi = doc.todoAi;
-        var head = util.e('div', { class: 'sp-section-head' });
-        var info = util.e('div', {});
-        info.appendChild(util.e('h2', { class: 'sp-section-title', text: 'Todo AI 识别' }));
-        info.appendChild(util.e('p', { class: 'sp-section-desc', text: '粘贴工作邮件/会议纪要时，用该配置提取任务字段。' }));
-        head.appendChild(info);
-        container.appendChild(head);
+        var aiGroup = groupSection('Todo AI 识别', {
+            desc: '粘贴工作邮件 / 会议纪要时，用该配置提取任务字段。'
+        });
+        var body = aiGroup.addBody();
 
         var form = util.e('div', { class: 'sp-form-grid' });
         var profileSelect = util.e('select', { class: 'nc-select' });
@@ -358,7 +363,7 @@
         var topP = todoAi.topP;
         form.appendChild(rangeRow('Temperature', temp, '0.1', function (v) { temp = v; }, { min: 0, max: 2 }));
         form.appendChild(rangeRow('Top P', topP, '0.05', function (v) { topP = v; }, { min: 0, max: 1 }));
-        container.appendChild(form);
+        body.appendChild(form);
 
         var preview = util.e('div', { class: 'sp-prompt-preview' });
         function updatePreview() {
@@ -378,8 +383,8 @@
         prompt.addEventListener('input', updatePreview);
         updatePreview();
         preview.classList.add('sp-form-full');
-        container.appendChild(util.e('div', { class: 'sp-preview-label', text: '调用时的提示词预览（每次调用会注入最新时间）' }));
-        container.appendChild(preview);
+        body.appendChild(util.e('div', { class: 'sp-preview-label', text: '调用时的提示词预览（每次调用会注入最新时间）' }));
+        body.appendChild(preview);
 
         var actions = util.e('div', { class: 'sp-editor-actions' });
         actions.appendChild(button('恢复默认提示词', {
@@ -403,7 +408,8 @@
                 toast('Todo AI 配置已保存', 'success');
             }
         }));
-        container.appendChild(actions);
+        body.appendChild(actions);
+        container.appendChild(aiGroup.el);
     }
 
     function renderTodoReport(container) {
@@ -420,15 +426,10 @@
         var presets = Array.isArray(llm.TODO_REPORT_PRESETS) ? llm.TODO_REPORT_PRESETS : [];
         var activePresetId = cfg.presetId || 'standard';
 
-        var head = util.e('div', { class: 'sp-section-head sp-section-head--sub' });
-        var info = util.e('div', {});
-        info.appendChild(util.e('h2', { class: 'sp-section-title', text: 'AI 周报生成' }));
-        info.appendChild(util.e('p', {
-            class: 'sp-section-desc',
-            text: '按指定周（周一至周日）的已完成与进行中待办整理周报；可在此保存常用端点、提示词模板与采样参数。'
-        }));
-        head.appendChild(info);
-        container.appendChild(head);
+        var reportGroup = groupSection('AI 周报生成', {
+            desc: '按指定周（周一至周日）的已完成与进行中待办整理周报；可在此保存常用端点、提示词模板与采样参数。'
+        });
+        var body = reportGroup.addBody();
 
         var form = util.e('div', { class: 'sp-form-grid' });
         var profileSelect = util.e('select', { class: 'nc-select' });
@@ -497,7 +498,7 @@
         var topP = cfg.topP;
         form.appendChild(rangeRow('Temperature', temp, '0.1', function (v) { temp = v; }, { min: 0, max: 2 }));
         form.appendChild(rangeRow('Top P', topP, '0.05', function (v) { topP = v; }, { min: 0, max: 1 }));
-        container.appendChild(form);
+        body.appendChild(form);
 
         var actions = util.e('div', { class: 'sp-editor-actions' });
         actions.appendChild(button('恢复默认提示词', {
@@ -527,7 +528,8 @@
                 toast('AI 周报配置已保存', 'success');
             }
         }));
-        container.appendChild(actions);
+        body.appendChild(actions);
+        container.appendChild(reportGroup.el);
     }
 
     /* ------------------------------------------------------------------ *
