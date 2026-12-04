@@ -800,12 +800,12 @@
             var w = NC.schema.workshop.wrapHtml('<div>hi</div>', { theme: 'dark', allowNetwork: true });
             assert(w.indexOf("Content-Security-Policy") > -1, '应注入 CSP');
             assert(w.indexOf('connect-src http: https:') > -1, '联网放开时 connect-src 为 http/https');
-            assert(w.indexOf('--ws-bg:#0b0e13') > -1, '深色主题变量');
+            assert(w.indexOf('--ws-bg:#0d0f12') > -1, '深色主题变量');
             assert(w.indexOf('nc-ws-height') > -1, '应注入高度回传');
             var w2 = NC.schema.workshop.wrapHtml('<div>hi</div>', { theme: 'light' });
             assert(w2.indexOf("connect-src 'none'") > -1, '默认禁网时 connect-src 为 none');
             assert(w2.indexOf("script-src 'unsafe-inline';") > -1, '默认禁网时拦截外链脚本');
-            assert(w2.indexOf('--ws-bg:#f4f5f7') > -1, '浅色主题变量');
+            assert(w2.indexOf('--ws-bg:#f2f2f7') > -1, '浅色主题变量');
         });
         t('workshop', 'wrapHtml 保留完整文档的 head 样式与脚本', function () {
             var w = NC.schema.workshop.wrapHtml(

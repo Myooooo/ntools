@@ -298,37 +298,72 @@
 
     var THEME_PALETTES = {
         dark: {
-            bg: '#0b0e13', panel: '#131922', panel2: '#18212c',
-            text: '#edf1f7', text2: '#9aa7b8', text3: '#8b98a8',
-            line: 'rgba(255,255,255,.075)', lineStrong: 'rgba(255,255,255,.14)',
-            accent: '#6ea8fe', accentSoft: 'rgba(110,168,254,.13)',
-            ok: '#45d6a0', warn: '#e8b45a', danger: '#ff7a72'
+            bg: '#0d0f12', panel: '#15181e', panel2: '#1c2028', panel3: '#242933',
+            text: '#f3f4f6', text2: '#a2a9b5', text3: '#8b93a1', textOnAccent: '#0a0d12',
+            line: 'rgba(255,255,255,.08)', lineStrong: 'rgba(255,255,255,.15)',
+            accent: '#4f94ff', accentHover: '#6ba6ff', accentSoft: 'rgba(79,148,255,.14)', accentRing: 'rgba(79,148,255,.34)',
+            ok: '#34d399', okSoft: 'rgba(52,211,153,.13)',
+            warn: '#e5a94c', warnSoft: 'rgba(229,169,76,.13)',
+            danger: '#ff6961', dangerSoft: 'rgba(255,105,97,.13)',
+            inputBg: 'rgba(9,11,14,.56)'
         },
         light: {
-            bg: '#f4f5f7', panel: '#ffffff', panel2: '#f7f8fa',
-            text: '#15181d', text2: '#56616f', text3: '#5c6a7a',
-            line: 'rgba(20,24,32,.09)', lineStrong: 'rgba(20,24,32,.17)',
-            accent: '#2a63c8', accentSoft: 'rgba(47,111,219,.1)',
-            ok: '#18865c', warn: '#b87a14', danger: '#d1433a'
+            bg: '#f2f2f7', panel: '#ffffff', panel2: '#f0f1f5', panel3: '#e5e7ed',
+            text: '#111318', text2: '#4b5260', text3: '#636b78', textOnAccent: '#ffffff',
+            line: 'rgba(15,23,42,.085)', lineStrong: 'rgba(15,23,42,.155)',
+            accent: '#0066dc', accentHover: '#0055bc', accentSoft: 'rgba(0,102,220,.10)', accentRing: 'rgba(0,102,220,.24)',
+            ok: '#0a8754', okSoft: 'rgba(10,135,84,.10)',
+            warn: '#9a6008', warnSoft: 'rgba(154,96,8,.10)',
+            danger: '#d93025', dangerSoft: 'rgba(217,48,37,.09)',
+            inputBg: 'rgba(255,255,255,.92)'
         }
     };
 
-    /** 沙箱文档里统一注入的主题与动效令牌（跟随主应用深/浅色与移动端安全区） */
+    /** 沙箱文档统一注入的设计令牌、动效规范与轻量控件基座（跟随主应用深/浅色、移动端与 Lite 模式） */
     function themeCss(theme) {
         var dark = theme !== 'light';
-        var vars = dark ? THEME_PALETTES.dark : THEME_PALETTES.light;
+        var v = dark ? THEME_PALETTES.dark : THEME_PALETTES.light;
         return ':root{color-scheme:' + (dark ? 'dark' : 'light') + ';' +
-            '--ws-bg:' + vars.bg + ';--ws-panel:' + vars.panel + ';--ws-panel-2:' + vars.panel2 + ';' +
-            '--ws-text:' + vars.text + ';--ws-text-2:' + vars.text2 + ';--ws-text-3:' + vars.text3 + ';' +
-            '--ws-line:' + vars.line + ';--ws-line-strong:' + vars.lineStrong + ';' +
-            '--ws-accent:' + vars.accent + ';--ws-accent-soft:' + vars.accentSoft + ';' +
-            '--ws-ok:' + vars.ok + ';--ws-warn:' + vars.warn + ';--ws-danger:' + vars.danger + ';' +
-            '--ws-radius:12px;--ws-radius-sm:8px;' +
-            '--ws-ease-out:cubic-bezier(0.22,1,0.36,1);--ws-dur-fast:120ms;--ws-dur:160ms;--ws-dur-slow:220ms;--ws-press-scale:0.97;}' +
-            'html,body{margin:0;padding:0;background:var(--ws-bg);color:var(--ws-text);' +
-            "font-family:var(--nc-font-sans,-apple-system,'Segoe UI','PingFang SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif);}" +
+            '--ws-bg:' + v.bg + ';--ws-panel:' + v.panel + ';--ws-panel-2:' + v.panel2 + ';--ws-panel-3:' + v.panel3 + ';' +
+            '--ws-text:' + v.text + ';--ws-text-2:' + v.text2 + ';--ws-text-3:' + v.text3 + ';--ws-text-on-accent:' + v.textOnAccent + ';' +
+            '--ws-line:' + v.line + ';--ws-line-strong:' + v.lineStrong + ';' +
+            '--ws-accent:' + v.accent + ';--ws-accent-hover:' + v.accentHover + ';--ws-accent-soft:' + v.accentSoft + ';--ws-accent-ring:' + v.accentRing + ';' +
+            '--ws-ok:' + v.ok + ';--ws-ok-soft:' + v.okSoft + ';--ws-warn:' + v.warn + ';--ws-warn-soft:' + v.warnSoft + ';' +
+            '--ws-danger:' + v.danger + ';--ws-danger-soft:' + v.dangerSoft + ';--ws-input-bg:' + v.inputBg + ';' +
+            /* 与主应用 --nc-* 令牌同义映射，生成页任选 --ws-* 或 --nc-* 皆一致 */
+            '--nc-bg:var(--ws-bg);--nc-surface:var(--ws-panel);--nc-surface-2:var(--ws-panel-2);--nc-surface-3:var(--ws-panel-3);' +
+            '--nc-text:var(--ws-text);--nc-text-2:var(--ws-text-2);--nc-text-3:var(--ws-text-3);--nc-text-on-accent:var(--ws-text-on-accent);' +
+            '--nc-border:var(--ws-line);--nc-border-strong:var(--ws-line-strong);--nc-input-bg:var(--ws-input-bg);' +
+            '--nc-accent:var(--ws-accent);--nc-accent-hover:var(--ws-accent-hover);--nc-accent-soft:var(--ws-accent-soft);--nc-accent-ring:var(--ws-accent-ring);' +
+            '--nc-success:var(--ws-ok);--nc-warning:var(--ws-warn);--nc-danger:var(--ws-danger);' +
+            '--nc-font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Segoe UI","Noto Sans CJK SC","Microsoft YaHei",sans-serif;' +
+            '--nc-font-mono:"SF Mono",ui-monospace,"JetBrains Mono",Consolas,monospace;' +
+            '--ws-mono:var(--nc-font-mono);--ws-radius:13px;--ws-radius-sm:9px;--nc-radius-sm:7px;--nc-radius-md:10px;--nc-radius-lg:13px;--nc-radius-pill:999px;' +
+            '--ws-ease:cubic-bezier(0.25,0.1,0.25,1);--ws-ease-out:cubic-bezier(0.22,1,0.36,1);--ws-ease-drawer:cubic-bezier(0.32,0.72,0,1);' +
+            '--ws-dur-press:90ms;--ws-dur-fast:120ms;--ws-dur:160ms;--ws-dur-slow:220ms;--ws-press-scale:0.97;' +
+            '--nc-ease:var(--ws-ease);--nc-ease-out:var(--ws-ease-out);--nc-dur-press:var(--ws-dur-press);--nc-dur-fast:var(--ws-dur-fast);--nc-dur:var(--ws-dur);--nc-dur-slow:var(--ws-dur-slow);}' +
+            '*,*::before,*::after{box-sizing:border-box;}' +
+            'html{-webkit-tap-highlight-color:transparent;font-optical-sizing:auto;-webkit-text-size-adjust:100%;}' +
+            'html,body{margin:0;padding:0;background:var(--ws-bg);color:var(--ws-text);font-family:var(--nc-font-sans);-webkit-font-smoothing:antialiased;}' +
+            '.ws-num{font-variant-numeric:tabular-nums;}' +
+            '.ws-card{background:var(--ws-panel);border:1px solid var(--ws-line);border-radius:var(--ws-radius);padding:16px;}' +
+            '.ws-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 13px;border:1px solid var(--ws-line);border-radius:var(--ws-radius-sm);background:var(--ws-panel-2);color:var(--ws-text);font:inherit;font-size:13px;font-weight:500;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:background-color var(--ws-dur-fast) var(--ws-ease),border-color var(--ws-dur-fast) var(--ws-ease),color var(--ws-dur-fast) var(--ws-ease),transform var(--ws-dur-press) var(--ws-ease-out);}' +
+            '.ws-btn:active{transform:scale(var(--ws-press-scale));transition-duration:0ms;}' +
+            '.ws-btn--primary{background:var(--ws-accent);border-color:transparent;color:var(--ws-text-on-accent);font-weight:600;}' +
+            '.ws-btn--ghost{background:transparent;border-color:transparent;color:var(--ws-text-2);}' +
+            '.ws-btn--danger{background:transparent;border-color:var(--ws-danger-soft);color:var(--ws-danger);}' +
+            '.ws-input{width:100%;min-height:36px;padding:0 11px;border:1px solid var(--ws-line);border-radius:var(--ws-radius-sm);background:var(--ws-input-bg);color:var(--ws-text);font:inherit;font-size:14px;outline:none;transition:border-color var(--ws-dur-fast) var(--ws-ease);}' +
+            '.ws-input:focus{border-color:var(--ws-accent);box-shadow:0 0 0 3px var(--ws-accent-ring);}' +
+            '.ws-seg{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--ws-line);border-radius:10px;background:var(--ws-panel-2);}' +
+            '.ws-seg>button{border:0;background:transparent;color:var(--ws-text-2);font:inherit;font-size:13px;padding:5px 11px;border-radius:7px;cursor:pointer;touch-action:manipulation;user-select:none;transition:background-color var(--ws-dur-fast) var(--ws-ease),color var(--ws-dur-fast) var(--ws-ease);}' +
+            '.ws-seg>button[aria-pressed="true"],.ws-seg>button.is-active{background:var(--ws-panel);color:var(--ws-text);font-weight:550;}' +
+            '.ws-tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--ws-accent-soft);color:var(--ws-accent);font-size:12px;font-weight:500;}' +
+            '@media (hover:hover) and (pointer:fine){.ws-btn:hover{background:var(--ws-panel-3);border-color:var(--ws-line-strong);}.ws-btn--primary:hover{background:var(--ws-accent-hover);border-color:transparent;}.ws-btn--ghost:hover{background:var(--ws-panel-3);color:var(--ws-text);border-color:transparent;}.ws-btn--danger:hover{background:var(--ws-danger-soft);border-color:var(--ws-danger);}}' +
+            '@media (pointer:coarse){input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),textarea,select{font-size:16px!important;}}' +
             '@media (max-width:768px){body{padding-bottom:calc(28px + 72px + env(safe-area-inset-bottom,0px))!important;}}' +
-            'html[data-lite="true"] *,html[data-lite="true"] *::before,html[data-lite="true"] *::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important;}';
+            'html[data-lite="true"] *,html[data-lite="true"] *::before,html[data-lite="true"] *::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important;}' +
+            'html[data-lite="true"] .ws-btn:active{transform:none!important;}' +
+            '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important;}}';
     }
 
     /** 高度 / 错误回传桥（注入到每个沙箱文档末尾） */
@@ -371,13 +406,14 @@
             "window.addEventListener('error',function(e){try{var loc=e&&e.lineno?(' (L'+e.lineno+(e.colno?':'+e.colno:'')+')'):'';parent.postMessage({type:'nc-ws-error',message:String((e&&e.message)||'脚本错误')+loc,line:e&&e.lineno||0,col:e&&e.colno||0},'*');}catch(x){}});" +
             "window.addEventListener('unhandledrejection',function(e){var r=e.reason;try{parent.postMessage({type:'nc-ws-error',message:String((r&&r.message)||r||'Promise 错误')},'*');}catch(x){}});" +
             "var PALETTES=" + JSON.stringify(THEME_PALETTES) + ";" +
+            "var KEY_MAP={panel2:'panel-2',panel3:'panel-3',text2:'text-2',text3:'text-3',textOnAccent:'text-on-accent',lineStrong:'line-strong',accentHover:'accent-hover',accentSoft:'accent-soft',accentRing:'accent-ring',okSoft:'ok-soft',warnSoft:'warn-soft',dangerSoft:'danger-soft',inputBg:'input-bg'};" +
             "window.addEventListener('message',function(e){" +
             "if(e.source!==parent)return;var d=e.data;if(!d||d.type!=='nc-ws-theme')return;" +
             "var root=document.documentElement,light=d.theme==='light';" +
             "root.setAttribute('data-theme',light?'light':'dark');" +
             "root.setAttribute('data-lite',d.lite?'true':'false');" +
             "var p=light?PALETTES.light:PALETTES.dark;" +
-            "Object.keys(p).forEach(function(k){root.style.setProperty('--ws-'+k.replace(/[A-Z]/g,function(m){return '-'+m.toLowerCase();}),p[k]);});" +
+            "Object.keys(p).forEach(function(k){root.style.setProperty('--ws-'+(KEY_MAP[k]||k),p[k]);});" +
             "root.style.colorScheme=light?'light':'dark';" +
             "try{parent.postMessage({type:'nc-ws-theme-ack'},'*');}catch(x){}" +
             "});" +
@@ -466,7 +502,12 @@
                 ? '4. 可以访问 http/https 接口，但必须处理失败与超时。'
                 : '4. 不得发起任何网络请求（fetch/XHR/WebSocket 一律禁止）。',
             '5. 不要使用 top.location、parent、window.open、WebSocket；不要写 <meta http-equiv="Content-Security-Policy">、<base>、<script src> 或 <iframe>。',
-            '6. 页面需自适应桌面与移动端，直接复用宿主已注入的样式与动效令牌（无需重复定义主题色板）：色值 --ws-bg / --ws-panel / --ws-panel-2 / --ws-text / --ws-text-2 / --ws-text-3 / --ws-line / --ws-line-strong / --ws-accent / --ws-accent-soft / --ws-ok / --ws-warn / --ws-danger；圆角 --ws-radius / --ws-radius-sm；动效 --ws-ease-out / --ws-dur-fast / --ws-dur / --ws-dur-slow / --ws-press-scale（按钮按压用 scale(var(--ws-press-scale))，避免 transition: all）；不要自动播放声音。',
+            '6. 视觉风格与令牌复用（Apple 静谧原生工艺，禁止 AI 模板味，同时减少冗余 CSS 输出）：',
+            '   - 宿主已自动注入全部设计令牌与基础控件，严禁在页面中重复定义深浅色板或重写通用按钮/输入框基础样式；',
+            '   - 可直接使用的颜色令牌：--ws-bg / --ws-panel / --ws-panel-2 / --ws-panel-3 / --ws-text / --ws-text-2 / --ws-text-3 / --ws-text-on-accent / --ws-line / --ws-line-strong / --ws-accent / --ws-accent-hover / --ws-accent-soft / --ws-accent-ring / --ws-ok / --ws-ok-soft / --ws-warn / --ws-warn-soft / --ws-danger / --ws-danger-soft / --ws-input-bg（同步支持 --nc-* 同义令牌）；',
+            '   - 可直接使用的圆角与动效令牌：--ws-radius(13px) / --ws-radius-sm(9px) / --ws-ease / --ws-ease-out / --ws-ease-drawer / --ws-dur-press(90ms) / --ws-dur-fast(120ms) / --ws-dur(160ms) / --ws-dur-slow(220ms) / --ws-press-scale(0.97)；',
+            '   - 可直接复用的预置控件类：.ws-card、.ws-btn / .ws-btn--primary / .ws-btn--ghost / .ws-btn--danger、.ws-input、.ws-seg（选中态 aria-pressed="true" 或 .is-active）、.ws-tag、.ws-num（tabular-nums）；',
+            '   - 视觉与交互红线：禁止蓝紫渐变、霓虹发光阴影、背景径向光晕与装饰性小标签/眉标；使用清晰留白与 1px 发丝线分层；数字用 font-variant-numeric: tabular-nums；只动画 transform/opacity（严禁 transition: all 或动画 width/height）；所有 :hover 必须包在 @media (hover: hover) and (pointer: fine) 内；按压反馈用 scale(var(--ws-press-scale))；遵循 html[data-lite="true"] 自动停用高开销模糊与位移动效；自适应桌面与移动端（390px 无横向溢出）；不要自动播放声音。',
             '7. 数据只放在内存或 sessionStorage；沙箱内 localStorage/sessionStorage 为内存垫片（刷新重置），不要使用 IndexedDB、caches、serviceWorker。',
             '8. 需求不完整时先给一个可用的最小版本，不要反问。',
             '9. 所有 const/let/class 必须先声明后使用；不要写顶层立即调用却引用后面才声明变量的代码。',

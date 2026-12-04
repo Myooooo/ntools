@@ -12,26 +12,15 @@
     overflow: hidden;
     padding: 24px 24px 20px;
     border: 1px solid var(--ws-line);
-    border-radius: 18px;
-    background:
-      radial-gradient(110% 120% at 15% 0%, rgba(232, 180, 90, .14), transparent 56%),
-      var(--ws-panel);
-    box-shadow:
-      var(--ws-shadow),
-      inset 0 1px 0 var(--nc-material-edge, rgba(255, 255, 255, .08));
+    border-radius: var(--nc-radius-xl);
+    background: var(--ws-panel);
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
-    transition: border-color var(--ws-dur-fast) var(--ws-ease-out), transform 120ms var(--ws-ease-out);
+    transition: border-color var(--ws-dur-fast) var(--ws-ease), transform var(--ws-dur-press) var(--ws-ease-out);
   }
 
   .hero:active { transform: scale(0.992); }
-
-  html[data-theme="light"] .hero {
-    background:
-      radial-gradient(110% 120% at 15% 0%, rgba(196, 134, 38, .10), transparent 58%),
-      var(--ws-panel);
-  }
 
   .hero.is-celebrating {
     animation: heroPop 620ms var(--ws-ease-out);

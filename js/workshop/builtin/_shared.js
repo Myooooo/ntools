@@ -118,13 +118,15 @@
         document.body.appendChild(list);
         var rect = state.trigger.getBoundingClientRect();
         var estimated = Math.min(260, optionEls.length * 32 + 12);
-        var top = rect.bottom + 4;
-        if (top + estimated > window.innerHeight - 8) {
-            top = Math.max(8, rect.top - estimated - 4);
-        }
-        list.style.left = Math.max(8, rect.left) + 'px';
-        list.style.top = top + 'px';
-        list.style.width = Math.max(120, Math.min(rect.width, window.innerWidth - 16)) + 'px';
+        var openAbove = (rect.bottom + 4 + estimated) > (window.innerHeight - 8) && (rect.top - estimated - 4) >= 8;
+        var top = openAbove ? Math.max(8, rect.top - estimated - 4) : (rect.bottom + 4);
+        var width = Math.max(120, Math.min(rect.width, window.innerWidth - 16));
+        var left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+        list.style.left = Math.round(left) + 'px';
+        list.style.top = Math.round(top) + 'px';
+        list.style.width = Math.round(width) + 'px';
+        list.classList.toggle('is-above', openAbove);
+        list.style.transformOrigin = '50% ' + (openAbove ? '100%' : '0');
         void list.offsetWidth;
         list.classList.add('is-open');
         state.trigger.setAttribute('aria-expanded', 'true');

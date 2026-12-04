@@ -7,51 +7,33 @@
 <link rel="stylesheet" href="../../../css/tokens.css">
 <link rel="stylesheet" href="_shared.css">
 <style>
-  :root{--bg:#0b0e13;--panel:#131922;--text:#edf1f7;--text2:#9aa7b8;--line:rgba(255,255,255,.1);
-    --accent:#6ea8fe;--ok:#45d6a0;--bad:#ff7a72;--soft:rgba(110,168,254,.14)}
-  html[data-theme="light"]{--bg:#f4f5f7;--panel:#fff;--text:#15181d;--text2:#56616f;--line:rgba(0,0,0,.1);
-    --accent:#2a63c8;--ok:#0e9a6a;--bad:#c53b3b;--soft:rgba(47,111,219,.1)}
-  *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-  body{padding:20px 22px 26px;max-width:760px;margin:0 auto}
-  .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-  .title{font-size:16px;font-weight:650}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  .field{display:flex;flex-direction:column;gap:6px}
-  .field label{font-size:11.5px;color:var(--text2)}
-  .colorline{display:flex;gap:8px;align-items:center}
-  input[type="color"]{width:42px;height:38px;border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:3px;cursor:pointer}
-  input[type="text"]{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);color:var(--text);
-    border-radius:8px;padding:9px 10px;font:inherit;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase}
-  input[type="text"]:focus{outline:none;border-color:var(--accent)}
-  .preview{margin-top:16px;border-radius:12px;padding:22px 20px;border:1px solid var(--line)}
-  .preview .big{font-size:26px;font-weight:700;letter-spacing:-.01em}
-  .preview .small{margin-top:8px;font-size:13px;line-height:1.7}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-  .stat .k{font-size:11.5px;color:var(--text2)}
-  .stat .v{margin-top:4px;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
-  .stat .tag{display:inline-block;margin-top:6px;font-size:11px;padding:2px 8px;border-radius:99px}
-  .ok{background:rgba(69,214,160,.14);color:var(--ok)}
-  .bad{background:rgba(255,122,114,.14);color:var(--bad)}
-  .palette{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-  .swatch{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);cursor:pointer;position:relative}
-  .swatch:hover{transform:scale(1.06)}
-  .hint{margin-top:12px;font-size:11.5px;color:var(--text2);line-height:1.6}
-  .swap{margin-top:14px;border:1px solid var(--line);background:transparent;color:var(--text2);border-radius:8px;
-    padding:7px 14px;font:inherit;font-size:12.5px;cursor:pointer}
-  .swap:hover{color:var(--text);border-color:var(--accent)}
-  @media (max-width:560px){.row{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
-
-  /* v8：跟随主应用令牌 */
-  :root,html[data-theme="light"]{
-    --bg:var(--nc-bg);--panel:var(--nc-surface);--text:var(--nc-text);
-    --text2:var(--nc-text-2);--line:var(--nc-border);--accent:var(--nc-accent);
-    --ok:var(--nc-success);--bad:var(--nc-danger);--warn:var(--nc-warning);
-    --soft:var(--nc-accent-soft);
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .colorline { display: flex; gap: 8px; align-items: center; }
+  .colorline input[type="text"] { flex: 1; min-width: 0; font-family: var(--ws-mono); text-transform: uppercase; }
+  .preview { margin-top: 16px; border-radius: var(--ws-radius); padding: 22px 20px; border: 1px solid var(--ws-line); }
+  .preview .big { font-size: 26px; font-weight: 700; letter-spacing: -0.015em; }
+  .preview .small { margin-top: 8px; font-size: 13px; line-height: 1.7; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .stat .k { font-size: var(--nc-fs-xs); color: var(--ws-text-2); }
+  .stat .v { margin-top: 4px; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .tag { margin-top: 6px; }
+  .ok { background: var(--ws-ok-soft); color: var(--ws-ok); }
+  .bad { background: var(--ws-danger-soft); color: var(--ws-danger); }
+  .palette { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .swatch {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--nc-radius-sm);
+    border: 1px solid var(--ws-line);
+    cursor: pointer;
+    position: relative;
+    transition: transform var(--ws-dur-fast) var(--ws-ease-out);
   }
-  html,body{font-family:var(--nc-font-sans)}
+  @media (hover: hover) and (pointer: fine) {
+    .swatch:hover { transform: scale(1.06); }
+  }
+  html[data-lite="true"] .swatch { transition: none; transform: none !important; }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr; } }
 </style>
 <link rel="stylesheet" href="_controls.css">
 <script src="_shared.js"></script>
@@ -59,7 +41,7 @@
 <body>
   <div class="head">
     <div class="title">颜色与对比度</div>
-    <button type="button" class="swap" id="swapBtn" style="margin:0">交换前景 / 背景</button>
+    <button type="button" class="btn btn--ghost swap" id="swapBtn">交换前景 / 背景</button>
   </div>
   <div class="panel">
     <div class="row">

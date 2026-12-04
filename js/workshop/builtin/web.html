@@ -31,7 +31,9 @@
     border: 0; background: transparent; color: var(--ws-text-3); cursor: pointer;
     font-size: 15px; line-height: 1; padding: 4px; border-radius: 6px;
   }
-  .kv-remove:hover { color: var(--ws-danger); background: var(--ws-danger-soft); }
+  @media (hover: hover) and (pointer: fine) {
+    .kv-remove:hover { color: var(--ws-danger); background: var(--ws-danger-soft); }
+  }
   .kv-add { align-self: flex-start; margin-top: 2px; }
 
   .resp-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -75,15 +77,12 @@
     transition: border-color var(--ws-dur-fast) var(--ws-ease-out), background-color var(--ws-dur-fast) var(--ws-ease-out);
   }
 
-  .saved-row:hover { border-color: var(--ws-line-strong); }
-
-  .saved-row__method { font-size: 10.5px; font-weight: 700; color: var(--ws-accent); letter-spacing: .02em; }
+  .saved-row__method { font-size: 11px; font-weight: 700; color: var(--ws-accent); letter-spacing: .02em; }
   .saved-row__name { font-size: 12px; color: var(--ws-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .saved-row__del {
     border: 0; background: transparent; color: var(--ws-text-3);
     font-size: 14px; line-height: 1; padding: 3px; border-radius: 5px; cursor: pointer;
   }
-  .saved-row__del:hover { color: var(--ws-danger); background: var(--ws-danger-soft); }
 
   html[data-lite="true"] .saved-row { transition: none; }
   .history { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
@@ -92,7 +91,12 @@
     font: inherit; font-size: 11.5px; padding: 5px 8px; border-radius: 6px; cursor: pointer;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .history button:hover { background: var(--ws-panel-2); color: var(--ws-text); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .saved-row:hover { border-color: var(--ws-line-strong); }
+    .saved-row__del:hover { color: var(--ws-danger); background: var(--ws-danger-soft); }
+    .history button:hover { background: var(--ws-panel-2); color: var(--ws-text); }
+  }
   .flag { font-size: 13px; }
 </style>
 <link rel="stylesheet" href="_controls.css">

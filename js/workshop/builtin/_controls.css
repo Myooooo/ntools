@@ -1,16 +1,13 @@
 /* ==========================================================================
- * _controls.css — 内置工具的统一自绘控件（v8.1）
+ * _controls.css — v10 内置工具统一自绘控件（与主应用 components.css 同一视觉与交互语言）
  * 加载顺序：tokens.css → _shared.css → 工具内联样式 → 本文件
- * 只处理"控件与工具页头"，不接管各工具的内容布局。
  * ========================================================================== */
 
-/* ---------- 工具页框架：12 个工具共用同一版心与留白 ---------- */
 body {
     max-width: 860px;
     padding: 22px 24px 28px;
 }
 
-/* ---------- 工具页头排版：与主应用 17/11.5 对齐 ---------- */
 .head {
     display: flex;
     align-items: center;
@@ -23,31 +20,30 @@ body {
 .title {
     margin: 0;
     color: var(--nc-text);
-    font-size: 17px;
-    font-weight: 650;
-    letter-spacing: -0.012em;
+    font-size: var(--nc-fs-title);
+    font-weight: 600;
+    letter-spacing: var(--nc-track-title);
     line-height: 1.25;
 }
 
 .sub {
     margin: 3px 0 0;
     color: var(--nc-text-2);
-    font-size: 11.5px;
+    font-size: var(--nc-fs-xs);
     line-height: 1.5;
 }
 
 .hint {
     color: var(--nc-text-3);
-    font-size: 11.5px;
+    font-size: var(--nc-fs-xs);
     line-height: 1.6;
 }
 
-/* 面板圆角与共享 card 对齐 */
 .panel {
     border-radius: var(--nc-radius-lg);
 }
 
-/* ---------- 文本输入 / 多行输入 / 原生 select 兜底 ---------- */
+/* ---------- 文本与数字输入 ---------- */
 .input,
 .select,
 .textarea,
@@ -61,7 +57,7 @@ input[type="email"],
 textarea {
     width: 100%;
     min-height: 36px;
-    padding: 0 10px;
+    padding: 0 11px;
     border: 1px solid var(--nc-border);
     border-radius: var(--nc-radius-md);
     background: var(--nc-input-bg);
@@ -71,15 +67,14 @@ textarea {
     line-height: 1.4;
     outline: none;
     transition:
-        border-color var(--nc-dur-fast) var(--nc-ease-out),
-        box-shadow var(--nc-dur-fast) var(--nc-ease-out),
-        background-color var(--nc-dur-fast) var(--nc-ease-out);
+        border-color var(--nc-dur-fast) var(--nc-ease),
+        background-color var(--nc-dur-fast) var(--nc-ease);
 }
 
 .textarea,
 textarea {
     min-height: 120px;
-    padding: 9px 10px;
+    padding: 9px 11px;
     resize: vertical;
     line-height: 1.6;
 }
@@ -90,7 +85,7 @@ textarea {
 input:focus,
 textarea:focus {
     border-color: var(--nc-accent);
-    box-shadow: 0 0 0 3px var(--nc-accent-soft);
+    box-shadow: var(--nc-focus-ring);
 }
 
 .input[readonly],
@@ -103,12 +98,13 @@ input:disabled,
 textarea:disabled,
 select:disabled {
     color: var(--nc-text-3);
-    opacity: .6;
+    opacity: 0.55;
     cursor: not-allowed;
 }
 
 input[type="number"] {
     -moz-appearance: textfield;
+    appearance: textfield;
 }
 
 input[type="number"]::-webkit-inner-spin-button,
@@ -117,7 +113,7 @@ input[type="number"]::-webkit-outer-spin-button {
     margin: 0;
 }
 
-/* 日期/时间：保留系统选择器（跨浏览器最稳），只统一外观与图标透明度 */
+/* 日期/时间输入 */
 input[type="date"],
 input[type="time"] {
     position: relative;
@@ -129,14 +125,13 @@ input[type="time"] {
 }
 
 input[type="date"] {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238b98a8' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='10' height='9' rx='2'/%3E%3Cpath d='M3 7h10M5.5 2.5v3M10.5 2.5v3'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238b93a1' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='10' height='9' rx='2'/%3E%3Cpath d='M3 7h10M5.5 2.5v3M10.5 2.5v3'/%3E%3C/svg%3E");
 }
 
 input[type="time"] {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238b98a8' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='5.5'/%3E%3Cpath d='M8 4.8v3.4l2 1.2'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238b93a1' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='5.5'/%3E%3Cpath d='M8 4.8v3.4l2 1.2'/%3E%3C/svg%3E");
 }
 
-/* 原生指示器保留命中区但不可见：点右侧图标仍能打开系统选择器 */
 input[type="date"]::-webkit-calendar-picker-indicator,
 input[type="time"]::-webkit-calendar-picker-indicator {
     position: absolute;
@@ -150,7 +145,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
 }
 
-/* 色板 */
+/* 颜色选择 */
 input[type="color"] {
     -webkit-appearance: none;
     appearance: none;
@@ -163,53 +158,39 @@ input[type="color"] {
     cursor: pointer;
 }
 
-input[type="color"]::-webkit-color-swatch-wrapper {
-    padding: 0;
-}
-
-input[type="color"]::-webkit-color-swatch {
-    border: 1px solid var(--nc-border);
-    border-radius: 5px;
-}
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type="color"]::-webkit-color-swatch { border: 1px solid var(--nc-border); border-radius: 5px; }
 
 /* ---------- 自绘复选框 / 单选框 ---------- */
 input[type="checkbox"],
 input[type="radio"] {
     -webkit-appearance: none;
     appearance: none;
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
     flex: 0 0 auto;
     margin: 0;
-    border: 1px solid var(--nc-border-strong);
-    border-radius: 4px;
+    border: 1.5px solid var(--nc-border-strong);
+    border-radius: 5px;
     background: var(--nc-surface-2);
     color: var(--nc-text);
     cursor: pointer;
     vertical-align: -3px;
     transition:
-        background-color var(--nc-dur-fast) var(--nc-ease-out),
-        border-color var(--nc-dur-fast) var(--nc-ease-out),
-        box-shadow var(--nc-dur-fast) var(--nc-ease-out);
-}
-
-input[type="checkbox"]:hover,
-input[type="radio"]:hover {
-    border-color: var(--nc-accent);
+        background-color var(--nc-dur-fast) var(--nc-ease),
+        border-color var(--nc-dur-fast) var(--nc-ease);
 }
 
 input[type="checkbox"]:checked {
     border-color: var(--nc-accent);
-    background: var(--nc-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.5' fill='none' stroke='%230b0e13' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+    background: var(--nc-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.5' fill='none' stroke='%230a0d12' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
 }
 
 html[data-theme="light"] input[type="checkbox"]:checked {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.5' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
-input[type="radio"] {
-    border-radius: 50%;
-}
+input[type="radio"] { border-radius: 50%; }
 
 input[type="radio"]:checked {
     border-color: var(--nc-accent);
@@ -219,21 +200,21 @@ input[type="radio"]:checked {
 input[type="checkbox"]:focus-visible,
 input[type="radio"]:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px var(--nc-accent-soft);
+    box-shadow: var(--nc-focus-ring);
 }
 
 input[type="checkbox"]:disabled,
 input[type="radio"]:disabled {
-    opacity: .45;
+    opacity: 0.45;
     cursor: not-allowed;
 }
 
-/* ---------- 自绘 range ---------- */
+/* ---------- 自绘 Range ---------- */
 input[type="range"] {
     -webkit-appearance: none;
     appearance: none;
     width: 100%;
-    height: 22px;
+    height: 24px;
     margin: 0;
     background: transparent;
     cursor: pointer;
@@ -241,31 +222,27 @@ input[type="range"] {
 
 input[type="range"]::-webkit-slider-runnable-track {
     height: 4px;
-    border-radius: 2px;
+    border-radius: var(--nc-radius-pill);
     background: var(--nc-surface-3);
 }
 
 input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 14px;
-    height: 14px;
-    margin-top: -5px;
-    border: 2px solid var(--nc-accent);
+    width: 16px;
+    height: 16px;
+    margin-top: -6px;
+    border: 1.5px solid var(--nc-accent);
     border-radius: 50%;
     background: var(--nc-surface);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, .28);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+    transition: transform var(--nc-dur-fast) var(--nc-ease-out);
 }
 
-input[type="range"]:focus-visible {
-    outline: none;
-}
+input[type="range"]:focus-visible { outline: none; }
+input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: var(--nc-focus-ring); }
 
-input[type="range"]:focus-visible::-webkit-slider-thumb {
-    box-shadow: var(--nc-focus-ring);
-}
-
-/* ---------- 自绘 select ---------- */
+/* ---------- 自绘 Select（与 .nc-select-pop 单 Pass 玻璃同构） ---------- */
 .tselect {
     position: relative;
     display: inline-block;
@@ -273,19 +250,12 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
     vertical-align: middle;
 }
 
-.tselect.is-block {
-    display: block;
-    width: 100%;
-}
+.tselect.is-block { display: block; width: 100%; }
 
 .tselect__native {
     position: absolute !important;
     width: 1px !important;
     height: 1px !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
-    max-width: none !important;
-    max-height: none !important;
     margin: 0 !important;
     padding: 0 !important;
     border: 0 !important;
@@ -300,7 +270,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
     gap: 10px;
     width: 100%;
     min-height: 36px;
-    padding: 0 10px;
+    padding: 0 11px;
     border: 1px solid var(--nc-border);
     border-radius: var(--nc-radius-md);
     background: var(--nc-input-bg);
@@ -310,34 +280,22 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
     line-height: 1.4;
     text-align: left;
     cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
     transition:
-        border-color var(--nc-dur-fast) var(--nc-ease-out),
-        box-shadow var(--nc-dur-fast) var(--nc-ease-out),
-        background-color var(--nc-dur-fast) var(--nc-ease-out);
-}
-
-.tselect__trigger:hover {
-    border-color: var(--nc-border-strong);
-    background: var(--nc-surface-2);
+        border-color var(--nc-dur-fast) var(--nc-ease),
+        background-color var(--nc-dur-fast) var(--nc-ease);
 }
 
 .tselect__trigger:focus-visible {
     outline: none;
     border-color: var(--nc-accent);
-    box-shadow: 0 0 0 3px var(--nc-accent-soft);
+    box-shadow: var(--nc-focus-ring);
 }
 
-.tselect__trigger:disabled {
-    opacity: .55;
-    cursor: not-allowed;
-}
-
-.tselect__label {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
+.tselect__trigger:disabled { opacity: 0.5; cursor: not-allowed; }
+.tselect__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .tselect__caret {
     width: 7px;
@@ -346,6 +304,11 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
     border-right: 1.5px solid var(--nc-text-3);
     border-bottom: 1.5px solid var(--nc-text-3);
     transform: rotate(45deg) translateY(-1px);
+    transition: transform var(--nc-dur) var(--nc-ease-out);
+}
+
+.tselect__trigger[aria-expanded="true"] .tselect__caret {
+    transform: rotate(225deg) translateY(-1px);
 }
 
 .tselect__list {
@@ -359,27 +322,20 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
     overflow-y: auto;
     overscroll-behavior: contain;
     border: 1px solid var(--nc-elev-border);
-    border-top-color: var(--nc-material-rim);
-    border-radius: var(--nc-radius-md);
+    border-radius: var(--nc-radius-lg);
     background-color: var(--nc-material-float-bg);
-    background-image: var(--nc-material-sheen);
     -webkit-backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
     backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
-    box-shadow:
-        var(--nc-shadow-float),
-        inset 0 1px 0 var(--nc-material-edge);
-    transform-origin: top center;
+    box-shadow: var(--nc-shadow-float), inset 0 1px 0 var(--nc-glass-highlight);
     opacity: 0;
-    transform: scale(0.97) translateY(-4px);
+    transform: scale(0.96) translateY(-3px);
     transition:
-        opacity var(--nc-dur-fast) var(--nc-ease-out),
-        transform var(--nc-dur-fast) var(--nc-ease-out);
+        opacity var(--nc-dur) var(--nc-ease-out),
+        transform var(--nc-dur) var(--nc-ease-out);
 }
 
-.tselect__list.is-open {
-    opacity: 1;
-    transform: none;
-}
+.tselect__list.is-above { transform: scale(0.96) translateY(3px); }
+.tselect__list.is-open { opacity: 1; transform: none; }
 
 .tselect__option {
     display: flex;
@@ -390,97 +346,111 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
     border: 0;
     border-radius: var(--nc-radius-sm);
     background: transparent;
-    color: var(--nc-text);
+    color: var(--nc-text-2);
     font: inherit;
     font-size: var(--nc-fs-md);
     text-align: left;
     cursor: pointer;
+    transition: background-color var(--nc-dur-fast) var(--nc-ease), color var(--nc-dur-fast) var(--nc-ease);
 }
 
-.tselect__option:hover,
 .tselect__option:focus-visible,
 .tselect__option.is-active {
     outline: none;
-    background: var(--nc-surface-2);
+    background: var(--nc-surface-3);
+    color: var(--nc-text);
 }
 
 .tselect__option[aria-selected="true"] {
     background: var(--nc-accent-soft);
     color: var(--nc-text);
+    font-weight: 500;
 }
 
 .tselect__option:disabled {
     color: var(--nc-text-3);
-    opacity: .5;
+    opacity: 0.45;
     cursor: not-allowed;
 }
 
-/* 头部工具条里的 select 不要占满整行 */
-.bar .tselect {
-    width: auto;
-    max-width: 240px;
-    flex: 0 1 240px;
-}
+.bar .tselect { width: auto; max-width: 240px; flex: 0 1 240px; }
 
-html[data-lite="true"] .tselect__list {
-    background-color: var(--nc-elevated);
-    background-image: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
-}
-
-/* 主按钮文字色：与主应用 on-accent 一致，避免白字落在浅蓝上 */
 .btn--primary,
 button.primary {
     color: var(--nc-text-on-accent);
 }
 
-/* Lite：去掉自绘控件的过渡/阴影，保留边框与颜色 */
+/* 精确指针 hover 全量门控 */
+@media (hover: hover) and (pointer: fine) {
+    input[type="checkbox"]:hover:not(:disabled),
+    input[type="radio"]:hover:not(:disabled) {
+        border-color: var(--nc-accent);
+    }
+
+    .tselect__trigger:hover:not(:disabled) {
+        border-color: var(--nc-border-strong);
+        background: var(--nc-surface-2);
+    }
+
+    .tselect__option:hover:not(:disabled) {
+        background: var(--nc-surface-3);
+        color: var(--nc-text);
+    }
+
+    input[type="range"]:hover::-webkit-slider-thumb {
+        transform: scale(1.08);
+    }
+}
+
+/* Lite & 辅助功能降级 */
+html[data-lite="true"] .tselect__list {
+    background-color: var(--nc-elevated);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    transform: none !important;
+}
+
 html[data-lite="true"] .tselect__trigger,
+html[data-lite="true"] .tselect__caret,
 html[data-lite="true"] .tselect__list,
 html[data-lite="true"] input,
 html[data-lite="true"] textarea,
 html[data-lite="true"] input[type="checkbox"],
 html[data-lite="true"] input[type="radio"],
 html[data-lite="true"] input[type="range"]::-webkit-slider-thumb {
-    transition: none;
+    transition: none !important;
     box-shadow: none;
 }
 
-
-@media (prefers-reduced-transparency: reduce) {
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
     .tselect__list {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
         background-color: var(--nc-elevated);
-        background-image: none;
     }
 }
 
-@media (prefers-contrast: more) {
-    .tselect__list {
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-        background-color: var(--nc-elevated);
-        background-image: none;
-    }
-}
-
-/* ==========================================================================
- * v9.0 移动端内置工具：16px 输入 + 底栏安全 inset
- * ========================================================================== */
+/* ---------- 移动端原生适配 ---------- */
 @media (pointer: coarse) {
     body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
     body textarea,
     body select {
         font-size: 16px !important;
     }
+
+    .tselect__option {
+        min-height: 40px;
+    }
+
+    .btn {
+        min-height: 36px;
+    }
 }
 
 @media (max-width: 768px) {
     body {
-        padding: 16px 14px calc(24px + var(--nc-mobile-tabbar-inset));
+        padding: 16px calc(14px + var(--nc-safe-right)) calc(24px + var(--nc-mobile-tabbar-inset)) calc(14px + var(--nc-safe-left));
     }
 
     .head {
