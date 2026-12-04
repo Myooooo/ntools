@@ -29,7 +29,10 @@
     overflow: hidden;
     border-right: 1px solid var(--nc-border);
     background: var(--nc-surface);
-    transition: border-color var(--nc-dur) var(--nc-ease);
+    transition:
+        width var(--nc-dur-panel) var(--nc-ease-drawer),
+        flex-basis var(--nc-dur-panel) var(--nc-ease-drawer),
+        border-color var(--nc-dur) var(--nc-ease);
 }
 
 .ws-shell.is-side-collapsed .ws-side {
@@ -561,6 +564,8 @@ html[data-lite="true"] .ws-scrim {
     border-left: 1px solid var(--nc-border);
     background: var(--nc-surface-2);
     transition:
+        flex-basis var(--nc-dur-panel) var(--nc-ease-drawer),
+        width var(--nc-dur-panel) var(--nc-ease-drawer),
         opacity var(--nc-dur) var(--nc-ease),
         border-left-color var(--nc-dur) var(--nc-ease);
 }

@@ -3,14 +3,52 @@
  * 原则：无重复冲突声明；高频导航轻盈克制；仅动合成层属性；Lite/reduced-motion 瞬时。
  * ========================================================================== */
 
-/* 1. 主 Tab 切换：高频操作只做 110ms 静谧淡入（无多余位移阻力） */
-@keyframes nc-page-enter {
-    from { opacity: 0.90; }
+/* 1. 主 Tab 切换：方向性合成层过渡（桌面随左轨上下 8px，移动随底栏左右 14px） */
+@keyframes nc-page-enter-v {
+    from {
+        opacity: 0;
+        transform: translate3d(0, var(--nc-tab-y, 8px), 0);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes nc-page-enter-h {
+    from {
+        opacity: 0;
+        transform: translate3d(var(--nc-tab-x, 14px), 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes nc-page-enter-fade {
+    from { opacity: 0.45; }
     to { opacity: 1; }
 }
 
 .tools-page.is-tab-entering {
-    animation: nc-page-enter var(--nc-dur-page) var(--nc-ease-out) both;
+    --nc-tab-y: 8px;
+    animation: nc-page-enter-v var(--nc-dur-page) var(--nc-ease-out) both;
+}
+
+.tools-page.is-tab-entering[data-tab-dir="prev"] {
+    --nc-tab-y: -8px;
+}
+
+@media (max-width: 768px) {
+    .tools-page.is-tab-entering {
+        --nc-tab-x: 14px;
+        animation: nc-page-enter-h var(--nc-dur-page) var(--nc-ease-out) both;
+    }
+
+    .tools-page.is-tab-entering[data-tab-dir="prev"] {
+        --nc-tab-x: -14px;
+    }
 }
 
 html[data-lite="true"] .tools-page.is-tab-entering,
@@ -19,7 +57,10 @@ html[data-lite="true"] .chat-toolbar--embed.is-switching::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .tools-page.is-tab-entering,
+    .tools-page.is-tab-entering {
+        animation: nc-page-enter-fade 140ms ease both;
+    }
+
     .chat-toolbar--embed.is-switching::after {
         animation: none !important;
     }
@@ -72,8 +113,7 @@ html[data-lite="true"] .chat-toolbar--embed.is-switching::after {
     transition-duration: 0ms;
 }
 
-/* 3. 行级导航按压：用底色确认按住，不做整行缩放晃动 */
-.tools-nav__item:active,
+/* 3. 行级导航按压：用底色确认按住，不做整行缩放晃动（移动端底栏保留胶囊轻缩） */
 .todo-view-item:active,
 .sp-nav:active,
 .chat-session-item:active,
@@ -86,6 +126,12 @@ html[data-lite="true"] .chat-toolbar--embed.is-switching::after {
     background: var(--nc-surface-3);
 }
 
+@media (min-width: 769px) {
+    .tools-nav__item:active {
+        background: var(--nc-surface-3);
+    }
+}
+
 /* 4. 跨模块统一二级侧栏激活刻度（左侧 2.5px 圆角指示条） */
 .notes-row,
 .todo-view-item,
@@ -93,8 +139,7 @@ html[data-lite="true"] .chat-toolbar--embed.is-switching::after {
     position: relative;
 }
 
-.notes-row.is-active::before,
-.todo-view-item.is-active::before {
+.notes-row.is-active::before {
     content: "";
     position: absolute;
     left: 0;
@@ -104,6 +149,20 @@ html[data-lite="true"] .chat-toolbar--embed.is-switching::after {
     border-radius: 2px;
     background: var(--nc-accent);
     pointer-events: none;
+}
+
+@media (min-width: 769px) {
+    .todo-view-item.is-active::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 7px;
+        bottom: 7px;
+        width: 2.5px;
+        border-radius: 2px;
+        background: var(--nc-accent);
+        pointer-events: none;
+    }
 }
 
 /* 5. 详情吸底毛玻璃操作栏（Lite 自动回退实色） */

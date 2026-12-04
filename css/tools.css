@@ -24,7 +24,7 @@
     flex-direction: column;
     gap: 18px;
     min-height: 0;
-    padding: 18px 14px 14px;
+    padding: 18px 11px 14px 12px;
     background: var(--nc-glass-bg);
     -webkit-backdrop-filter: var(--nc-glass-blur);
     backdrop-filter: var(--nc-glass-blur);
@@ -99,7 +99,7 @@
 .tools-nav__item.is-active::before {
     content: "";
     position: absolute;
-    left: -14px;
+    left: -12px;
     top: 9px;
     bottom: 9px;
     width: 2.5px;
@@ -152,11 +152,13 @@
     display: flex;
     align-items: center;
     gap: 1px;
-    padding-top: 12px;
+    padding: 12px 5px 0;
     border-top: 1px solid var(--nc-border-faint);
+    overflow: hidden;
 }
 
 .tools-rail__foot .nc-btn--icon {
+    flex: 0 0 auto;
     width: 30px;
     height: 30px;
     border-radius: var(--nc-radius-sm);
@@ -480,13 +482,26 @@
     overflow: hidden;
     border-right: 1px solid var(--nc-border);
     background: var(--nc-surface);
-    transition: border-color var(--nc-dur) var(--nc-ease);
+    transition:
+        width var(--nc-dur-panel) var(--nc-ease-drawer),
+        flex-basis var(--nc-dur-panel) var(--nc-ease-drawer),
+        border-color var(--nc-dur) var(--nc-ease);
 }
 
 .notes-shell.is-side-collapsed .notes-side {
     width: 0;
     flex-basis: 0;
     border-right-color: transparent;
+}
+
+html[data-lite="true"] .notes-side {
+    transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notes-side {
+        transition: none !important;
+    }
 }
 
 .notes-side__head {
@@ -3443,7 +3458,7 @@ html[data-lite="true"] .todo-scroll {
         width: 100%;
         flex-direction: column;
         gap: 3px;
-        padding-top: 10px;
+        padding: 10px 0 0;
     }
 
     .tools-rail__version {
@@ -5027,7 +5042,7 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
         flex-direction: row;
         align-items: center;
         gap: 1px;
-        padding-top: 0;
+        padding: 0;
         border-top: 0;
     }
 
@@ -5035,10 +5050,13 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
         display: none;
     }
 
-    /* 底部 Tab Bar：iOS 悬浮静谧玻璃胶囊 + 滑动指示胶囊（内容从下方流畅透出） */
+    /* 底部 Tab Bar：iOS 悬浮静谧玻璃胶囊 + 滑动指示胶囊（内容从下方流畅透出）
+     * 用 left:0; right:0; margin:0 auto 居中，不在 backdrop-filter 容器上施加 transform，
+     * 避免 WebKit/Chromium 移动合成层截断待办滚动内容的背景模糊采样。 */
     .tools-nav {
         position: fixed;
-        left: 50%;
+        left: 0;
+        right: 0;
         bottom: calc(8px + env(safe-area-inset-bottom, 0px));
         z-index: calc(var(--nc-z-sticky) + 4);
         display: flex;
@@ -5047,16 +5065,16 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
         align-items: stretch;
         gap: 2px;
         width: min(500px, calc(100vw - 20px - var(--nc-safe-left) - var(--nc-safe-right)));
+        margin: 0 auto;
         height: auto;
         min-height: 58px;
         padding: 5px;
-        transform: translateX(-50%) translateZ(0);
         border: 1px solid var(--nc-material-edge);
         border-top-color: var(--nc-glass-highlight);
         border-radius: 28px;
-        background: var(--nc-material-float-bg);
-        -webkit-backdrop-filter: blur(22px) saturate(180%);
-        backdrop-filter: blur(22px) saturate(180%);
+        background: rgba(20, 24, 32, 0.52);
+        -webkit-backdrop-filter: blur(24px) saturate(190%);
+        backdrop-filter: blur(24px) saturate(190%);
         box-shadow:
             var(--nc-shadow-3),
             inset 0 1px 0 var(--nc-glass-highlight);
@@ -5075,7 +5093,6 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
         z-index: 0;
         opacity: 0;
         transform: translate3d(0, 0, 0);
-        contain: layout style;
     }
 
     .tools-nav[data-pill-ready="1"] .tools-nav__pill {
@@ -5194,9 +5211,14 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
         mask-image: none !important;
     }
 
-    /* 移动端禁用 content-visibility: auto，避免固定毛玻璃底栏下方任务行延迟绘制导致无法透出 */
+    /* 移动端禁用 content-visibility 与 contain，确保待办列表完整合成并透过毛玻璃底栏 */
     .todo-item {
+        contain: none;
         content-visibility: visible;
+    }
+
+    .todo-timeline {
+        padding-bottom: calc(var(--nc-mobile-tabbar-inset) + 16px);
     }
 
     .notes-head {
@@ -5234,21 +5256,26 @@ html[data-lite="true"] .todo-detail.is-detail-leaving {
         bottom: calc(var(--nc-mobile-tabbar-inset) + 16px);
     }
 
-    /* 深色 / 浅色毛玻璃描边与阴影分层 */
+    /* 深色 / 浅色毛玻璃描边与阴影分层（通透度对齐 iOS 悬浮底栏，确保内容透过清晰柔和） */
     html[data-theme="dark"] .tools-nav {
-        background: rgba(22, 26, 33, 0.72);
-        border-color: rgba(255, 255, 255, 0.10);
-        border-top-color: rgba(255, 255, 255, 0.16);
+        background: rgba(20, 24, 32, 0.52);
+        border-color: rgba(255, 255, 255, 0.12);
+        border-top-color: rgba(255, 255, 255, 0.22);
+        box-shadow:
+            0 16px 36px -18px rgba(0, 0, 0, 0.80),
+            0 2px 8px -4px rgba(0, 0, 0, 0.44),
+            inset 0 1px 0 rgba(255, 255, 255, 0.16),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.22);
     }
 
     html[data-theme="light"] .tools-nav {
-        background: rgba(255, 255, 255, 0.76);
+        background: rgba(255, 255, 255, 0.58);
         border-color: rgba(15, 23, 42, 0.10);
-        border-top-color: rgba(255, 255, 255, 0.90);
+        border-top-color: rgba(255, 255, 255, 0.92);
         box-shadow:
-            0 16px 36px -18px rgba(15, 23, 42, 0.24),
+            0 16px 36px -18px rgba(15, 23, 42, 0.22),
             0 2px 8px -4px rgba(15, 23, 42, 0.12),
-            inset 0 1px 0 rgba(255, 255, 255, 0.86);
+            inset 0 1px 0 rgba(255, 255, 255, 0.88);
     }
 
     /* Lite：保持几何外观完全不变，仅关闭高开销模糊、阴影与按压缩放 */

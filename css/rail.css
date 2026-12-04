@@ -7,7 +7,10 @@
     width: 192px;
     flex: 0 0 192px;
     overflow: hidden;
-    transition: background-color var(--nc-dur) var(--nc-ease);
+    transition:
+        width var(--nc-dur-panel) var(--nc-ease-drawer),
+        flex-basis var(--nc-dur-panel) var(--nc-ease-drawer),
+        background-color var(--nc-dur) var(--nc-ease);
 }
 
 .tools-rail__brand {
@@ -57,8 +60,9 @@
 
 .tools-brand__name,
 .tools-nav__label {
+    white-space: nowrap;
     transition:
-        opacity var(--nc-dur-fast) var(--nc-ease),
+        opacity var(--nc-dur-fast) var(--nc-ease-out),
         transform var(--nc-dur) var(--nc-ease-out);
 }
 
@@ -68,7 +72,14 @@
         color var(--nc-dur-fast) var(--nc-ease);
 }
 
-/* ---------- 桌面端折叠与展开（≥901px） ---------- */
+.tools-nav__item.is-active::before {
+    transition: opacity var(--nc-dur-fast) var(--nc-ease-out);
+}
+
+/* ---------- 桌面端折叠与展开（≥901px） ----------
+ * 几何校准：rail 左内边距 12px / 右 11px（补偿 1px 右边框）→ 折叠态 64px 内宽恰为 40px，
+ * 品牌标(7+26+7)、导航图标(11+18+11)、设置按钮(5+30+5) 中心线在展开与收起态恒定锁定于 x=32px，
+ * 且底部内边距与顶边框占位一致，展开/收起全程零横向偏移、零纵向跳动。 */
 @media (min-width: 901px) {
     .tools-app:not(.is-rail-collapsed) .tools-rail__toggle {
         opacity: 0.42;
@@ -87,26 +98,19 @@
     .tools-app.is-rail-collapsed .tools-brand__name,
     .tools-app.is-rail-collapsed .tools-nav__label {
         opacity: 0;
-        transform: translateX(-4px);
+        transform: translateX(-6px);
         pointer-events: none;
-        position: absolute;
-        visibility: hidden;
-    }
-
-    .tools-app.is-rail-collapsed .tools-rail__brand {
-        justify-content: center;
-        padding: 0;
     }
 
     .tools-app.is-rail-collapsed .tools-brand__mark {
         pointer-events: none;
         transition:
-            opacity var(--nc-dur-fast) var(--nc-ease),
+            opacity var(--nc-dur-fast) var(--nc-ease-out),
             transform var(--nc-dur) var(--nc-ease-out);
     }
 
     .tools-app.is-rail-collapsed .tools-rail__toggle {
-        left: 50%;
+        left: 20px;
         right: auto;
         top: 50%;
         width: 30px;
@@ -130,22 +134,13 @@
         background: var(--nc-surface-2);
     }
 
-    .tools-app.is-rail-collapsed .tools-nav {
-        align-items: center;
-    }
-
     .tools-app.is-rail-collapsed .tools-nav__item {
-        width: 40px;
-        height: 40px;
-        justify-content: center;
-        padding: 0;
-        gap: 0;
         overflow: hidden;
         border-radius: var(--nc-radius-md);
     }
 
     .tools-app.is-rail-collapsed .tools-nav__item.is-active::before {
-        display: none;
+        opacity: 0;
     }
 
     .tools-app.is-rail-collapsed .tools-nav__item:focus-visible {
@@ -163,19 +158,32 @@
         line-height: 15px;
     }
 
+    .tools-rail__foot #theme-toggle-btn,
+    .tools-rail__foot #app-menu-btn,
+    .tools-rail__foot .tools-rail__version {
+        visibility: visible;
+        transition:
+            opacity var(--nc-dur-fast) var(--nc-ease-out) 40ms,
+            visibility 0s linear;
+    }
+
     .tools-app.is-rail-collapsed .tools-rail__foot #theme-toggle-btn,
     .tools-app.is-rail-collapsed .tools-rail__foot #app-menu-btn,
-    .tools-app.is-rail-collapsed .tools-rail__version {
-        display: none;
+    .tools-app.is-rail-collapsed .tools-rail__foot .tools-rail__version {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+            opacity var(--nc-dur-fast) var(--nc-ease-out),
+            visibility 0s linear var(--nc-dur-fast);
     }
 
     .tools-app.is-rail-collapsed .tools-rail__foot {
-        justify-content: center;
-        padding: 12px 0 14px;
+        border-top-color: transparent;
     }
 
     .tools-app:not(.is-rail-collapsed) .tools-rail__foot {
-        border-top: 1px solid var(--nc-border-faint);
+        border-top-color: var(--nc-border-faint);
     }
 }
 
@@ -230,7 +238,11 @@ html[data-lite="true"] .tools-rail__toggle,
 html[data-lite="true"] .tools-brand__name,
 html[data-lite="true"] .tools-nav__label,
 html[data-lite="true"] .tools-nav__item,
-html[data-lite="true"] .tools-rail__toggle .nc-icon {
+html[data-lite="true"] .tools-nav__item.is-active::before,
+html[data-lite="true"] .tools-rail__toggle .nc-icon,
+html[data-lite="true"] .tools-rail__foot #theme-toggle-btn,
+html[data-lite="true"] .tools-rail__foot #app-menu-btn,
+html[data-lite="true"] .tools-rail__foot .tools-rail__version {
     transition: none !important;
 }
 
@@ -240,7 +252,11 @@ html[data-lite="true"] .tools-rail__toggle .nc-icon {
     .tools-brand__name,
     .tools-nav__label,
     .tools-nav__item,
-    .tools-rail__toggle .nc-icon {
+    .tools-nav__item.is-active::before,
+    .tools-rail__toggle .nc-icon,
+    .tools-rail__foot #theme-toggle-btn,
+    .tools-rail__foot #app-menu-btn,
+    .tools-rail__foot .tools-rail__version {
         transition: none !important;
     }
 }

@@ -4,7 +4,7 @@
  */
 'use strict';
 
-var CACHE_VERSION = 'ntools-v10.0.0';
+var CACHE_VERSION = 'ntools-v10.0.2';
 var CACHE_NAME = CACHE_VERSION;
 var CORE_ASSETS = [
     './css/base.css',
@@ -145,7 +145,11 @@ var CORE_ASSETS = [
 self.addEventListener('install', function (event) {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then(function (cache) { return cache.addAll(CORE_ASSETS); })
+            .then(function (cache) {
+                return Promise.all(CORE_ASSETS.map(function (url) {
+                    return cache.add(new Request(url, { cache: 'reload' }));
+                }));
+            })
     );
 });
 

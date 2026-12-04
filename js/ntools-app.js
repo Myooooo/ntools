@@ -254,7 +254,11 @@
     function applySwitchTab(target, updateHash) {
         // 切页前先关掉菜单/下拉/工具提示，避免浮层悬在新页面上
         if (NC.ui && NC.ui.closeAllPopovers) NC.ui.closeAllPopovers('route');
-        var changed = currentTab !== target;
+        var prevTab = currentTab;
+        var changed = prevTab !== target;
+        var prevIdx = TABS.indexOf(prevTab);
+        var nextIdx = TABS.indexOf(target);
+        var tabDir = (prevIdx >= 0 && nextIdx >= 0 && nextIdx < prevIdx) ? 'prev' : 'next';
         currentTab = target;
 
         Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (link) {
@@ -272,18 +276,26 @@
                 page.removeAttribute('hidden');
                 if (changed && !lite) {
                     page.classList.remove('is-tab-entering');
+                    page.setAttribute('data-tab-dir', tabDir);
                     void page.offsetWidth;
                     page.classList.add('is-tab-entering');
                     if (page.__ncTabTimer) clearTimeout(page.__ncTabTimer);
                     page.__ncTabTimer = setTimeout(function () {
                         page.__ncTabTimer = null;
                         page.classList.remove('is-tab-entering');
-                    }, 150);
+                        page.removeAttribute('data-tab-dir');
+                    }, 240);
                 } else {
                     page.classList.remove('is-tab-entering');
+                    page.removeAttribute('data-tab-dir');
                 }
             } else {
+                if (page.__ncTabTimer) {
+                    clearTimeout(page.__ncTabTimer);
+                    page.__ncTabTimer = null;
+                }
                 page.classList.remove('is-tab-entering');
+                page.removeAttribute('data-tab-dir');
                 page.setAttribute('hidden', '');
             }
         });
