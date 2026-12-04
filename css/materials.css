@@ -1,20 +1,22 @@
 /* ==========================================================================
- * materials.css — v8 材质工具类（Quiet Glass）
- * 只定义"材质"，不定义布局；由 components / 模块按需套用。
- * 约束：Safari 需要 -webkit-；Lite 下全部转实色；禁止玻璃叠玻璃。
+ * materials.css — v10 单 Pass 静谧玻璃材质系统（Quiet Glass）
+ * 原则：
+ *   1. 只定义材质，不定义布局。
+ *   2. 严禁玻璃叠玻璃：scrim 仅压暗（零模糊），弹窗/浮层/顶栏各自单 Pass 模糊。
+ *   3. Lite / 无 backdrop-filter / 降低透明度 / 高对比度统一回退为实色 + 清晰边框。
  * ========================================================================== */
 
-/* ---------- 浮层：菜单 / 下拉 / Toast / 小面板（纯净毛玻璃） ---------- */
+/* ---------- 1. 浮层：菜单 / 下拉 / Toast / Popover ---------- */
 .nc-material-float {
     background-color: var(--nc-material-float-bg);
     background-image: none;
     -webkit-backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
     backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
     border: 1px solid var(--nc-elev-border);
-    box-shadow: var(--nc-shadow-float);
+    box-shadow: var(--nc-shadow-float), inset 0 1px 0 var(--nc-glass-highlight);
 }
 
-/* ---------- 页头 / 导轨 / 状态栏：静态 chrome ---------- */
+/* ---------- 2. 导航与顶栏 Chrome：通透磨砂 + 顶部光棱 ---------- */
 .nc-material-chrome {
     background-color: var(--nc-material-chrome-bg);
     background-image: none;
@@ -22,43 +24,33 @@
     box-shadow: none;
 }
 
-/* ---------- 工作区统一毛玻璃顶栏（笔记本 / nChat / 创意工坊共用） ---------- */
 .nc-material-topbar {
     background-color: var(--nc-glass-bg);
     -webkit-backdrop-filter: var(--nc-glass-blur);
     backdrop-filter: var(--nc-glass-blur);
     border-bottom: 1px solid var(--nc-border-faint);
-    box-shadow: none;
+    box-shadow: inset 0 1px 0 var(--nc-glass-highlight);
 }
 
-/* ---------- 模态 / 设置面板：纯净毛玻璃 ---------- */
-.nc-material-sheet {
+/* ---------- 3. 模态与设置面板：单 Pass 高不透明厚玻璃（遮罩零模糊） ---------- */
+.nc-material-sheet,
+.nc-modal {
     background-color: var(--nc-material-sheet-bg);
     background-image: none;
     -webkit-backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
     backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
     border: 1px solid var(--nc-elev-border);
-    box-shadow: var(--nc-shadow-sheet);
+    box-shadow: var(--nc-shadow-sheet), inset 0 1px 0 var(--nc-glass-highlight);
 }
 
-/* 确认框：纯净毛玻璃 */
-.nc-modal {
-    background-color: var(--nc-material-modal-bg);
-    background-image: none;
-    -webkit-backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
-    backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
-    border: 1px solid var(--nc-elev-border);
-    box-shadow: var(--nc-shadow-sheet);
-}
-
-/* ---------- 遮罩：轻量背景压暗与模糊 ---------- */
+/* ---------- 4. 遮罩：纯净暗幕（单 Pass 铁律，不叠全屏模糊） ---------- */
 .nc-material-scrim {
     background: var(--nc-material-scrim);
-    -webkit-backdrop-filter: blur(var(--nc-blur-scrim)) saturate(120%);
-    backdrop-filter: blur(var(--nc-blur-scrim)) saturate(120%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
 }
 
-/* ---------- 通用毛玻璃容器 ---------- */
+/* ---------- 5. 通用玻璃容器 ---------- */
 .nc-liquid {
     position: relative;
     isolation: isolate;
@@ -68,11 +60,7 @@
     -webkit-backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
     backdrop-filter: blur(var(--nc-blur-float)) saturate(var(--nc-material-saturate));
     border: 1px solid var(--nc-elev-border);
-    box-shadow: var(--nc-shadow-float);
-}
-
-.nc-liquid::before {
-    display: none;
+    box-shadow: var(--nc-shadow-float), inset 0 1px 0 var(--nc-glass-highlight);
 }
 
 .nc-liquid > * {
@@ -80,30 +68,27 @@
     z-index: 1;
 }
 
-/* ---------- 不支持 backdrop-filter：转实色 ---------- */
+/* ---------- 不支持 backdrop-filter 回退 ---------- */
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     .nc-material-float,
-    .nc-material-topbar,
-    .nc-material-scrim {
+    .nc-material-sheet,
+    .nc-modal,
+    .nc-liquid {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
         background-color: var(--nc-elevated);
-        background-image: none;
     }
 
     .nc-material-topbar {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
         background-color: var(--nc-surface);
-    }
-
-    .nc-material-scrim {
-        background: var(--nc-overlay);
     }
 }
 
-/* ---------- Lite：严格保持几何布局不变，全部转实色、零模糊、零重阴影 ---------- */
+/* ---------- Lite 性能模式：几何不变，全量转实色、零模糊、零投影 ---------- */
 html[data-lite="true"] .nc-modal,
 html[data-lite="true"] .nc-material-float,
-html[data-lite="true"] .nc-material-scrim,
 html[data-lite="true"] .nc-material-sheet,
 html[data-lite="true"] .nc-liquid {
     -webkit-backdrop-filter: none !important;
@@ -115,6 +100,8 @@ html[data-lite="true"] .nc-liquid {
 }
 
 html[data-lite="true"] .nc-material-scrim {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
     background: var(--nc-overlay);
 }
 
@@ -122,18 +109,27 @@ html[data-lite="true"] .nc-material-chrome,
 html[data-lite="true"] .nc-material-topbar {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
-    background: var(--nc-surface);
+    background-color: var(--nc-surface);
     background-image: none;
     box-shadow: none;
 }
 
-html[data-lite="true"] .nc-liquid::before {
-    display: none;
-}
+/* ---------- 系统辅助功能：降低透明度 / 提高对比度 ---------- */
+@media (prefers-reduced-transparency: reduce) {
+    .nc-material-float,
+    .nc-material-sheet,
+    .nc-material-topbar,
+    .nc-modal,
+    .nc-liquid {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background-color: var(--nc-elevated);
+        box-shadow: var(--nc-shadow-1);
+    }
 
-@media (hover: none) {
-    .nc-liquid::before {
-        display: none;
+    .nc-material-topbar {
+        background-color: var(--nc-surface);
+        box-shadow: none;
     }
 }
 
@@ -141,38 +137,17 @@ html[data-lite="true"] .nc-liquid::before {
     .nc-material-float,
     .nc-material-sheet,
     .nc-material-chrome,
-    .nc-material-topbar {
+    .nc-material-topbar,
+    .nc-modal,
+    .nc-liquid {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
         background-color: var(--nc-elevated);
-        background-image: none;
         border-color: var(--nc-border-strong);
+        box-shadow: none;
     }
 
     .nc-material-scrim {
-        background: rgba(0, 0, 0, .72);
-    }
-}
-
-/* 系统要求降低透明度时，玻璃转为实色，文字优先 */
-@media (prefers-reduced-transparency: reduce) {
-    .nc-material-float,
-    .nc-material-sheet,
-    .nc-material-topbar,
-    .nc-modal {
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-        background-color: var(--nc-elevated);
-        background-image: none;
-    }
-}
-
-/* 系统要求更高对比度时，确认框也转实色，避免径向高光抢文字 */
-@media (prefers-contrast: more) {
-    .nc-modal {
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-        background-color: var(--nc-elevated);
-        background-image: none;
+        background: rgba(0, 0, 0, 0.72);
     }
 }

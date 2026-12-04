@@ -28,8 +28,11 @@
         var next = theme === 'light' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', next);
         document.documentElement.style.colorScheme = next;
-        var themeMeta = document.querySelector('meta[name="theme-color"]');
-        if (themeMeta) themeMeta.setAttribute('content', next === 'light' ? '#f4f5f7' : '#0b0e13');
+        var themeColor = next === 'light' ? '#f2f2f7' : '#0d0f12';
+        var themeMetas = document.querySelectorAll('meta[name="theme-color"]');
+        for (var i = 0; i < themeMetas.length; i++) {
+            themeMetas[i].setAttribute('content', themeColor);
+        }
         events.emit(NC.eventNames.themeChanged, { theme: next });
         return next;
     }

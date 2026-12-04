@@ -1,7 +1,7 @@
 /* ==========================================================================
- * base.css — v4 Reset / 排版 / 移动端原生基线 / 焦点 / 滚动条 / 动效关键帧
+ * base.css — v10 Reset / 光学排版 / 移动端原生基线 / 焦点 / 滚动条 / 合成关键帧
  * 依赖 tokens.css
- * 说明：移动端相关修复遵循 (hover)/(pointer) 能力查询，不猜测设备。
+ * 说明：触屏与桌面能力遵循 (hover)/(pointer) 媒体查询，不做设备猜测。
  * ========================================================================== */
 
 *,
@@ -12,6 +12,7 @@
 
 html {
     height: 100%;
+    font-optical-sizing: auto;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
@@ -26,18 +27,10 @@ body {
     line-height: var(--nc-lh-normal);
     color: var(--nc-text);
     background-color: var(--nc-bg);
-    background-image: var(--nc-ambient);
-    background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow: hidden;
     overscroll-behavior: none;
-}
-
-/* 标准模式的一次性工作台 reveal；Lite/reduced-motion 下自动关闭 */
-@keyframes nc-shell-in {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: none; }
 }
 
 /* ---------- 排版 ---------- */
@@ -50,7 +43,7 @@ h1, h2, h3, h4, h5, h6 {
 
 h1 { font-size: var(--nc-fs-2xl); letter-spacing: var(--nc-track-display); }
 h2 { font-size: var(--nc-fs-xl); letter-spacing: var(--nc-track-title); }
-h3 { font-size: var(--nc-fs-lg); letter-spacing: -0.008em; }
+h3 { font-size: var(--nc-fs-lg); letter-spacing: -0.01em; }
 
 p {
     margin: 0;
@@ -59,6 +52,12 @@ p {
 a {
     color: var(--nc-accent);
     text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    a:hover {
+        color: var(--nc-accent-hover);
+    }
 }
 
 code,
@@ -84,7 +83,7 @@ button {
     padding: 0;
 }
 
-/* 控件不是内容：不可选中、无长按菜单；正文保持可选中 */
+/* 控件不可选中、消除 300ms 点击延迟与长按系统菜单；正文保持可选中 */
 button,
 [role="button"],
 .nc-btn,
@@ -161,10 +160,12 @@ fieldset {
     background-clip: content-box;
 }
 
-::-webkit-scrollbar-thumb:hover {
-    background: var(--nc-scrollbar-hover);
-    border: 2px solid transparent;
-    background-clip: content-box;
+@media (hover: hover) and (pointer: fine) {
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--nc-scrollbar-hover);
+        border: 2px solid transparent;
+        background-clip: content-box;
+    }
 }
 
 ::placeholder {
@@ -172,58 +173,38 @@ fieldset {
     opacity: 1;
 }
 
-/* ---------- 移动端原生基线 ---------- */
-/* iOS 聚焦缩放：粗指针下输入至少 16px；桌面保持设计字号 */
+/* ---------- 移动端原生基线（单一 @media (pointer: coarse)） ---------- */
 @media (pointer: coarse) {
-    /* 粗指针下输入一律 16px，避免 iOS/移动 Chromium 聚焦缩放；用 !important 压过类选择器 */
-    input,
+    /* 粗指针下输入一律 ≥ 16px，避免 iOS Safari 聚焦自动放大（绝不禁用用户缩放） */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
     textarea,
     select,
-    .nc-input,
-    .nc-textarea,
-    .nc-select,
-    .chat-input,
-    .chat-composer .chat-input,
-    .md-editor,
-    .todo-item__edit,
-    .todo-search__input,
-    .sp-prompt,
     [contenteditable="true"] {
         font-size: 16px !important;
     }
 
-    /* 触控目标：小号图标按钮补到 32px */
-    .nc-btn--icon.nc-btn--sm,
+    /* Apple HIG 触控目标补偿 */
     .nc-btn--icon {
-        min-width: 32px;
-        min-height: 32px;
+        min-width: 40px;
+        min-height: 40px;
+    }
+
+    .nc-btn--icon.nc-btn--sm {
+        min-width: 36px;
+        min-height: 36px;
     }
 
     .nc-btn--sm {
-        min-height: 32px;
+        min-height: 34px;
     }
 
-    .nc-menu__item {
-        min-height: 36px;
-    }
-}
-
-@media (hover: hover) and (pointer: fine) {
-    a:hover {
-        color: var(--nc-accent-hover);
+    .nc-menu__item,
+    .nc-select-pop__option {
+        min-height: 42px;
     }
 }
 
-/* 粗指针（手机/平板）输入字号至少 16px：避免 iOS Safari 聚焦自动缩放 */
-@media (pointer: coarse) {
-    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
-    textarea,
-    select {
-        font-size: 16px !important;
-    }
-}
-
-/* 应用壳：移动端地址栏随动；Chromium 102 会忽略 dvh，保留 vh 兜底 */
+/* 应用壳：动态视口高度（Chromium 102 保留 100vh 兜底） */
 .nc-app,
 .tools-app,
 .chat-app {
@@ -231,7 +212,7 @@ fieldset {
     height: 100dvh;
 }
 
-/* 安全区：只有真正贴边/浮动的 chrome 需要 padding，正文不重复处理 */
+/* 安全区工具类 */
 @supports (padding: env(safe-area-inset-bottom)) {
     .nc-safe-bottom {
         padding-bottom: calc(var(--nc-space-4) + env(safe-area-inset-bottom, 0px));
@@ -299,7 +280,12 @@ fieldset {
     font-feature-settings: var(--nc-num-feat);
 }
 
-/* ---------- 动效关键帧（标准模式；Lite/reduced-motion 自动停用） ---------- */
+/* ---------- 合成层关键帧（仅 transform / opacity；Lite/reduced-motion 自动停用） ---------- */
+@keyframes nc-shell-in {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: none; }
+}
+
 @keyframes nc-fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
@@ -310,29 +296,19 @@ fieldset {
     to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes nc-view-in {
-    from { opacity: 0; transform: translate3d(var(--nc-view-x, 7px), 0, 0) scale(0.996); }
-    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-
-@keyframes nc-pop-in {
-    from { opacity: 0; transform: scale(var(--nc-enter-scale, 0.985)) translateY(var(--nc-enter-y, 6px)); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-@keyframes nc-sheet-in {
-    from { opacity: 0; transform: translateX(12px); }
-    to { opacity: 1; transform: translateX(0); }
-}
-
 @keyframes nc-fade-up {
     from { opacity: 0; transform: translateY(var(--nc-enter-y, 6px)); }
     to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes nc-slide-up {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+@keyframes nc-view-in {
+    from { opacity: 0; transform: translate3d(var(--nc-view-x, 6px), 0, 0) scale(0.996); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes nc-pop-in {
+    from { opacity: 0; transform: scale(var(--nc-enter-scale, 0.96)) translateY(3px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 @keyframes nc-spin {
@@ -342,11 +318,6 @@ fieldset {
 @keyframes nc-shimmer {
     from { background-position: 200% 0; }
     to { background-position: -200% 0; }
-}
-
-@keyframes nc-breathe {
-    0%, 100% { opacity: 0.35; }
-    50% { opacity: 1; }
 }
 
 .nc-anim-in {
@@ -394,9 +365,9 @@ fieldset {
     margin: var(--nc-space-4) 0;
 }
 
-/* 工作台首次揭示：只作用于应用壳，不做逐段 fade-up */
+/* 工作台首屏一次性揭示 */
 @media (prefers-reduced-motion: no-preference) {
     html:not([data-lite="true"]) .tools-app {
-        animation: nc-shell-in 260ms var(--nc-ease-out) both;
+        animation: nc-shell-in 220ms var(--nc-ease-out) both;
     }
 }

@@ -30,6 +30,9 @@
     root.setAttribute('data-lite', lite);
     root.style.colorScheme = theme;
 
-    var themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f4f5f7' : '#0b0e13');
+    var themeColor = theme === 'light' ? '#f2f2f7' : '#0d0f12';
+    var themeMetas = document.querySelectorAll('meta[name="theme-color"]');
+    for (var i = 0; i < themeMetas.length; i++) {
+        themeMetas[i].setAttribute('content', themeColor);
+    }
 })();
