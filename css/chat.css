@@ -1987,6 +1987,13 @@ html[data-theme="light"] .chat-msg--user .chat-versions {
     }
 }
 
+@media (min-width: 769px) {
+    .chat-list > .chat-msg:not(.is-streaming):not(.is-entering) {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 96px;
+    }
+}
+
 @media (max-width: 1200px) {
     .chat-meta__host {
         display: none;

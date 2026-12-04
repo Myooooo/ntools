@@ -43,7 +43,7 @@
     };
 
     function renderIcons(root) {
-      (root || document).querySelectorAll('i[data-icon]').forEach(function (el) {
+      (root || document).querySelectorAll('i[data-icon]:not([data-icon-done])').forEach(function (el) {
         const name = el.getAttribute('data-icon');
         const inner = ICONS[name] || ICONS['info'];
         if (!inner) return;
@@ -51,6 +51,7 @@
         const w = el.getAttribute('data-w') || 16;
         const h = el.getAttribute('data-h') || w;
         el.innerHTML = `<svg viewBox="0 0 24 24" width="${w}" height="${h}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+        el.setAttribute('data-icon-done', '1');
       });
     }
   

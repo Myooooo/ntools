@@ -245,34 +245,54 @@
         return total;
     }
 
+    function estimateSingleMessageTokens(message) {
+        if (!message) return 0;
+        var total = 4;
+        if (message.role === 'user' && Array.isArray(message.content)) {
+            for (var i = 0; i < message.content.length; i += 1) {
+                var part = message.content[i];
+                if (part && part.type === 'text') total += estimateTokens(part.text);
+                else if (part && part.type === 'image_url') total += 500;
+            }
+        } else {
+            total += estimateTokens(message.content);
+        }
+        return total;
+    }
+
     /**
      * 上下文预算裁剪：从最老的整轮开始丢，保证列表仍以 user 开头。
-     * 不改变最后一条（就是本次要发的内容）。
+     * 预计算单条 token 后用头指针 O(M) 裁剪，避免每次 shift 重算全文。
      * @returns {{messages:Array, trimmed:number, tokens:number, budget:number, over:boolean}}
      */
     function trimMessagesForBudget(messages, options) {
         var opts = options || {};
         var budget = util.isFiniteNum(opts.budget) && opts.budget > 0 ? opts.budget : 32000;
-        var list = Array.isArray(messages) ? messages.slice() : [];
-        var tokens = estimateMessagesTokens(list);
-        var trimmed = 0;
+        var src = Array.isArray(messages) ? messages : [];
+        var n = src.length;
+        var costs = new Array(n);
+        var tokens = 0;
+        for (var i = 0; i < n; i += 1) {
+            var c = estimateSingleMessageTokens(src[i]);
+            costs[i] = c;
+            tokens += c;
+        }
         if (tokens <= budget) {
-            return { messages: list, trimmed: 0, tokens: tokens, budget: budget, over: false };
+            return { messages: src.slice(), trimmed: 0, tokens: tokens, budget: budget, over: false };
         }
-        while (list.length > 1 && tokens > budget) {
-            list.shift();
-            trimmed += 1;
-            tokens = estimateMessagesTokens(list);
+        var head = 0;
+        while (n - head > 1 && tokens > budget) {
+            tokens -= costs[head];
+            head += 1;
         }
-        while (list.length > 1 && list[0].role !== 'user') {
-            list.shift();
-            trimmed += 1;
-            tokens = estimateMessagesTokens(list);
+        while (n - head > 1 && src[head].role !== 'user') {
+            tokens -= costs[head];
+            head += 1;
         }
         return {
-            messages: list,
-            trimmed: trimmed,
-            tokens: estimateMessagesTokens(list),
+            messages: src.slice(head),
+            trimmed: head,
+            tokens: tokens,
             budget: budget,
             over: tokens > budget
         };

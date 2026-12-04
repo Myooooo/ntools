@@ -264,9 +264,21 @@
     }
 
     function idbPut(cfg, record) {
-        return idbTx(cfg, 'readwrite').then(function (tx) {
+        return openDB(cfg).then(function (db) {
+            var stores = db.objectStoreNames.contains('meta') ? [SNAP_STORE, 'meta'] : [SNAP_STORE];
+            var tx = db.transaction(stores, 'readwrite');
             return new Promise(function (resolve, reject) {
                 tx.objectStore(SNAP_STORE).put(record);
+                if (stores.length === 2) {
+                    tx.objectStore('meta').put({
+                        key: record.key,
+                        slot: record.slot,
+                        at: record.at,
+                        bytes: record.bytes,
+                        seq: record.seq || 0,
+                        summary: record.summary || null
+                    });
+                }
                 tx.oncomplete = function () { resolve(true); };
                 tx.onerror = function () { reject(tx.error || new Error('idb put failed')); };
                 tx.onabort = function () { reject(tx.error || new Error('idb put aborted')); };
@@ -275,36 +287,59 @@
     }
 
     function idbMetaList(cfg) {
-        return idbTx(cfg, 'readonly').then(function (tx) {
-            return new Promise(function (resolve, reject) {
-                var store = tx.objectStore(SNAP_STORE);
-                var prefix = cfg.prefix + ':';
-                var out = [];
-                if (typeof store.openCursor === 'function') {
-                    var req = store.openCursor();
-                    req.onsuccess = function () {
-                        var cursor = req.result;
-                        if (!cursor) { resolve(out); return; }
-                        var item = cursor.value;
-                        if (item && item.key && item.key.indexOf(prefix) === 0) {
-                            out.push({ key: item.key, slot: item.slot, at: item.at, bytes: item.bytes, summary: item.summary || null });
-                        }
-                        cursor.continue();
-                    };
-                    req.onerror = function () { reject(req.error || new Error('idb read failed')); };
-                } else {
-                    var request = store.getAll();
-                    request.onsuccess = function () {
-                        (request.result || []).forEach(function (item) {
+        return openDB(cfg).then(function (db) {
+            var prefix = cfg.prefix + ':';
+            function readStore(storeName) {
+                return new Promise(function (resolve, reject) {
+                    var tx = db.transaction(storeName, 'readonly');
+                    var store = tx.objectStore(storeName);
+                    var out = [];
+                    if (typeof store.getAll === 'function' && storeName === 'meta') {
+                        var reqAll = store.getAll();
+                        reqAll.onsuccess = function () {
+                            (reqAll.result || []).forEach(function (item) {
+                                if (item && item.key && item.key.indexOf(prefix) === 0) {
+                                    out.push({ key: item.key, slot: item.slot, at: item.at, bytes: item.bytes, summary: item.summary || null });
+                                }
+                            });
+                            resolve(out);
+                        };
+                        reqAll.onerror = function () { reject(reqAll.error || new Error('idb meta read failed')); };
+                        return;
+                    }
+                    if (typeof store.openCursor === 'function') {
+                        var req = store.openCursor();
+                        req.onsuccess = function () {
+                            var cursor = req.result;
+                            if (!cursor) { resolve(out); return; }
+                            var item = cursor.value;
                             if (item && item.key && item.key.indexOf(prefix) === 0) {
                                 out.push({ key: item.key, slot: item.slot, at: item.at, bytes: item.bytes, summary: item.summary || null });
                             }
-                        });
-                        resolve(out);
-                    };
-                    request.onerror = function () { reject(request.error || new Error('idb read failed')); };
-                }
-            });
+                            cursor.continue();
+                        };
+                        req.onerror = function () { reject(req.error || new Error('idb read failed')); };
+                    } else {
+                        var request = store.getAll();
+                        request.onsuccess = function () {
+                            (request.result || []).forEach(function (item) {
+                                if (item && item.key && item.key.indexOf(prefix) === 0) {
+                                    out.push({ key: item.key, slot: item.slot, at: item.at, bytes: item.bytes, summary: item.summary || null });
+                                }
+                            });
+                            resolve(out);
+                        };
+                        request.onerror = function () { reject(request.error || new Error('idb read failed')); };
+                    }
+                });
+            }
+            if (db.objectStoreNames.contains('meta')) {
+                return readStore('meta').then(function (items) {
+                    if (items.length) return items;
+                    return readStore(SNAP_STORE);
+                });
+            }
+            return readStore(SNAP_STORE);
         });
     }
 

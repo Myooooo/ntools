@@ -1192,6 +1192,33 @@
         });
     }
 
+    var domAddedHooks = [];
+
+    function onDomAdded(fn) {
+        if (typeof fn === 'function' && domAddedHooks.indexOf(fn) === -1) domAddedHooks.push(fn);
+    }
+
+    function cleanupRemovedSelects(node) {
+        if (!node || node.nodeType !== 1) return;
+        if (node.tagName === 'SELECT') {
+            if (node.__ncSelect && node.__ncSelect.optionObserver) {
+                node.__ncSelect.optionObserver.disconnect();
+                node.__ncSelect.optionObserver = null;
+            }
+            return;
+        }
+        if (node.querySelectorAll) {
+            var removed = node.querySelectorAll('select[data-nc-select-enhanced]');
+            for (var i = 0; i < removed.length; i += 1) {
+                var sel = removed[i];
+                if (sel.__ncSelect && sel.__ncSelect.optionObserver) {
+                    sel.__ncSelect.optionObserver.disconnect();
+                    sel.__ncSelect.optionObserver = null;
+                }
+            }
+        }
+    }
+
     function startSelectObserver() {
         if (selectObserver || !document.body || !global.MutationObserver) return;
         selectObserver = new MutationObserver(function (mutations) {
@@ -1206,18 +1233,22 @@
                     if (mutation.addedNodes && mutation.addedNodes.length) {
                         Array.prototype.forEach.call(mutation.addedNodes, function (node) {
                             if (!node || node.nodeType !== 1) return;
-                            if (node.tagName === 'SELECT') { enhanceSelect(node); return; }
-                            /* 只有确实含未增强的 select 才扫描子树 */
-                            if (node.querySelector && node.querySelector('select:not([data-nc-select-enhanced])')) {
+                            if (node.tagName === 'SELECT') { enhanceSelect(node); }
+                            else if (node.querySelector && node.querySelector('select:not([data-nc-select-enhanced])')) {
                                 enhanceSelects(node);
+                            }
+                            for (var h = 0; h < domAddedHooks.length; h += 1) {
+                                try { domAddedHooks[h](node); } catch (ignore) { /* ignore */ }
                             }
                         });
                     }
-                    if (mutation.removedNodes && mutation.removedNodes.length && activeSelect) {
+                    if (mutation.removedNodes && mutation.removedNodes.length) {
                         Array.prototype.forEach.call(mutation.removedNodes, function (node) {
-                            if (node && node.nodeType === 1 && node.contains && node.contains(activeSelect.select)) {
+                            if (!node || node.nodeType !== 1) return;
+                            if (activeSelect && node.contains && node.contains(activeSelect.select)) {
                                 closeSelect(activeSelect, false);
                             }
+                            cleanupRemovedSelects(node);
                         });
                     }
                 } catch (err) { /* 观察器回调不冒泡错误 */ }
@@ -1362,8 +1393,13 @@
             /* 让业务代码先更新 is-active，再同步 */
             (global.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(function () { syncSeg(seg); });
         }, true);
+        var resizeRaf = 0;
         global.addEventListener('resize', function () {
-            Array.prototype.forEach.call(document.querySelectorAll('.nc-seg'), syncSeg);
+            if (resizeRaf) return;
+            resizeRaf = (global.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(function () {
+                resizeRaf = 0;
+                Array.prototype.forEach.call(document.querySelectorAll('.nc-seg'), syncSeg);
+            });
         });
     }
 
@@ -1555,6 +1591,10 @@
         openMenu: openMenu,
         enhanceSelect: enhanceSelect,
         enhanceSelects: enhanceSelects,
+        syncSelect: function (select) {
+            if (select && select.__ncSelect && typeof select.__ncSelect.sync === 'function') select.__ncSelect.sync();
+        },
+        onDomAdded: onDomAdded,
         enhanceSegs: enhanceSegs,
         syncSeg: syncSeg,
         bindDrawerSwipe: bindDrawerSwipe,

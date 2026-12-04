@@ -509,6 +509,13 @@
 
     var observer = null;
     function watch() {
+        if (NC.ui && typeof NC.ui.onDomAdded === 'function') {
+            NC.ui.onDomAdded(function (node) {
+                if (node.matches && node.matches(SELECTOR)) enhance(node);
+                else if (node.querySelectorAll) enhanceDateTimeFields(node);
+            });
+            return;
+        }
         if (observer || !global.MutationObserver || !document.body) return;
         observer = new global.MutationObserver(function (mutations) {
             for (var i = 0; i < mutations.length; i += 1) {

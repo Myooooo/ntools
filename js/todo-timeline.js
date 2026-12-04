@@ -1387,10 +1387,10 @@
         if (state.onWindowResize) { global.removeEventListener('resize', state.onWindowResize); state.onWindowResize = null; }
         if (state.revealTimer) { clearTimeout(state.revealTimer); state.revealTimer = null; }
         if (refs.root && refs.root.parentNode) refs.root.parentNode.removeChild(refs.root);
-        refs.root = null;
-        refs.container = null;
+        Object.keys(refs).forEach(function (k) { refs[k] = null; });
         state.container = null;
         state.brush = null;
+        state.lastData = null;
         return true;
     }
 

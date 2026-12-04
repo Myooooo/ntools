@@ -120,37 +120,58 @@
                 rawSelected[raw.id] = raw.selectedChildId;
             }
         });
+        var byId = Object.create(null);
+        for (var bi = 0; bi < out.length; bi += 1) byId[out[bi].id] = out[bi];
         out.forEach(function (message) {
             var selected = rawSelected[message.id];
-            var valid = selected && ids[selected] && out.some(function (item) {
-                return item.id === selected && item.parentId === message.id;
-            });
+            var target = selected && byId[selected];
+            var valid = !!(target && target.parentId === message.id);
             message.selectedChildId = valid ? selected : (lastChild[message.id] || null);
         });
         return out;
     }
 
-    function childrenMap(session) {
+    var treeRev = 0;
+    var treeCache = null;
+
+    function getTreeIndex(session) {
+        if (!session) return null;
+        var sig = treeRev + '|' + session.id + '|' + (session.messages ? session.messages.length : 0) + '|' + (session.updatedAt || 0) + '|' + (session.selectedRootId || '');
+        if (treeCache && treeCache.sig === sig) return treeCache;
         var map = Object.create(null);
-        session.messages.forEach(function (message) {
-            var key = message.parentId || '';
+        var byId = Object.create(null);
+        var list = session.messages || [];
+        for (var i = 0; i < list.length; i += 1) {
+            var msg = list[i];
+            byId[msg.id] = msg;
+            var key = msg.parentId || '';
             if (!map[key]) map[key] = [];
-            map[key].push(message);
-        });
-        return map;
+            map[key].push(msg);
+        }
+        treeCache = { sig: sig, map: map, byId: byId, visible: null };
+        return treeCache;
+    }
+
+    function childrenMap(session) {
+        var idx = getTreeIndex(session);
+        return idx ? idx.map : Object.create(null);
     }
 
     function visibleMessages(session) {
         if (!session) return [];
-        var map = childrenMap(session);
+        var idx = getTreeIndex(session);
+        if (idx && idx.visible) return idx.visible;
+        var map = idx ? idx.map : Object.create(null);
         var roots = map[''] || [];
-        if (!roots.length) return [];
+        if (!roots.length) {
+            if (idx) idx.visible = [];
+            return [];
+        }
         var current = roots[0];
         if (session.selectedRootId) {
-            roots.some(function (root) {
-                if (root.id === session.selectedRootId) { current = root; return true; }
-                return false;
-            });
+            for (var r = 0; r < roots.length; r += 1) {
+                if (roots[r].id === session.selectedRootId) { current = roots[r]; break; }
+            }
         }
         var out = [];
         var guard = 0;
@@ -169,6 +190,7 @@
             }
             current = chosen || children[children.length - 1];
         }
+        if (idx) idx.visible = out;
         return out;
     }
 
@@ -176,10 +198,12 @@
 
     function versionsOf(session, id) {
         if (!session) return [];
-        var target = null;
-        session.messages.forEach(function (message) { if (message.id === id) target = message; });
+        var idx = getTreeIndex(session);
+        if (!idx) return [];
+        var target = idx.byId[id];
         if (!target) return [];
-        return session.messages.filter(function (message) { return message.parentId === target.parentId; });
+        var siblings = idx.map[target.parentId || ''];
+        return siblings ? siblings.slice() : [];
     }
 
     /* ------------------------------------------------------------------ *
@@ -539,6 +563,8 @@
     }
 
     function notify(reason, extra) {
+        treeRev += 1;
+        treeCache = null;
         var payload = {
             reason: reason,
             configId: currentConfigId,

@@ -1122,20 +1122,33 @@
             state.controller = global.AbortController ? new global.AbortController() : null;
             setLoading(true);
 
+            var pendingReportText = null;
+            var reportRafId = 0;
+
             generateReport({
                 profileId: state.profileId,
                 systemPrompt: state.systemPrompt,
                 userPrompt: built.text,
                 signal: state.controller ? state.controller.signal : undefined,
                 onDelta: function (fullText) {
-                    if (resultBox.hidden) {
-                        resultBox.hidden = false;
-                    }
-                    resultEditor.value = fullText;
-                    resultEditor.scrollTop = resultEditor.scrollHeight;
-                    updateChars();
+                    pendingReportText = fullText;
+                    if (reportRafId) return;
+                    var schedule = global.requestAnimationFrame || function (cb) { return global.setTimeout(cb, 16); };
+                    reportRafId = schedule(function () {
+                        reportRafId = 0;
+                        if (pendingReportText == null) return;
+                        if (resultBox.hidden) resultBox.hidden = false;
+                        resultEditor.value = pendingReportText;
+                        resultEditor.scrollTop = resultEditor.scrollHeight;
+                        updateChars();
+                    });
                 }
             }).then(function (res) {
+                if (reportRafId && global.cancelAnimationFrame) {
+                    global.cancelAnimationFrame(reportRafId);
+                    reportRafId = 0;
+                }
+                pendingReportText = null;
                 state.controller = null;
                 setLoading(false);
                 if (!res || res.ok !== true) {

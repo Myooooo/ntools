@@ -622,6 +622,8 @@ html[data-lite="true"] .notes-side {
     color: var(--nc-text-2);
     font-size: var(--nc-fs-md);
     text-align: left;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 34px;
     cursor: pointer;
     transition: background-color var(--nc-dur-fast) var(--nc-ease), color var(--nc-dur-fast) var(--nc-ease);
 }
@@ -3350,19 +3352,8 @@ html[data-theme="light"] .tools-app .nc-select {
     color: var(--nc-text-3);
 }
 
-/* 记录列表底部的滚动暗示：标准模式用渐隐，Lite 只靠 padding */
 .todo-scroll {
     padding-bottom: 20px;
-}
-
-html:not([data-lite="true"]) .todo-scroll {
-    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 18px), transparent 100%);
-    mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 18px), transparent 100%);
-}
-
-html[data-lite="true"] .todo-scroll {
-    -webkit-mask-image: none;
-    mask-image: none;
 }
 
 /* ==========================================================================

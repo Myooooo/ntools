@@ -34,6 +34,8 @@
     function estimateBytes(value) {
         var text = typeof value === 'string' ? value : JSON.stringify(value);
         if (text == null) return 0;
+        /* 快速路径：小于 512KB 时直接按 UTF-16 估算，避免每次 setRaw 分配 Blob */
+        if (text.length < 262144) return text.length * 2;
         try {
             if (global.Blob) return new Blob([text]).size;
         } catch (err) { /* ignore */ }

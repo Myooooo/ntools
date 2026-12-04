@@ -413,7 +413,7 @@
         var structural = false;
         if (typeof next.content === 'string' && next.content !== note.content) {
             note.content = next.content;
-            structural = true;
+            /* 正文变更仅更新本篇索引（addNote 已增量维护本篇出链/入链/标签/大纲），无需全库 rebuildLinks */
         }
         if (typeof next.title === 'string') {
             var title = s.uniqueTitle(s.normalizeTitle(next.title) || '未命名笔记', usedTitles(id));

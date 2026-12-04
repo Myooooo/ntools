@@ -254,14 +254,52 @@
       return result.dropped;
     }
 
-    // 邮箱所属分组 id 数组（去重、兼容旧单值结构）
-    function getGroupIds(item) {
+    // O(1) 分组索引缓存 + 一次遍历统计所有分组计数（消除 O(E·G²) 嵌套扫描）
+    let _grpCacheRef = null;
+    let _grpCacheLen = -1;
+    let _grpMap = new Map();
+    function getGroupMap() {
+      if (_grpCacheRef !== state.groups || _grpCacheLen !== state.groups.length) {
+        _grpMap = new Map();
+        for (let i = 0; i < state.groups.length; i += 1) {
+          _grpMap.set(state.groups[i].id, state.groups[i]);
+        }
+        _grpCacheRef = state.groups;
+        _grpCacheLen = state.groups.length;
+      }
+      return _grpMap;
+    }
+
+    function computeGroupCounts() {
+      const gMap = getGroupMap();
+      const counts = new Map();
+      let ungrouped = 0;
+      for (let i = 0; i < state.emails.length; i += 1) {
+        const ids = getGroupIds(state.emails[i], gMap);
+        if (ids.length === 0) {
+          ungrouped += 1;
+        } else {
+          for (let j = 0; j < ids.length; j += 1) {
+            counts.set(ids[j], (counts.get(ids[j]) || 0) + 1);
+          }
+        }
+      }
+      return { counts, ungrouped };
+    }
+
+    // 邮箱所属分组 id 数组（去重、兼容旧单值结构，O(k) 查 Map）
+    function getGroupIds(item, gMapOpt) {
       if (!item || typeof item !== 'object') return [];
       if (!Array.isArray(item.groupIds)) {
         item.groupIds = (item.groupId && item.groupId !== '') ? [item.groupId] : [];
         delete item.groupId;
       }
-      return item.groupIds.filter(id => state.groups.some(g => g.id === id));
+      const gMap = gMapOpt || getGroupMap();
+      const out = [];
+      for (let i = 0; i < item.groupIds.length; i += 1) {
+        if (gMap.has(item.groupIds[i])) out.push(item.groupIds[i]);
+      }
+      return out;
     }
 
     // 邮箱唯一键（大小写不敏感）
@@ -427,14 +465,13 @@
           </button>`;
       };
 
+      const stats = computeGroupCounts();
       let html = item('all', '全部邮箱', total, 'layers');
       state.groups.forEach(g => {
-        const count = state.emails.filter(e => getGroupIds(e).includes(g.id)).length;
-        html += item(g.id, g.name, count, 'folder');
+        html += item(g.id, g.name, stats.counts.get(g.id) || 0, 'folder');
       });
       // 目录末尾固定“未分组”，始终可见
-      const ungroupedCount = state.emails.filter(e => getGroupIds(e).length === 0).length;
-      html += item('__ungrouped__', '未分组', ungroupedCount, 'inbox');
+      html += item('__ungrouped__', '未分组', stats.ungrouped, 'inbox');
       nav.innerHTML = html;
       // 分组目录用 innerHTML 重建后需重新渲染行内图标
       renderIcons(nav);
@@ -482,31 +519,34 @@
         });
     }
 
-    // 填充直接分类筛选下拉
+    // 填充直接分类筛选下拉（单遍扫描解析描述，一次填充三级）
     function populateDirectFilterSelects() {
-      const populateLevel = (levelKey, selectId, placeholder) => {
+      const sets = { l1: new Set(), l2: new Set(), l3: new Set() };
+      for (let i = 0; i < state.emails.length; i += 1) {
+        const parsed = parseDescription(state.emails[i].description);
+        const v1 = extractLevelValue(parsed, 'l1');
+        const v2 = extractLevelValue(parsed, 'l2');
+        const v3 = extractLevelValue(parsed, 'l3');
+        if (v1) sets.l1.add(v1);
+        if (v2) sets.l2.add(v2);
+        if (v3) sets.l3.add(v3);
+      }
+      const applyLevel = (levelKey, selectId, placeholder) => {
         const sel = document.getElementById(selectId);
         if (!sel) return;
         const currentVal = state[levelKey === 'l1' ? 'filterL1' : (levelKey === 'l2' ? 'filterL2' : 'filterL3')];
-        const seen = new Set();
-        let html = `<option value="">${placeholder}</option>`;
-
-        state.emails.forEach(item => {
-          const parsed = parseDescription(item.description);
-          const val = extractLevelValue(parsed, levelKey);
-          if (val && !seen.has(val)) {
-            seen.add(val);
-            html += `<option value="${escapeHtml(val)}" ${val === currentVal ? 'selected' : ''}>${escapeHtml(val)}</option>`;
-          }
+        const parts = [`<option value="">${placeholder}</option>`];
+        sets[levelKey].forEach(val => {
+          parts.push(`<option value="${escapeHtml(val)}" ${val === currentVal ? 'selected' : ''}>${escapeHtml(val)}</option>`);
         });
-        sel.innerHTML = html;
+        sel.innerHTML = parts.join('');
         sel.classList.toggle('filter-active', !!currentVal);
         sel.title = currentVal ? '已应用此筛选，点击可调整' : '';
       };
 
-      populateLevel('l1', 'filter-l1-select', '类别（全部）');
-      populateLevel('l2', 'filter-l2-select', '部门/机构（全部）');
-      populateLevel('l3', 'filter-l3-select', '团队/部门（全部）');
+      applyLevel('l1', 'filter-l1-select', '类别（全部）');
+      applyLevel('l2', 'filter-l2-select', '部门/机构（全部）');
+      applyLevel('l3', 'filter-l3-select', '团队/部门（全部）');
     }
 
     // 处理直接分类切换
@@ -564,18 +604,19 @@
       if (filtered.length === 0) {
         container.innerHTML = '';
         empty.classList.remove('hidden');
-        renderIcons();
+        renderIcons(empty);
         return;
       }
       empty.classList.add('hidden');
 
-      let html = '';
+      const gMap = getGroupMap();
+      const rows = [];
       filtered.forEach(item => {
         const checked = state.selectedEmailIds.has(item.id);
-        const gIds = getGroupIds(item);
+        const gIds = getGroupIds(item, gMap);
         const groupChips = gIds.length
           ? gIds.map(id => {
-              const g = state.groups.find(x => x.id === id);
+              const g = gMap.get(id);
               return g ? `<span class="chip chip-group">${escapeHtml(g.name)}</span>` : '';
             }).join('')
           : '<span class="chip chip-group chip-group-none">未分组</span>';
@@ -590,7 +631,7 @@
           tags += `<span class="chip chip-level" title="点击复制${escapeHtml(s.name)}" data-copy="${escapeHtml(s.name)}" onclick="copyFromEl(this)">${lv}${escapeHtml(s.name)}</span>`;
         });
 
-        html += `
+        rows.push(`
           <div class="row ${checked ? 'selected' : ''}" data-id="${escapeHtml(item.id)}">
             <span class="drag-handle" draggable="true" title="按住拖动排序"><i data-icon="grip-vertical" data-w="14" data-h="14"></i></span>
             <input type="checkbox" ${checked ? 'checked' : ''}
@@ -608,14 +649,14 @@
               </div>
             </div>
             <div class="row-actions">
-              <button class="icon-btn copied" title="复制标准格式" onclick="copySingleFormat('${jsArg(item.id)}')"><i data-icon="copy" data-w="14" data-h="14"></i></button>
-              <button class="icon-btn" title="编辑" onclick="openEditModal('${jsArg(item.id)}')"><i data-icon="edit-3" data-w="14" data-h="14"></i></button>
-              <button class="icon-btn delete" title="删除" onclick="deleteSingleEmail('${jsArg(item.id)}')"><i data-icon="trash-2" data-w="14" data-h="14"></i></button>
+              <button type="button" class="icon-btn copied" title="复制标准格式" onclick="copySingleFormat('${jsArg(item.id)}')"><i data-icon="copy" data-w="14" data-h="14"></i></button>
+              <button type="button" class="icon-btn" title="编辑" onclick="openEditModal('${jsArg(item.id)}')"><i data-icon="edit-3" data-w="14" data-h="14"></i></button>
+              <button type="button" class="icon-btn delete" title="删除" onclick="deleteSingleEmail('${jsArg(item.id)}')"><i data-icon="trash-2" data-w="14" data-h="14"></i></button>
             </div>
-          </div>`;
+          </div>`);
       });
-      container.innerHTML = html;
-      renderIcons();
+      container.innerHTML = rows.join('');
+      renderIcons(container);
     }
 
     /* ==================== 拖拽排序 ==================== */
@@ -782,9 +823,10 @@
     }
 
     function openRecipientModal() {
-      // 清理已被删除记录的选中项，避免空选
-      [...state.selectedEmailIds].forEach(id => {
-        if (!state.emails.some(e => e.id === id)) state.selectedEmailIds.delete(id);
+      // O(E+S) 清理已被删除记录的选中项
+      const validIds = new Set(state.emails.map(e => e.id));
+      state.selectedEmailIds.forEach(id => {
+        if (!validIds.has(id)) state.selectedEmailIds.delete(id);
       });
       updateSelectedUI();
       const targetEmails = state.emails.filter(e => state.selectedEmailIds.has(e.id));
@@ -1244,6 +1286,8 @@
 
       const items = parseEmailText(text);
       const seen = new Map();
+      const existingByAddr = new Map();
+      state.emails.forEach(e => existingByAddr.set(String(e.email || '').toLowerCase(), e));
       let added = 0, updated = 0, skipped = 0, invalid = 0;
 
       items.forEach(it => {
@@ -1255,10 +1299,9 @@
         seen.set(key, true);
 
         const desc = it.desc.trim().replace(/^"|"$/g, '') || email.split('@')[0];
-        const existingIndex = state.emails.findIndex(e => e.email.toLowerCase() === key);
+        const existing = existingByAddr.get(key);
 
-        if (existingIndex !== -1) {
-          const existing = state.emails[existingIndex];
+        if (existing) {
           if (policy === 'skip') { skipped++; return; }
           if (policy === 'update') {
             // 合并更新：合并分组、更新描述与备注（备注非空时追加）
@@ -1275,7 +1318,9 @@
             return;
           }
         }
-        state.emails.push(createEmailRecordItem(email, desc, targetIds, batchNotes || '文本导入'));
+        const rec = createEmailRecordItem(email, desc, targetIds, batchNotes || '文本导入');
+        state.emails.push(rec);
+        existingByAddr.set(key, rec);
         added++;
       });
 
@@ -1432,8 +1477,9 @@
         list.innerHTML = '<div class="hint" style="text-align:center;padding:16px">暂无分组，请先创建。</div>';
         return;
       }
+      const stats = computeGroupCounts();
       list.innerHTML = state.groups.map(g => {
-        const count = state.emails.filter(e => getGroupIds(e).includes(g.id)).length;
+        const count = stats.counts.get(g.id) || 0;
         return `
           <div class="manage-row" data-group="${escapeHtml(g.id)}">
             <span class="drag-handle" draggable="true" title="按住拖动排序"><i data-icon="grip-vertical" data-w="14" data-h="14"></i></span>
@@ -1441,10 +1487,10 @@
               <input type="text" value="${escapeHtml(g.name)}" onchange="handleRenameGroup('${jsArg(g.id)}', this.value)">
               <div class="manage-count">关联邮箱：${count} 条</div>
             </div>
-            <button class="icon-btn delete" title="删除分组" onclick="handleDeleteGroup('${jsArg(g.id)}')"><i data-icon="trash-2" data-w="14" data-h="14"></i></button>
+            <button type="button" class="icon-btn delete" title="删除分组" onclick="handleDeleteGroup('${jsArg(g.id)}')"><i data-icon="trash-2" data-w="14" data-h="14"></i></button>
           </div>`;
       }).join('');
-      renderIcons();
+      renderIcons(list);
     }
 
     // 分组管理弹窗内的分组重排序（与邮箱列表的重排序逻辑一致）

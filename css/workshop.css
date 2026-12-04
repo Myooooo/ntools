@@ -187,6 +187,8 @@ html[data-lite="true"] .ws-group__chevron {
 .ws-item {
     position: relative;
     contain: layout style;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 48px;
     display: flex;
     align-items: center;
     width: 100%;

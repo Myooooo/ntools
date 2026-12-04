@@ -1493,10 +1493,19 @@
         host.appendChild(btn);
     }
 
+    var backlinksSig = '';
+
     function renderTodoBacklinks(root, task) {
         var host = root ? root.querySelector('[data-detail-refs]') : null;
         if (!host || !task) return;
         var notesStore = NC.store && NC.store.notes;
+        var todo = NC.store && NC.store.todo;
+        var doc = todo && todo.getDoc ? todo.getDoc() : null;
+        var nState = notesStore && notesStore.saveState ? notesStore.saveState() : null;
+        var sig = task.id + '|' + (doc ? (doc.revision + ':' + (doc.tasks ? doc.tasks.length : 0)) : '') + '|' +
+            (nState ? (nState.saveCount + ':' + nState.pending) : '0');
+        if (host.__backlinksSig === sig) return;
+        host.__backlinksSig = sig;
         var hits = [];
         if (notesStore && (notesStore.listSummaries || notesStore.quickSwitch) && notesStore.getNote) {
             var noteList = notesStore.listSummaries ? notesStore.listSummaries() : notesStore.quickSwitch('');

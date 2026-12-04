@@ -854,19 +854,20 @@
         });
 
         var taskIndex = Object.create(null);
-        doc.tasks.forEach(function (task) { taskIndex[task.id] = task; });
+        for (var ti = 0; ti < doc.tasks.length; ti += 1) {
+            taskIndex[doc.tasks[ti].id] = { task: doc.tasks[ti], pos: ti };
+        }
         var added = 0;
         var updated = 0;
         inc.tasks.forEach(function (task) {
-            var existing = taskIndex[task.id];
-            if (!existing) {
-                doc.tasks.push(task);
-                taskIndex[task.id] = task;
+            var entry = taskIndex[task.id];
+            if (!entry) {
+                var newPos = doc.tasks.push(task) - 1;
+                taskIndex[task.id] = { task: task, pos: newPos };
                 added++;
-            } else if ((task.updatedAt || 0) >= (existing.updatedAt || 0)) {
-                var pos = doc.tasks.indexOf(existing);
-                if (pos > -1) doc.tasks[pos] = task;
-                taskIndex[task.id] = task;
+            } else if ((task.updatedAt || 0) >= (entry.task.updatedAt || 0)) {
+                doc.tasks[entry.pos] = task;
+                entry.task = task;
                 updated++;
             }
         });

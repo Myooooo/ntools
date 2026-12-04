@@ -277,7 +277,13 @@
             ? els.editor.value
             : (note ? (note.content || '') : '');
         var chars = liveContent.length;
-        var lines = liveContent ? liveContent.split(/\r\n|\r|\n/).length : 0;
+        var lines = 0;
+        if (chars > 0) {
+            lines = 1;
+            for (var li = liveContent.indexOf('\n'); li !== -1; li = liveContent.indexOf('\n', li + 1)) {
+                lines += 1;
+            }
+        }
         if (els.stats) {
             var charNode = els.stats.querySelector('[data-stat="chars"]');
             var lineNode = els.stats.querySelector('[data-stat="lines"]');
@@ -1236,10 +1242,15 @@
         if (els.sideOpen) els.sideOpen.addEventListener('click', onSideButton);
         if (els.sideClose) els.sideClose.addEventListener('click', function () { toggleSide(false); });
         if (els.scrim) els.scrim.addEventListener('click', function () { toggleSide(false); toggleInfo(false); });
-        global.addEventListener('resize', function () {
+        var lastEffectiveMode = effectiveMode();
+        global.addEventListener('resize', util.debounce(function () {
             applySideState();
-            applyMode();
-        });
+            var nextMode = effectiveMode();
+            if (nextMode !== lastEffectiveMode) {
+                lastEffectiveMode = nextMode;
+                applyMode();
+            }
+        }, 120));
 
         if (els.preview) {
             /* 分屏同步滚动：预览区 -> 编辑区 */

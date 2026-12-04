@@ -1220,6 +1220,18 @@
         if (index > -1) order.splice(index, 1);
     }
 
+    function messageRenderSig(message) {
+        var c = message.content;
+        var cSig = typeof c === 'string'
+            ? (c.length + ':' + c.slice(0, 24) + ':' + c.slice(-24))
+            : (Array.isArray(c) ? ('arr:' + c.length) : '');
+        var r = message.reasoning || '';
+        var v = (options.getVersions && message.id) ? options.getVersions(message.id) : null;
+        var vSig = v ? (v.index + '/' + v.total) : '';
+        return (message.updatedAt || 0) + '|' + (message.status || '') + '|' + (message.error || '') + '|' +
+            cSig + '|' + r.length + '|' + (message.reasoningTime || 0) + '|' + vSig + '|' + (message.model || '');
+    }
+
     function renderAll(messages) {
         if (!container) return;
         clearErrors();
@@ -1232,12 +1244,15 @@
             seen[message.id] = true;
             order.push(message.id);
             dataById[message.id] = message;
+            var sig = messageRenderSig(message);
             var article = elById[message.id];
             if (!article) {
                 article = createMessageElement(message);
+                article.__msgSig = sig;
                 elById[message.id] = article;
-            } else {
+            } else if (article.__msgSig !== sig) {
                 updateMessageElement(article, message);
+                article.__msgSig = sig;
             }
             listEl.appendChild(article);
         });
