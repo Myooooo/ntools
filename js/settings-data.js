@@ -260,7 +260,7 @@
         if (pct >= 85) bar.classList.add('nc-progress--danger');
         else if (pct >= 60) bar.classList.add('nc-progress--warn');
         var fill = util.e('span', { class: 'nc-progress__bar' });
-        fill.style.width = pct + '%';
+        fill.style.setProperty('--nc-progress', String(Math.max(0, Math.min(1, pct / 100))));
         bar.appendChild(fill);
         card.appendChild(bar);
         return card;

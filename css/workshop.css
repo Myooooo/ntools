@@ -719,8 +719,6 @@ html[data-lite="true"] .ws-chat__head {
     justify-content: center;
     gap: 10px;
     background: var(--nc-overlay);
-    -webkit-backdrop-filter: var(--nc-scrim-blur);
-    backdrop-filter: var(--nc-scrim-blur);
 }
 
 .ws-loading[hidden] {
@@ -744,11 +742,6 @@ html[data-lite="true"] .ws-chat__head {
 
 html[data-lite="true"] .ws-spinner {
     animation-duration: 1.6s;
-}
-
-html[data-lite="true"] .ws-loading {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
 }
 
 @media (max-width: 1100px) {

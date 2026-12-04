@@ -1523,10 +1523,12 @@ html[data-theme="light"] .sp-range__input::-moz-range-track {
 .nc-progress__bar {
     display: block;
     height: 100%;
-    width: 0;
+    width: 100%;
     border-radius: var(--nc-radius-pill);
     background: var(--nc-accent);
-    transition: width var(--nc-dur-slow) var(--nc-ease-out);
+    transform: scaleX(var(--nc-progress, 0));
+    transform-origin: left center;
+    transition: transform var(--nc-dur-slow) var(--nc-ease-out);
 }
 
 .nc-progress--warn .nc-progress__bar { background: var(--nc-warning); }
@@ -1534,6 +1536,7 @@ html[data-theme="light"] .sp-range__input::-moz-range-track {
 
 .nc-progress--indeterminate .nc-progress__bar {
     width: 38%;
+    transform: none;
     animation: nc-progress-slide 1.4s var(--nc-ease-in-out) infinite;
 }
 

@@ -42,11 +42,13 @@
         var width = Math.max(rect.width, 160);
         var height = pop.offsetHeight || 220;
         var left = Math.max(8, Math.min(rect.left, vw - width - 8));
-        var top = rect.bottom + 4;
-        if (top + height > vh - 8) top = Math.max(8, rect.top - height - 4);
+        var openAbove = (rect.bottom + 4 + height > vh - 8) && (rect.top - height - 4 >= 8);
+        var top = openAbove ? Math.max(8, rect.top - height - 4) : (rect.bottom + 4);
         pop.style.width = width + 'px';
         pop.style.left = Math.round(left) + 'px';
         pop.style.top = Math.round(top) + 'px';
+        pop.classList.toggle('is-above', openAbove);
+        pop.style.transformOrigin = '50% ' + (openAbove ? '100%' : '0');
     }
 
     function render(state) {
@@ -92,8 +94,10 @@
         state.wrap.classList.add('is-open');
         state.trigger.setAttribute('aria-expanded', 'true');
         pop.hidden = false;
+        pop.classList.remove('is-open');
         render(state);
         position(state);
+        void pop.offsetWidth;
         pop.classList.add('is-open');
         var active = pop.querySelector('.msel-opt.is-selected') || pop.querySelector('.msel-opt');
         if (active) { try { active.focus(); } catch (err) { /* ignore */ } }
