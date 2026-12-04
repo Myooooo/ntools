@@ -514,6 +514,7 @@
 
     NC.ai = {
         DEFAULT_TIMEOUT: DEFAULT_TIMEOUT,
+        THINK_PAIRS: THINK_PAIRS,
         complete: complete,
         extractJson: extractJson,
         repairJsonText: repairJsonText,

@@ -284,12 +284,9 @@
             }
             var html = global.marked ? global.marked.parse(source) : escapeHtml(source);
             NC._markedWikiMode = null;
-            if (global.DOMPurify && typeof global.DOMPurify.sanitize === 'function') {
-                html = global.DOMPurify.sanitize(html, {
-                    USE_PROFILES: { html: true },
-                    ADD_ATTR: ['target', 'rel', 'data-note', 'data-anchor', 'data-id', 'data-file', 'data-line', 'role', 'tabindex'],
-                    FORBID_TAGS: ['style', 'form', 'iframe', 'object', 'embed', 'video', 'audio', 'select', 'textarea'],
-                    FORBID_ATTR: ['style']
+            if (NC.mdEnhance && typeof NC.mdEnhance.sanitizeHtml === 'function') {
+                html = NC.mdEnhance.sanitizeHtml(html, {
+                    addAttr: ['target', 'rel', 'data-note', 'data-anchor', 'data-id', 'data-file', 'data-line', 'role', 'tabindex']
                 });
             } else {
                 html = escapeHtml(source);
@@ -304,26 +301,9 @@
 
             enhanceCallouts(host);
             enhanceCheckboxes(host, interactiveTasks);
-
-            var links = host.querySelectorAll('a[href]');
-            for (var i = 0; i < links.length; i += 1) {
-                if (/^https?:/i.test(links[i].getAttribute('href') || '')) {
-                    links[i].setAttribute('target', '_blank');
-                    links[i].setAttribute('rel', 'noopener noreferrer');
-                }
-            }
             hydrateEmbeds(host, store);
-            var images = host.querySelectorAll('img[src]');
-            for (var j = 0; j < images.length; j += 1) {
-                var imgSrc = images[j].getAttribute('src') || '';
-                if (/^https?:/i.test(imgSrc)) {
-                    var fallbackLink = document.createElement('a');
-                    fallbackLink.href = imgSrc;
-                    fallbackLink.target = '_blank';
-                    fallbackLink.rel = 'noopener noreferrer';
-                    fallbackLink.textContent = '[外链图片] ' + (images[j].getAttribute('alt') || imgSrc);
-                    if (images[j].parentNode) images[j].parentNode.replaceChild(fallbackLink, images[j]);
-                }
+            if (NC.mdEnhance && typeof NC.mdEnhance.decorateExternalMedia === 'function') {
+                NC.mdEnhance.decorateExternalMedia(host, { onlyDowngradeHttp: true, imagePrefix: '[外链图片]', includeAlt: true });
             }
             if (NC.mdEnhance && typeof NC.mdEnhance.enhance === 'function') {
                 NC.mdEnhance.enhance(host);

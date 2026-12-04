@@ -72,55 +72,22 @@
         return clean || util.escapeHtml(source);
     }
 
-    /** 净化一段 HTML（与 renderMarkdown 同一口径） */
+    /** 净化一段 HTML（复用 NC.mdEnhance.sanitizeHtml） */
     function sanitizeHtml(html) {
-        try {
-            if (global.DOMPurify && typeof global.DOMPurify.sanitize === 'function') {
-                return global.DOMPurify.sanitize(html, {
-                    USE_PROFILES: { html: true },
-                    ADD_ATTR: ['target', 'rel'],
-                    FORBID_TAGS: ['style', 'form', 'iframe', 'object', 'embed', 'video', 'audio', 'input', 'button', 'select', 'textarea'],
-                    FORBID_ATTR: ['style']
-                });
-            }
-        } catch (err) { /* fail-closed：落到原文转义 */ }
+        if (NC.mdEnhance && typeof NC.mdEnhance.sanitizeHtml === 'function') {
+            return NC.mdEnhance.sanitizeHtml(html, {
+                forbidTags: ['style', 'form', 'iframe', 'object', 'embed', 'video', 'audio', 'input', 'button', 'select', 'textarea']
+            });
+        }
         return util.escapeHtml(html);
     }
 
     /** 单块装饰：外链、图片降级、表格包裹、代码/公式增强。作用于某一个容器。 */
     function decorate(el) {
         if (!el) return;
-        var links = el.querySelectorAll('a[href]');
-        Array.prototype.forEach.call(links, function (link) {
-            link.setAttribute('target', '_blank');
-            link.setAttribute('rel', 'noopener noreferrer');
-            link.classList.add('chat-link');
-        });
-        var images = el.querySelectorAll('img');
-        Array.prototype.forEach.call(images, function (img) {
-            var src = img.getAttribute('src') || '';
-            if (!/^data:image\//i.test(src)) {
-                var node;
-                if (/^https?:\/\//i.test(src)) {
-                    node = document.createElement('a');
-                    node.href = src;
-                    node.target = '_blank';
-                    node.rel = 'noopener noreferrer';
-                    node.className = 'chat-link';
-                    node.textContent = '[图片]';
-                } else {
-                    node = document.createElement('span');
-                    node.className = 'chat-link';
-                    node.textContent = '[图片]';
-                }
-                img.parentNode.replaceChild(node, img);
-                return;
-            }
-            img.classList.add('chat-md__img');
-            img.setAttribute('loading', 'lazy');
-            img.setAttribute('referrerpolicy', 'no-referrer');
-            if (!img.getAttribute('alt')) img.setAttribute('alt', '图片');
-        });
+        if (NC.mdEnhance && typeof NC.mdEnhance.decorateExternalMedia === 'function') {
+            NC.mdEnhance.decorateExternalMedia(el, { allLinks: true, linkClass: 'chat-link', imgClass: 'chat-md__img', imagePrefix: '[图片]' });
+        }
         var tables = el.querySelectorAll('table');
         Array.prototype.forEach.call(tables, function (table) {
             if (table.parentNode && table.parentNode.classList.contains('chat-table-wrap')) return;

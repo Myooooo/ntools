@@ -566,6 +566,21 @@
     NC.loadWorkshopBundle = loadWorkshopBundle;
     NC.loadNotesBundle = loadNotesBundle;
 
+    /** 统一异步确保笔记模块脚本与 store 已就绪（消除各调用方重复的 setTimeout 轮询） */
+    NC.ensureNotesReady = function () {
+        var existing = NC.store && NC.store.notes;
+        if (existing && existing.isReady && existing.isReady()) return Promise.resolve(existing);
+        return loadNotesBundle().then(function () {
+            var store = NC.store && NC.store.notes;
+            if (!store) return null;
+            if (store.isReady && store.isReady()) return store;
+            if (typeof store.init === 'function') {
+                return Promise.resolve(store.init()).then(function () { return store; }, function () { return store.isReady && store.isReady() ? store : null; });
+            }
+            return store;
+        }, function () { return null; });
+    };
+
     /* 供设置面板使用：导出/导入全量备份前，确保聊天栈已就绪 */
     NC.loadChatBundle = loadChatBundle;
 

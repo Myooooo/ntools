@@ -1067,6 +1067,39 @@
         });
     }
 
+    function exportZipBlob() {
+        if (!NC.zip) return Promise.reject(new Error('打包模块未加载'));
+        return flush().then(function () {
+            var bundle = exportBundle();
+            var used = Object.create(null);
+            var files = (bundle.notes || []).map(function (note) {
+                var base = String(note.title || '未命名笔记').replace(/[\\/:*?"<>|]+/g, '-').replace(/^\.+|\.+$/g, '').trim() || '未命名笔记';
+                var candidate = base + '.md';
+                var n = 2;
+                while (used[candidate.toLowerCase()]) { candidate = base + ' (' + n + ').md'; n += 1; }
+                used[candidate.toLowerCase()] = true;
+                return { name: candidate, data: note.content || '' };
+            });
+            files.push({ name: '_ntools-notes.json', data: JSON.stringify(bundle, null, 2) });
+            var listFiles = (NC.notesDb && typeof NC.notesDb.getAllFiles === 'function') ? NC.notesDb.getAllFiles() : Promise.resolve([]);
+            return listFiles.then(function (records) {
+                var images = (records || []).filter(function (r) { return r && r.blob && r.name; });
+                return Promise.all(images.map(function (r) {
+                    if (!r.blob.arrayBuffer) return null;
+                    return r.blob.arrayBuffer().then(function (buf) {
+                        return { name: '图片/' + r.name, data: new Uint8Array(buf) };
+                    }).catch(function () { return null; });
+                })).then(function (pairs) {
+                    var entries = files.concat(pairs.filter(Boolean));
+                    var blob = (typeof NC.zip.buildBlob === 'function')
+                        ? NC.zip.buildBlob(entries)
+                        : new Blob([NC.zip.build(entries)], { type: 'application/zip' });
+                    return { blob: blob, notes: (bundle.notes || []).length, images: pairs.filter(Boolean).length };
+                });
+            });
+        });
+    }
+
     NC.store = NC.store || {};
     NC.store.notes = {
         LEASE_KEY: LEASE_KEY,
@@ -1113,6 +1146,7 @@
         reloadFileIndex: loadFileIndex,
         getFileUrl: getFileUrl,
         exportBundle: exportBundle,
+        exportZipBlob: exportZipBlob,
         importVault: importVault,
         resetAll: resetAll,
         flush: flush,

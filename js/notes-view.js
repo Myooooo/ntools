@@ -919,37 +919,11 @@
     function exportAllZip() {
         if (!NC.zip) { toast('打包模块未加载', 'error'); return; }
         commitNow();
-        return store.flush().then(function () {
-            var bundle = store.exportBundle();
-            var used = Object.create(null);
-            var files = bundle.notes.map(function (note) {
-                var base = (note.title || '未命名笔记').replace(/[\\/:*?"<>|]/g, '_');
-                var name = base + '.md';
-                var n = 2;
-                while (used[name]) { name = base + '-' + n + '.md'; n += 1; }
-                used[name] = 1;
-                return { name: name, data: note.content || '' };
-            });
-            files.push({ name: '_ntools-notes.json', data: JSON.stringify(bundle, null, 2) });
-            var db = NC.notesDb;
-            var listFiles = (db && typeof db.getAllFiles === 'function') ? db.getAllFiles() : Promise.resolve([]);
-            return listFiles.then(function (records) {
-                var images = (records || []).filter(function (rec) { return rec && rec.blob && rec.name; });
-                return Promise.all(images.map(function (rec) {
-                    if (!rec.blob.arrayBuffer) return null;
-                    return rec.blob.arrayBuffer().then(function (buffer) {
-                        return { name: '图片/' + rec.name, data: new Uint8Array(buffer) };
-                    }).catch(function () { return null; });
-                })).then(function (pairs) {
-                    var entries = files.concat(pairs.filter(Boolean));
-                    var zipBlob = (typeof NC.zip.buildBlob === 'function')
-                        ? NC.zip.buildBlob(entries)
-                        : new Blob([NC.zip.build(entries)], { type: 'application/zip' });
-                    downloadBlob(zipBlob, stampName('zip'));
-                    toast('已导出 ' + bundle.notes.length + ' 篇' +
-                        (pairs.length ? ' + ' + pairs.length + ' 张图片' : '') + '（ZIP）', 'success');
-                });
-            });
+        return store.exportZipBlob().then(function (res) {
+            downloadBlob(res.blob, stampName('zip'));
+            toast('已导出 ' + res.notes + ' 篇' + (res.images ? ' + ' + res.images + ' 张图片' : '') + '（ZIP）', 'success');
+        }).catch(function (err) {
+            toast('导出失败：' + (err && err.message ? err.message : err), 'error');
         });
     }
 

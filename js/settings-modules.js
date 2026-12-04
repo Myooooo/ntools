@@ -21,9 +21,6 @@
         var groupSection = deps.groupSection;
         var settingRow = deps.settingRow;
         var toggleControl = deps.toggleControl;
-        var moduleCard = deps.moduleCard;
-        var moduleRows = deps.moduleRows;
-        var modulePrefRow = deps.modulePrefRow;
         var openModule = deps.openModule;
         var renderSection = deps.renderSection;
         var store = deps.store;
@@ -144,18 +141,9 @@
         }
 
         function ensureStore(done) {
-            if (notesStore()) { done(); return; }
-            if (typeof NC.loadNotesBundle !== 'function') { done(); return; }
+            if (notesStore() || typeof NC.ensureNotesReady !== 'function') { done(); return; }
             list.textContent = '正在准备笔记数据…';
-            NC.loadNotesBundle().then(function () {
-                if (NC.store.notes && NC.store.notes.init) NC.store.notes.init();
-                var tries = 40;
-                (function wait() {
-                    if (notesStore() || tries <= 0) { done(); return; }
-                    tries -= 1;
-                    setTimeout(wait, 120);
-                })();
-            }, function () { done(); });
+            NC.ensureNotesReady().then(function () { done(); }, function () { done(); });
         }
 
         function trashedNotes(store) {

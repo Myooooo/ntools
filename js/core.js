@@ -487,6 +487,112 @@
         }
     }
 
+    /* ------------------------------------------------------------------ *
+     * 共享 IndexedDB 轻量封装（供 chat-db / notes-db / workshop-db 复用）
+     * ------------------------------------------------------------------ */
+    function createIdb(cfg) {
+        var dbPromise = null;
+        var opened = false;
+        var onDegraded = null;
+        var stores = cfg.stores || {};
+
+        function open() {
+            if (dbPromise) return dbPromise;
+            dbPromise = new Promise(function (resolve, reject) {
+                if (!global.indexedDB) { reject(new Error('IndexedDB unavailable')); return; }
+                var name = typeof cfg.name === 'function' ? cfg.name() : cfg.name;
+                var req;
+                try { req = global.indexedDB.open(name, cfg.version || 1); }
+                catch (err) { reject(err); return; }
+                req.onupgradeneeded = function (event) {
+                    var db = event.target.result;
+                    Object.keys(stores).forEach(function (storeName) {
+                        if (!db.objectStoreNames.contains(storeName)) {
+                            db.createObjectStore(storeName, { keyPath: stores[storeName] });
+                        }
+                    });
+                };
+                req.onsuccess = function () {
+                    var db = req.result;
+                    db.onversionchange = function () {
+                        try { db.close(); } catch (err) { /* ignore */ }
+                        opened = false;
+                        dbPromise = null;
+                        if (typeof onDegraded === 'function') onDegraded('versionchange');
+                    };
+                    opened = true;
+                    resolve(db);
+                };
+                req.onerror = function () { dbPromise = null; reject(req.error || new Error('IndexedDB open failed')); };
+                req.onblocked = function () { dbPromise = null; reject(new Error('IndexedDB blocked')); };
+            });
+            return dbPromise;
+        }
+
+        function tx(storeNames, write, work) {
+            return open().then(function (db) {
+                return new Promise(function (resolve, reject) {
+                    var transaction = db.transaction(storeNames, write ? 'readwrite' : 'readonly');
+                    var arg = Array.isArray(storeNames) ? transaction : transaction.objectStore(storeNames);
+                    var box = { value: true };
+                    try {
+                        var ret = work(arg, box);
+                        if (ret !== undefined) box.value = ret;
+                    } catch (err) { reject(err); return; }
+                    transaction.oncomplete = function () { resolve(box.value); };
+                    transaction.onerror = function () { reject(transaction.error || new Error('IndexedDB tx failed')); };
+                    transaction.onabort = function () { reject(transaction.error || new Error('IndexedDB tx aborted')); };
+                });
+            });
+        }
+
+        function reqRead(storeName, fn) {
+            return tx(storeName, false, function (store, box) {
+                var r = fn(store);
+                r.onsuccess = function () { box.value = r.result; };
+            });
+        }
+
+        return {
+            open: open,
+            isOpen: function () { return opened; },
+            setDegradedHandler: function (fn) { onDegraded = typeof fn === 'function' ? fn : null; },
+            reset: function () {
+                if (dbPromise) dbPromise.then(function (db) { try { db.close(); } catch (err) { /* ignore */ } }, function () {});
+                dbPromise = null;
+                opened = false;
+            },
+            tx: tx,
+            getAll: function (s) { return reqRead(s, function (st) { return st.getAll(); }).then(function (v) { return v || []; }); },
+            get: function (s, k) { return reqRead(s, function (st) { return st.get(k); }).then(function (v) { return v || null; }); },
+            put: function (s, v) { return tx(s, true, function (st) { st.put(v); }); },
+            putMany: function (s, list) {
+                if (!Array.isArray(list) || !list.length) return Promise.resolve(true);
+                return tx(s, true, function (st) { list.forEach(function (v) { if (v && v.id) st.put(v); }); });
+            },
+            del: function (s, k) { return tx(s, true, function (st) { st.delete(k); }); },
+            delMany: function (s, keys) {
+                if (!Array.isArray(keys) || !keys.length) return Promise.resolve(true);
+                return tx(s, true, function (st) { keys.forEach(function (k) { st.delete(k); }); });
+            },
+            getMeta: function (k) { return reqRead('meta', function (st) { return st.get(k); }).then(function (r) { return r ? r.value : null; }); },
+            setMeta: function (k, v) { return tx('meta', true, function (st) { st.put({ key: k, value: v }); }); },
+            clearAll: function (names) {
+                return tx(names, true, function (t) { names.forEach(function (n) { t.objectStore(n).clear(); }); });
+            }
+        };
+    }
+
+    function upsertById(arr, item) {
+        for (var i = 0; i < arr.length; i += 1) {
+            if (arr[i].id === item.id) { arr[i] = item; return arr; }
+        }
+        arr.push(item);
+        return arr;
+    }
+
+    NC.idb = { create: createIdb, upsertById: upsertById };
+
     NC.util = {
         escapeHtml: escapeHtml,
         escapeAttr: escapeHtml,

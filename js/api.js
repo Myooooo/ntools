@@ -31,12 +31,7 @@
     var API_FORMAT_OPENAI = 'openai';
     var API_FORMAT_BOCAI = 'bocai';
 
-    /**
-     * 内嵌思考块标签对。参考 bocai-code 的 dsml.py：
-     * <think>、<thinking>、<reasoning>、<｜DSML｜thinking>（全角竖线），
-     * 另外兼容半角竖线写法。匹配大小写不敏感。
-     */
-    var THINK_PAIRS = [
+    var THINK_PAIRS = (NC.ai && NC.ai.THINK_PAIRS) || [
         { open: '<think>', close: '</think>' },
         { open: '<thinking>', close: '</thinking>' },
         { open: '<\uff5cDSML\uff5cthinking>', close: '</\uff5cDSML\uff5cthinking>' },
@@ -50,25 +45,25 @@
     var IMAGE_FALLBACK_RE = /^data:image\/(?:png|jpe?g|webp|gif);base64,/i;
     var CJK_RE = /[\u2e80-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]/;
 
-    /** 端点 API 格式归一化：仅 openai / bocai，其它一律回落 openai。 */
+    /** 端点 API 格式归一化：复用 NC.ai */
     function normalizeApiFormat(value) {
-        var text = value == null ? '' : String(value).trim().toLowerCase();
-        return text === API_FORMAT_BOCAI ? API_FORMAT_BOCAI : API_FORMAT_OPENAI;
+        if (NC.ai && typeof NC.ai.normalizeApiFormat === 'function') return NC.ai.normalizeApiFormat(value);
+        return String(value == null ? '' : value).trim().toLowerCase() === API_FORMAT_BOCAI ? API_FORMAT_BOCAI : API_FORMAT_OPENAI;
     }
 
     function isBocai(config) {
         return normalizeApiFormat(config && config.apiFormat) === API_FORMAT_BOCAI;
     }
 
-    /** 消息中是否含图片内容块（用于 bocai 格式的前置拒绝）。 */
+    /** 消息中是否含图片内容块（复用 NC.ai） */
     function hasImageContent(messages) {
+        if (NC.ai && typeof NC.ai.hasImageContent === 'function') return NC.ai.hasImageContent(messages);
         if (!Array.isArray(messages)) return false;
         for (var i = 0; i < messages.length; i += 1) {
             var message = messages[i];
             if (!message || !Array.isArray(message.content)) continue;
             for (var j = 0; j < message.content.length; j += 1) {
-                var part = message.content[j];
-                if (part && typeof part === 'object' && part.type === 'image_url') return true;
+                if (message.content[j] && message.content[j].type === 'image_url') return true;
             }
         }
         return false;

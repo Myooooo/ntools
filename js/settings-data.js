@@ -14,8 +14,6 @@
         var button = deps.button;
         var groupSection = deps.groupSection;
         var settingRow = deps.settingRow;
-        var moduleCard = deps.moduleCard;
-        var moduleRows = deps.moduleRows;
         var openModule = deps.openModule;
         var renderSection = deps.renderSection;
         var global = deps.global;

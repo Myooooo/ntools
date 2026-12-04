@@ -556,24 +556,9 @@
         }
 
         var ready = NC.store && NC.store.notes && NC.store.notes.isReady && NC.store.notes.isReady();
-        if (ready || typeof NC.loadNotesBundle !== 'function') {
-            return Promise.resolve(doSave());
-        }
+        if (ready || typeof NC.ensureNotesReady !== 'function') return Promise.resolve(doSave());
         if (NC.ui && NC.ui.toast) NC.ui.toast('正在准备笔记本…', { type: 'info', duration: 1500 });
-        return NC.loadNotesBundle().then(function () {
-            if (NC.store && NC.store.notes && typeof NC.store.notes.init === 'function') NC.store.notes.init();
-            return new Promise(function (resolve) {
-                var tries = 50;
-                (function wait() {
-                    var ok = NC.store && NC.store.notes && NC.store.notes.isReady && NC.store.notes.isReady();
-                    if (ok || tries <= 0) { resolve(doSave()); return; }
-                    tries -= 1;
-                    global.setTimeout(wait, 120);
-                })();
-            });
-        }, function () {
-            return doSave();
-        });
+        return NC.ensureNotesReady().then(doSave, doSave);
     }
 
     /* ------------------------------------------------------------------ *

@@ -102,22 +102,10 @@
     }
 
     function ensureNotes() {
-        if (NC.store && NC.store.notes && NC.store.notes.isReady && NC.store.notes.isReady()) {
-            return Promise.resolve(true);
+        if (typeof NC.ensureNotesReady === 'function') {
+            return NC.ensureNotesReady().then(function (s) { return !!(s && s.isReady && s.isReady()); });
         }
-        if (typeof NC.loadNotesBundle !== 'function') return Promise.resolve(false);
-        return NC.loadNotesBundle().then(function () {
-            if (NC.store && NC.store.notes && NC.store.notes.init) NC.store.notes.init();
-            return new Promise(function (resolve) {
-                var tries = 40;
-                (function wait() {
-                    var ready = NC.store && NC.store.notes && NC.store.notes.isReady && NC.store.notes.isReady();
-                    if (ready || tries <= 0) { resolve(!!ready); return; }
-                    tries -= 1;
-                    global.setTimeout(wait, 120);
-                })();
-            });
-        }, function () { return false; });
+        return Promise.resolve(!!(NC.store && NC.store.notes && NC.store.notes.isReady && NC.store.notes.isReady()));
     }
 
     function ensureWorkshop() {

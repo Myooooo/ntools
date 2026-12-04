@@ -329,7 +329,7 @@
             if (NC.settingsWorkshop && typeof NC.settingsWorkshop.render === 'function') {
                 NC.settingsWorkshop.render(container, {
                     util: util, ui: ui, toast: toast, setStatus: setStatus,
-                    moduleCard: moduleCard, moduleRows: moduleRows, button: button,
+                    button: button,
                     groupSection: groupSection, settingRow: settingRow, toggleControl: toggleControl,
                     switchField: switchField, segmented: segmented,
                     openModule: openModule, renderSection: renderSection
@@ -338,31 +338,6 @@
                 container.appendChild(util.e('p', { class: 'sp-hint', text: '创意工坊设置模块未加载' }));
             }
         }
-    }
-
-    function moduleCard(title, desc) {
-        var card = util.e('div', { class: 'sp-data-card' });
-        card.appendChild(util.e('div', { class: 'sp-data-card__title', text: title }));
-        if (desc) card.appendChild(util.e('div', { class: 'sp-data-card__desc', text: desc }));
-        return card;
-    }
-
-    function moduleRows(card, pairs) {
-        var rows = util.e('div', { class: 'sp-rows' });
-        pairs.forEach(function (pair) {
-            rows.appendChild(settingRow(pair[0], '', pair[1]));
-        });
-        card.appendChild(rows);
-        return rows;
-    }
-
-    function modulePrefRow(card, label, options, value, onChange, desc) {
-        var row = settingRow(label, desc || '', segmented(options, value, function (next) {
-            prefSet(onChange && onChange.key ? onChange.key : '', next);
-            onChange.onChange(next);
-        }));
-        card.appendChild(row);
-        return row;
     }
 
     function openModule(tab) {
@@ -469,54 +444,21 @@
     function ensureNotesReady(cb) {
         var notesStore = NC.store && NC.store.notes;
         if (notesStore && notesStore.isReady && notesStore.isReady()) { cb(notesStore); return; }
-        if (typeof NC.loadNotesBundle !== 'function') { cb(null); return; }
+        if (typeof NC.ensureNotesReady !== 'function') { cb(null); return; }
         toast('正在准备笔记数据…', 'info');
-        NC.loadNotesBundle().then(function () {
-            if (NC.store.notes && NC.store.notes.init) NC.store.notes.init();
-            var wait = function (tries) {
-                var ready = NC.store.notes && NC.store.notes.isReady && NC.store.notes.isReady();
-                if (ready || tries <= 0) { cb(ready ? NC.store.notes : null); return; }
-                setTimeout(function () { wait(tries - 1); }, 120);
-            };
-            wait(40);
-        }, function () { cb(null); });
+        NC.ensureNotesReady().then(function (s) { cb(s && s.isReady && s.isReady() ? s : null); }, function () { cb(null); });
     }
 
     function exportNotes(kind) {
         ensureNotesReady(function (notesStore) {
             if (!notesStore) { toast('笔记模块加载失败', 'error'); return; }
             if (kind === 'zip') {
-                if (!NC.zip) { toast('打包模块未加载', 'error'); return; }
-                var bundle = notesStore.exportBundle();
-                var usedNames = Object.create(null);
-                var files = (bundle.notes || []).map(function (note) {
-                    var base = String(note.title || '未命名').replace(/[\\/:*?"<>|]+/g, '-').replace(/^\.+|\.+$/g, '').trim() || '未命名';
-                    var candidate = base + '.md';
-                    var n = 2;
-                    while (usedNames[candidate.toLowerCase()]) {
-                        candidate = base + ' (' + n + ').md';
-                        n += 1;
-                    }
-                    usedNames[candidate.toLowerCase()] = true;
-                    return { name: candidate, data: note.content || '' };
-                });
-                files.push({ name: '_ntools-notes.json', data: JSON.stringify(bundle, null, 2) });
-                notesStore.flush().then(function () {
-                    return NC.notesDb && NC.notesDb.getAllFiles ? NC.notesDb.getAllFiles() : [];
-                }).then(function (records) {
-                    var images = (records || []).filter(function (r) { return r && r.blob && r.name; });
-                    return Promise.all(images.map(function (r) {
-                        if (!r.blob.arrayBuffer) return null;
-                        return r.blob.arrayBuffer().then(function (buf) {
-                            return { name: '图片/' + r.name, data: new Uint8Array(buf) };
-                        }).catch(function () { return null; });
-                    })).then(function (pairs) {
-                        var bytes = NC.zip.build(files.concat(pairs.filter(Boolean)));
-                        var ok = util.downloadBlob('ntools-notes-' + Date.now() + '.zip',
-                            new Blob([bytes], { type: 'application/zip' }), 'application/zip');
-                        if (ok) toast('已导出 ' + (bundle.notes || []).length + ' 篇笔记（含图片）', 'success');
-                        else toast('导出失败：浏览器阻止了下载', 'error');
-                    });
+                if (!NC.zip || !notesStore.exportZipBlob) { toast('打包模块未加载', 'error'); return; }
+                notesStore.exportZipBlob().then(function (res) {
+                    var ok = util.downloadBlob('ntools-notes-' + Date.now() + '.zip', res.blob, 'application/zip');
+                    toast(ok ? ('已导出 ' + res.notes + ' 篇笔记（含图片）') : '导出失败：浏览器阻止了下载', ok ? 'success' : 'error');
+                }).catch(function (err) {
+                    toast('导出失败：' + (err && err.message ? err.message : err), 'error');
                 });
                 return;
             }
@@ -919,7 +861,6 @@
         return {
             util: util, ui: ui, toast: toast, button: button, events: events,
             groupSection: groupSection, settingRow: settingRow, toggleControl: toggleControl,
-            moduleCard: moduleCard, moduleRows: moduleRows,
             openModule: openModule, renderSection: renderSection,
             global: global,
             renderEmailTransferCard: renderEmailTransferCard,
@@ -936,7 +877,6 @@
             button: button, field: field, input: input,
             groupSection: groupSection, settingRow: settingRow, toggleControl: toggleControl,
             switchField: switchField, segmented: segmented, rangeRow: rangeRow,
-            moduleCard: moduleCard, moduleRows: moduleRows, modulePrefRow: modulePrefRow,
             openModule: openModule, renderSection: renderSection,
             store: store, ai: ai, prefGet: prefGet, prefSet: prefSet, PREF_KEYS: PREF_KEYS,
             readEmailData: readEmailData, renderEmailTransferCard: renderEmailTransferCard,

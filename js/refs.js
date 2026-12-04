@@ -175,7 +175,11 @@
             } else {
                 html = escapeHtml(source);
             }
-            if (global.DOMPurify && typeof global.DOMPurify.sanitize === 'function') {
+            if (NC.mdEnhance && typeof NC.mdEnhance.sanitizeHtml === 'function') {
+                html = NC.mdEnhance.sanitizeHtml(html, {
+                    forbidTags: ['style', 'form', 'iframe', 'object', 'embed', 'video', 'audio', 'select', 'textarea', 'button']
+                });
+            } else if (global.DOMPurify && typeof global.DOMPurify.sanitize === 'function') {
                 html = global.DOMPurify.sanitize(html, {
                     USE_PROFILES: { html: true },
                     ADD_ATTR: ['target', 'rel'],
@@ -191,30 +195,8 @@
             NC.refs._context = null;
         }
         host.innerHTML = html;
-        var links = host.querySelectorAll('a[href]');
-        for (var i = 0; i < links.length; i += 1) {
-            if (/^https?:/i.test(links[i].getAttribute('href') || '')) {
-                links[i].setAttribute('target', '_blank');
-                links[i].setAttribute('rel', 'noopener noreferrer');
-            }
-        }
-        var images = host.querySelectorAll('img[src]');
-        for (var j = 0; j < images.length; j += 1) {
-            var imgSrc = images[j].getAttribute('src') || '';
-            if (!/^data:image\//i.test(imgSrc)) {
-                var replacement;
-                if (/^https?:\/\//i.test(imgSrc)) {
-                    replacement = document.createElement('a');
-                    replacement.href = imgSrc;
-                    replacement.target = '_blank';
-                    replacement.rel = 'noopener noreferrer';
-                    replacement.textContent = '[外链图片] ' + (images[j].getAttribute('alt') || imgSrc);
-                } else {
-                    replacement = document.createElement('span');
-                    replacement.textContent = '[图片]';
-                }
-                if (images[j].parentNode) images[j].parentNode.replaceChild(replacement, images[j]);
-            }
+        if (NC.mdEnhance && typeof NC.mdEnhance.decorateExternalMedia === 'function') {
+            NC.mdEnhance.decorateExternalMedia(host, { imagePrefix: '[外链图片]', includeAlt: true });
         }
         if (handlers) bind(host, handlers);
         return html;

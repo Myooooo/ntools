@@ -13,11 +13,9 @@
     var cssInjected = false;
 
     function escapeHtml(value) {
-        return String(value == null ? '' : value)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
+        return NC.util && NC.util.escapeHtml
+            ? NC.util.escapeHtml(value)
+            : String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function mathSpan(tex, display) {
@@ -135,29 +133,63 @@
 
     function copyText(text) {
         if (NC.util && typeof NC.util.copyText === 'function') {
-            return NC.util.copyText(text).then(function (ok) {
-                if (!ok) throw new Error('copy failed');
-            });
+            return NC.util.copyText(text).then(function (ok) { if (!ok) throw new Error('copy failed'); });
         }
-        function fallback() {
-            return new Promise(function (resolve, reject) {
-                try {
-                    var area = document.createElement('textarea');
-                    area.value = String(text == null ? '' : text);
-                    area.setAttribute('readonly', 'readonly');
-                    area.className = 'nc-sr-only';
-                    document.body.appendChild(area);
-                    area.select();
-                    var ok = document.execCommand('copy');
-                    document.body.removeChild(area);
-                    ok ? resolve() : reject(new Error('copy failed'));
-                } catch (err) { reject(err); }
-            });
+        return Promise.reject(new Error('copy unavailable'));
+    }
+
+    var DEFAULT_FORBID_TAGS = ['style', 'form', 'iframe', 'object', 'embed', 'video', 'audio', 'select', 'textarea'];
+
+    function sanitizeHtml(html, opts) {
+        var o = opts || {};
+        try {
+            if (global.DOMPurify && typeof global.DOMPurify.sanitize === 'function') {
+                return global.DOMPurify.sanitize(html, {
+                    USE_PROFILES: { html: true },
+                    ADD_ATTR: o.addAttr || ['target', 'rel'],
+                    FORBID_TAGS: o.forbidTags || DEFAULT_FORBID_TAGS,
+                    FORBID_ATTR: ['style']
+                });
+            }
+        } catch (err) { /* fail-closed */ }
+        return escapeHtml(html);
+    }
+
+    function decorateExternalMedia(root, opts) {
+        if (!root || !root.querySelectorAll) return;
+        var o = opts || {};
+        var links = root.querySelectorAll('a[href]');
+        for (var i = 0; i < links.length; i += 1) {
+            var href = links[i].getAttribute('href') || '';
+            if (o.allLinks || /^https?:/i.test(href)) {
+                links[i].setAttribute('target', '_blank');
+                links[i].setAttribute('rel', 'noopener noreferrer');
+                if (o.linkClass) links[i].classList.add(o.linkClass);
+            }
         }
-        if (global.navigator && global.navigator.clipboard && global.navigator.clipboard.writeText && global.isSecureContext) {
-            return global.navigator.clipboard.writeText(text).catch(fallback);
+        var images = root.querySelectorAll('img');
+        for (var j = 0; j < images.length; j += 1) {
+            var img = images[j];
+            var src = img.getAttribute('src') || '';
+            var allowData = o.allowDataImages !== false && /^data:image\//i.test(src);
+            var isHttp = /^https?:\/\//i.test(src);
+            if (!allowData && (isHttp || !o.onlyDowngradeHttp)) {
+                var rep = document.createElement(isHttp ? 'a' : 'span');
+                if (isHttp) {
+                    rep.href = src;
+                    rep.target = '_blank';
+                    rep.rel = 'noopener noreferrer';
+                }
+                if (o.linkClass) rep.className = o.linkClass;
+                rep.textContent = (o.imagePrefix || '[图片]') + (o.includeAlt && isHttp ? (' ' + (img.getAttribute('alt') || src)) : '');
+                if (img.parentNode) img.parentNode.replaceChild(rep, img);
+            } else if (allowData && o.imgClass) {
+                img.classList.add(o.imgClass);
+                img.setAttribute('loading', 'lazy');
+                img.setAttribute('referrerpolicy', 'no-referrer');
+                if (!img.getAttribute('alt')) img.setAttribute('alt', '图片');
+            }
         }
-        return fallback();
     }
 
     function enhanceCodeBlocks(root) {
@@ -200,6 +232,8 @@
         enhance: enhance,
         renderMath: renderMath,
         enhanceCodeBlocks: enhanceCodeBlocks,
-        ensureKatex: ensureKatex
+        ensureKatex: ensureKatex,
+        sanitizeHtml: sanitizeHtml,
+        decorateExternalMedia: decorateExternalMedia
     };
 })(window);

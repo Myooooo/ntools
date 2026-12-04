@@ -544,16 +544,6 @@
         });
     }
 
-    function clearStagedImages() {
-        if (!composer) return;
-        if (typeof composer.clearFiles === 'function') composer.clearFiles();
-        if (typeof composer.removeImage !== 'function') return;
-        var images = composer.stagedImages || [];
-        images.forEach(function (image) {
-            if (image && image.id != null) composer.removeImage(image.id);
-        });
-    }
-
     function openSettings(sectionId) {
         if (NC.openSettings) { NC.openSettings(sectionId || 'profiles'); return; }
         if (NC.settingsPanel && typeof NC.settingsPanel.open === 'function') {

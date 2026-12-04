@@ -31,16 +31,11 @@
         tickSig: '',
         viewSig: ''
     };
-    var detailTimers = Object.create(null);
     var detailPending = Object.create(null);
     var unsubscribe = null;
     var timelineHost = null;
     var composer = null;
     var extrasReady = false;
-    var timelineMounted = false;
-    var timelineTried = false;
-    var timelineAssetsRequested = false;
-    var timelineAssetsFailed = false;
     var modeEnterTimer = null;
     var detailClosing = false;
     var detailClosingId = null;
@@ -404,18 +399,6 @@
             });
         }
     }
-
-    /* ------------------------------------------------------------------ *
-     * v3：AI 识别入口 / 快捷时间 chips / 草稿字段（运行时注入，不改 ntools.html）
-     * ------------------------------------------------------------------ */
-    var QUICK_FALLBACK = [
-        { kind: 'work-end', label: '下班前' },
-        { kind: 'tomorrow', label: '明天前' },
-        { kind: 'friday', label: '周五前' },
-        { kind: 'next-week', label: '下周五前' },
-        { kind: 'month-end', label: '月底前' },
-        { kind: 'clear', label: '清除' }
-    ];
 
     function ensureExtras() {
         if (extrasReady) return;
@@ -1673,7 +1656,6 @@
             delete detailPending[field];
             try { item.apply(); } catch (err) { /* ignore */ }
         });
-        detailTimers = Object.create(null);
     }
 
     function onDetailInput(event) {
@@ -1896,17 +1878,11 @@
             ui.openMenu(anchor, items);
         }
         var notesStore = NC.store && NC.store.notes;
-        if (notesStore && notesStore.isReady && notesStore.isReady()) { show(); return; }
-        if (typeof NC.loadNotesBundle !== 'function') { show(); return; }
-        NC.loadNotesBundle().then(function () {
-            if (NC.store.notes && NC.store.notes.init) NC.store.notes.init();
-            var tries = 40;
-            (function wait() {
-                if ((NC.store.notes && NC.store.notes.isReady && NC.store.notes.isReady()) || tries <= 0) { show(); return; }
-                tries -= 1;
-                setTimeout(wait, 100);
-            })();
-        }, show);
+        if ((notesStore && notesStore.isReady && notesStore.isReady()) || typeof NC.ensureNotesReady !== 'function') {
+            show();
+            return;
+        }
+        NC.ensureNotesReady().then(show, show);
     }
 
     function insertDetailRef(text) {

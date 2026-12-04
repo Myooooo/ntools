@@ -55,18 +55,6 @@
             openReport: openReportDialog,
             setMode: setMode
         });
-        view.setActions({
-            exportJson: exportJson,
-            importJson: importJson,
-            restoreBackup: restoreBackup,
-            clearTrash: clearTrash,
-            clearAll: clearAll,
-            demo: loadDemo,
-            help: openHelp,
-            openAi: openAiDialog,
-            openReport: openReportDialog,
-            setMode: setMode
-        });
 
         wireFileInput();
         wireEvents();
